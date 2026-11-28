@@ -1,0 +1,24 @@
+{
+  "name": "money-mantra-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Money Mantra Android and iOS app (Capacitor wrapper around the website)",
+  "scripts": {
+    "libs": "node scripts/localize.js",
+    "icons": "npx @capacitor/assets generate --iconBackgroundColor #ffffff --splashBackgroundColor #1a1233",
+    "sync": "npx cap sync",
+    "android": "npx cap open android",
+    "ios": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/share": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0"
+  }
+}
