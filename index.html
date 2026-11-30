@@ -1134,7 +1134,7 @@ const ones="Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve 
 function w(n){if(n<20)return ones[n];if(n<100)return tens[n/10|0]+(n%10?" "+ones[n%10]:"");return ones[n/100|0]+" Hundred"+(n%100?" "+w(n%100):"")}
 function words(n){n=Math.round(n);if(!n)return"Zero";const p=[];[[1e7,"Crore"],[1e5,"Lakh"],[1e3,"Thousand"]].forEach(([d,l])=>{if(n>=d){p.push(w(n/d|0)+" "+l);n%=d}});if(n)p.push(w(n));return p.join(" ")}
 
-function calc(v,st){const mode=taxMode(),taxable=mode==="regular",inter=v.pos!==(st||D.seller.state);let t={taxable:0,cgst:0,sgst:0,igst:0,disc:0};
+function calc(v,st){const mode=v.docType||taxMode(),taxable=mode==="regular",inter=v.pos!==(st||D.seller.state);let t={taxable:0,cgst:0,sgst:0,igst:0,disc:0};
  const lines=v.items.map(it=>{const tx=(+it.qty||0)*(+it.rate||0)*(1-(+it.disc||0)/100),g=taxable?tx*(+it.gst||0)/100:0;
   const da=(+it.qty||0)*(+it.rate||0)*(+it.disc||0)/100;t.disc+=da;t.taxable+=tx;if(inter)t.igst+=g;else{t.cgst+=g/2;t.sgst+=g/2}return{...it,tx,g,da}});
  const sum=t.taxable+t.cgst+t.sgst+t.igst,total=Math.round(sum);
