@@ -1246,28 +1246,28 @@ const SC={"Jammu & Kashmir":"01","Himachal Pradesh":"02","Punjab":"03","Chandiga
 const UQC={nos:"NOS",pcs:"PCS",kg:"KGS",kgs:"KGS",ltr:"LTR",mtr:"MTR",box:"BOX",set:"SET",pair:"PRS",dozen:"DOZ"},uq=u=>UQC[String(u).toLowerCase()]||"OTH";
 const r2=n=>Math.round(n*100)/100,dmy=d=>d.slice(8)+"-"+d.slice(5,7)+"-"+d.slice(0,4);
 function recs(m){return D.inv.filter(i=>i.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date)||a.no.localeCompare(b.no))}
-function build(m){const o={R:recs(m),inv:[],items:[],b2b:{},b2c:{},hsn:{},warn:[],nB:0,nC:0,tx:0,tax:0};
+function build(m,gstOnly){const all=recs(m),o={R:gstOnly?all.filter(v=>(v.docType||taxMode())==="regular"):all,all,excluded:all.filter(v=>(v.docType||taxMode())!=="regular"),inv:[],items:[],b2b:{},b2c:{},hsn:{},warn:[],nB:0,nC:0,tx:0,tax:0};
  o.R.forEach(v=>{const c=calc(v),pos=SC[v.pos]||"",rt={};
   c.lines.forEach(l=>{const g=+l.gst||0,i=c.inter?r2(l.g):0,cg=c.inter?0:r2(l.g/2),sg=cg;
    const a=rt[g]=rt[g]||{rt:g,tx:0,i:0,c:0,s:0};a.tx+=l.tx;a.i+=i;a.c+=cg;a.s+=sg;
    const k=(l.hsn||"NA")+"|"+(l.unit||"")+"|"+g,h=o.hsn[k]=o.hsn[k]||{hsn:l.hsn||"NA",desc:l.desc,unit:l.unit||"",qty:0,val:0,rt:g,tx:0,i:0,c:0,s:0};
    h.qty+=+l.qty||0;h.val+=l.tx+l.g;h.tx+=l.tx;h.i+=i;h.c+=cg;h.s+=sg;
-   o.items.push([v.no,v.date,v.buyer.name,l.desc,l.hsn,+l.qty,l.unit,+l.rate,+l.disc||0,r2(l.tx),g,cg,sg,i,r2(l.tx+l.g)])});
-  o.inv.push([v.no,v.date,v.buyer.name,v.buyer.gstin,v.pos,v.rc,v.status,r2(c.taxable),r2(c.cgst),r2(c.sgst),r2(c.igst),r2(c.round),c.total]);
+   o.items.push([v.no,v.date,v.docType||taxMode(),v.buyer.name,l.desc,l.hsn,+l.qty,l.unit,+l.rate,+l.disc||0,r2(l.tx),g,cg,sg,i,r2(l.tx+l.g)])});
+  o.inv.push([v.no,v.date,v.docType||taxMode(),v.buyer.name,v.buyer.gstin,v.pos,v.rc,v.status,r2(c.taxable),r2(c.cgst),r2(c.sgst),r2(c.igst),r2(c.round),c.total]);
   o.tx+=c.taxable;o.tax+=c.gst;if(v.no.length>16)o.warn.push(v.no);
   if(v.buyer.gstin){o.nB++;(o.b2b[v.buyer.gstin]=o.b2b[v.buyer.gstin]||[]).push({v,c,pos,rt:Object.values(rt)})}
   else{o.nC++;Object.values(rt).forEach(a=>{const ty=c.inter?"INTER":"INTRA",k=ty+pos+a.rt,b=o.b2c[k]=o.b2c[k]||{ty,pos,rt:a.rt,tx:0,i:0,c:0,s:0};b.tx+=a.tx;b.i+=a.i;b.c+=a.c;b.s+=a.s})}});
  return o}
 function mkXlsx(m){const o=build(m),X=XLSX.utils,wb=X.book_new(),add=(n,a)=>X.book_append_sheet(wb,X.aoa_to_sheet(a),n);
- add("Invoices",[["Invoice no","Date","Customer","Customer GSTIN","Place of supply","Reverse charge","Status","Taxable","CGST","SGST","IGST","Round off","Total"],...o.inv]);
- add("Items",[["Invoice no","Date","Customer","Description","HSN/SAC","Qty","Unit","Rate","Disc %","Taxable","GST %","CGST","SGST","IGST","Line total"],...o.items]);
+ add("Invoices",[["Invoice no","Date","Billing mode","Customer","Customer GSTIN","Place of supply","Reverse charge","Status","Taxable","CGST","SGST","IGST","Round off","Total"],...o.inv]);
+ add("Items",[["Invoice no","Date","Billing mode","Customer","Description","HSN/SAC","Qty","Unit","Rate","Disc %","Taxable","GST %","CGST","SGST","IGST","Line total"],...o.items]);
  const b=[["GSTIN","Invoice no","Date","Invoice value","Place of supply","Reverse charge","Rate %","Taxable","IGST","CGST","SGST"]];
  for(const g in o.b2b)o.b2b[g].forEach(x=>x.rt.forEach(a=>b.push([g,x.v.no,x.v.date,x.c.total,x.v.pos,x.v.rc,a.rt,r2(a.tx),r2(a.i),r2(a.c),r2(a.s)])));
  add("B2B",b);
  add("B2C Small",[["Supply","Place of supply","Rate %","Taxable","IGST","CGST","SGST"],...Object.values(o.b2c).map(x=>[x.ty,x.pos,x.rt,r2(x.tx),r2(x.i),r2(x.c),r2(x.s)])]);
  add("HSN Summary",[["HSN/SAC","Description","UQC","Qty","Rate %","Total value","Taxable","IGST","CGST","SGST"],...Object.values(o.hsn).map(h=>[h.hsn,h.desc,uq(h.unit),h.qty,h.rt,r2(h.val),r2(h.tx),r2(h.i),r2(h.c),r2(h.s)])]);
- return XLSX.write(wb,{bookType:"xlsx",type:"array"})}
-function mkJson(m){const o=build(m),j={gstin:D.seller.gstin,fp:m.slice(5,7)+m.slice(0,4),gt:0,cur_gt:0,b2b:[],b2cs:[],hsn:{data:[]}};
+ add("Mode Summary",[["Billing mode","Invoice count","Taxable / sale value","GST collected","Invoice total"],...["regular","composition","unregistered"].map(mode=>{const rows=o.R.filter(v=>(v.docType||taxMode())===mode),tot=rows.reduce((a,v)=>{const c=calc(v);a.taxable+=c.taxable;a.gst+=c.gst;a.total+=c.total;return a},{taxable:0,gst:0,total:0});return[mode,rows.length,r2(tot.taxable),r2(tot.gst),r2(tot.total)]})]);\n return XLSX.write(wb,{bookType:"xlsx",type:"array"})}
+function mkJson(m){const o=build(m,true),j={gstin:D.seller.gstin,fp:m.slice(5,7)+m.slice(0,4),gt:0,cur_gt:0,b2b:[],b2cs:[],hsn:{data:[]}};
  for(const g in o.b2b)j.b2b.push({ctin:g,inv:o.b2b[g].map(x=>({inum:x.v.no,idt:dmy(x.v.date),val:r2(x.c.total),pos:x.pos,rchrg:x.v.rc==="Yes"?"Y":"N",inv_typ:"R",itms:x.rt.map((a,i)=>({num:i+1,itm_det:{rt:a.rt,txval:r2(a.tx),iamt:r2(a.i),camt:r2(a.c),samt:r2(a.s),csamt:0}}))}))});
  Object.values(o.b2c).forEach(x=>j.b2cs.push({sply_ty:x.ty,pos:x.pos,typ:"OE",rt:x.rt,txval:r2(x.tx),iamt:r2(x.i),camt:r2(x.c),samt:r2(x.s),csamt:0}));
  Object.values(o.hsn).forEach((h,i)=>j.hsn.data.push({num:i+1,hsn_sc:h.hsn,desc:String(h.desc).slice(0,30),uqc:uq(h.unit),qty:h.qty,rt:h.rt,txval:r2(h.tx),iamt:r2(h.i),camt:r2(h.c),samt:r2(h.s),csamt:0}));
@@ -1279,10 +1279,10 @@ async function dl(name,data){let d=null;try{d=await window.claude.use("downloads
 function exportX(m){if(!recs(m).length){alert("There are no invoices in this month.");return}if(!window.XLSX){alert("The Excel tool did not load. Check your connection and reload.");return}dl("Invoices_"+m+".xlsx",mkXlsx(m))}
 $("xl").onclick=()=>exportX($("m").value);
 $("gx").onclick=()=>exportX($("gm").value);
-$("gj").onclick=()=>{const m=$("gm").value;if(!D.seller.gstin){alert("Add your GSTIN in Business first.");return}if(!recs(m).length){alert("There are no invoices in this month.");return}dl("GSTR1_"+D.seller.gstin+"_"+m.slice(5,7)+m.slice(0,4)+".json",mkJson(m))};
-function renderGst(){const m=$("gm").value||today().slice(0,7);$("gm").value=m;const o=build(m);
- $("gstats").innerHTML=[["Invoices",o.R.length,1],["B2B (GSTIN)",o.nB,1],["B2C (no GSTIN)",o.nC,1],["Taxable value",o.tx],["Total GST",o.tax]].map(([a,b,r])=>`<div class="stat"><span>${a}</span><b>${r?b:inr(b)}</b></div>`).join("");
- $("gwarn").textContent=o.warn.length?"The portal rejects invoice numbers over 16 characters: "+o.warn.join(", ")+". Shorten the prefix in Business.":(D.seller.gstin?"":"Add your GSTIN in Business before exporting.")}
+$("gj").onclick=()=>{const m=$("gm").value;if(!D.seller.gstin||taxMode()!=="regular"){alert("GSTR-1 JSON is available only when your business is in Regular GST mode with a GSTIN.");return}if(!build(m,true).R.length){alert("There are no Regular GST invoices in this month. Non-GST and composition invoices are excluded.");return}dl("GSTR1_"+D.seller.gstin+"_"+m.slice(5,7)+m.slice(0,4)+".json",mkJson(m))};
+function renderGst(){const m=$("gm").value||today().slice(0,7);$("gm").value=m;const o=build(m,true),all=recs(m);
+ $("gstats").innerHTML=[["All monthly invoices",all.length,1],["Regular GST invoices",o.R.length,1],["Excluded non-GST / composition",o.excluded.length,1],["B2B (GSTIN)",o.nB,1],["B2C (no GSTIN)",o.nC,1],["Taxable value",o.tx],["Total GST",o.tax]].map(([a,b,r])=>`<div class="stat"><span>${a}</span><b>${r?b:inr(b)}</b></div>`).join("");
+ $("gwarn").textContent=[o.warn.length?"Invoice numbers over 16 characters may be rejected: "+o.warn.join(", ")+". Shorten the prefix in Business.":"",o.excluded.length?o.excluded.length+" unregistered/composition invoice(s) are excluded from GSTR-1 JSON but remain in the Excel workbook.":"",D.seller.gstin&&taxMode()==="regular"?"Review the JSON and reconcile it with your books before filing.":"Switch Business Settings to Regular GST mode and verify your GSTIN before preparing GSTR-1."].filter(Boolean).join(" ")}
 $("gm").onchange=renderGst;
 $("t-gst").onclick=()=>{renderGst();show("gst")};$("t-plan").onclick=()=>{syncPlan().then(()=>{renderPlan();show("plan")})};
 const addD=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
