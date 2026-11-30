@@ -680,7 +680,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
   <div class="row"><button class="pri" id="gx">Download Excel records</button><button class="pri" id="gj">Download GSTR-1 JSON</button></div>
   <p style="color:var(--mute);font-size:13px">This app prepares your GSTR-1 data. You file it yourself on the GST portal, because filing needs your login, OTP and EVC or DSC.</p>
   <ol style="font-size:14px;padding-left:20px"><li>Download the GSTR-1 JSON for the month.</li><li>Log in at gst.gov.in and open Returns, then GSTR-1 for the month.</li><li>Choose Prepare Offline, upload the JSON file and wait for it to process.</li><li>Check the totals, fill the turnover fields if the portal asks, then submit and file with EVC or DSC.</li></ol>
-  <p style="color:var(--mute);font-size:13px">B2B covers invoices with a customer GSTIN. Invoices without one go in B2C (small). Credit notes, exports and large inter-state B2C invoices (over ₹2.5 lakh) are not covered. Please check the JSON in the portal before filing.</p>
+  <p style="color:var(--mute);font-size:13px">B2B covers invoices with a customer GSTIN. Invoices without one are classified as B2C small or B2C large (inter-state threshold: above ₹1 lakh from August 2024; above ₹2.5 lakh through July 2024). The Excel export includes a separate B2C Large sheet. Credit notes and exports are not yet supported. Review the downloaded JSON in the GST portal before filing.</p>
  </div>
 </div>
 
@@ -1266,6 +1266,9 @@ function mkXlsx(m){const o=build(m),X=XLSX.utils,wb=X.book_new(),add=(n,a)=>X.bo
  for(const g in o.b2b)o.b2b[g].forEach(x=>x.rt.forEach(a=>b.push([g,x.v.no,x.v.date,x.c.total,x.v.pos,x.v.rc,a.rt,r2(a.tx),r2(a.i),r2(a.c),r2(a.s)])));
  add("B2B",b);
  add("B2C Small",[["Supply","Place of supply","Rate %","Taxable","IGST","CGST","SGST"],...Object.values(o.b2c).map(x=>[x.ty,x.pos,x.rt,r2(x.tx),r2(x.i),r2(x.c),r2(x.s)])]);
+ const large=[["Place of supply","Invoice no","Date","Invoice value","Rate %","Taxable","IGST","CGST","SGST"]];
+ o.b2cl.forEach(g=>g.inv.forEach(v=>v.itms.forEach(it=>large.push([g.pos,v.inum,v.idt,v.val,it.itm_det.rt,it.itm_det.txval,it.itm_det.iamt,it.itm_det.camt,it.itm_det.samt]))));
+ add("B2C Large",large);
  add("HSN Summary",[["HSN/SAC","Description","UQC","Qty","Rate %","Total value","Taxable","IGST","CGST","SGST"],...Object.values(o.hsn).map(h=>[h.hsn,h.desc,uq(h.unit),h.qty,h.rt,r2(h.val),r2(h.tx),r2(h.i),r2(h.c),r2(h.s)])]);
  add("Mode Summary",[["Billing mode","Invoice count","Taxable / sale value","GST collected","Invoice total"],...["regular","composition","unregistered"].map(mode=>{const rows=o.R.filter(v=>(v.docType||taxMode())===mode),tot=rows.reduce((a,v)=>{const c=calc(v);a.taxable+=c.taxable;a.gst+=c.gst;a.total+=c.total;return a},{taxable:0,gst:0,total:0});return[mode,rows.length,r2(tot.taxable),r2(tot.gst),r2(tot.total)]})]);
  return XLSX.write(wb,{bookType:"xlsx",type:"array"})}
