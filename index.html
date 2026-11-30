@@ -436,6 +436,24 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 @media(max-width:900px){.mm-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.mm-hub,.mm-tools,.mm-resources,.mm-articles{padding:38px 0}.mm-hub-grid,.mm-resource-grid{grid-template-columns:1fr}.mm-calc{padding:16px}.mm-calc-fields,.mm-calc-results{grid-template-columns:1fr}.mm-coming{align-items:flex-start;flex-wrap:wrap}.mm-coming .btn{margin-left:72px}}
 
+
+.mm-tool-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0 34px}
+.mm-tool-link{display:grid;gap:6px;padding:16px;border:1px solid rgba(139,61,255,.17);border-radius:14px;background:#fff;color:#211735;text-decoration:none;box-shadow:0 5px 18px rgba(42,24,75,.045)}
+.mm-tool-link b{font-size:14px;color:#6e2bd4}.mm-tool-link small{font-size:12px;color:#625b70;line-height:1.45}
+.mm-tool-link:hover{border-color:#8B3DFF;background:#fbf9ff}
+.mm-calculator-list{display:grid;gap:20px}.mm-calc{scroll-margin-top:90px;max-width:100%;padding:24px;border:1px solid rgba(139,61,255,.16);background:#fff}
+.mm-calc-head{margin-bottom:18px}.mm-calc-head h3{font-size:22px;margin:5px 0}.mm-calc-head p{font-size:13px;color:#625b70;margin:0;line-height:1.5}
+.mm-tool-kicker{font-size:10px;letter-spacing:1.2px;font-weight:800;color:#8B3DFF}
+.mm-calc-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mm-calc-fields label{display:grid;gap:8px;font-weight:700;font-size:13px;color:#302640}
+.mm-calc-fields input,.mm-calc-fields select{width:100%;min-height:46px;border:1px solid #ded7e9;border-radius:10px;padding:10px 12px;background:#fff;color:#211735;font:inherit}
+.mm-calc-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.mm-calc-results>div{padding:17px;border-radius:13px;background:#f6f1ff;display:grid;gap:8px;min-width:0}
+.mm-calc-results small{color:#625b70}.mm-calc-results b{font-size:clamp(17px,2.5vw,23px);color:#6e2bd4;overflow-wrap:anywhere}
+.mm-calc-note{font-size:12px;line-height:1.6;color:#625b70;margin:18px 0 0}.mm-calc-note a{color:#6e2bd4}
+@media(max-width:900px){.mm-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.mm-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mm-tool-link{padding:12px}.mm-calc{padding:16px}.mm-calc-fields,.mm-calc-results{grid-template-columns:1fr}}
+
 </style>
 \n</head>
 <body>
@@ -694,17 +712,56 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
   </div></section>
 
   <section id="calculators" class="mm-tools"><div class="wrap">
-    <div class="sec-h"><h2>Quick GST calculator</h2><p>Calculate GST on an amount. Select whether GST is added to or included in the amount.</p></div>
-    <div class="mm-calc glass">
-      <div class="mm-calc-fields">
-        <label for="mm-gst-amount">Amount (₹)<input id="mm-gst-amount" type="number" min="0" step="0.01" value="1000" inputmode="decimal"></label>
-        <label for="mm-gst-rate">GST rate<select id="mm-gst-rate"><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></label>
-        <label for="mm-gst-mode">Calculation type<select id="mm-gst-mode"><option value="exclusive">Add GST to amount</option><option value="inclusive">GST included in amount</option></select></label>
-      </div>
+  <div class="sec-h"><h2>Finance calculators</h2><p>Useful tools for individuals, salaried taxpayers and business owners. Enter your figures to get instant estimates.</p></div>
+  <div class="mm-tool-grid" aria-label="Calculator list">
+    <a href="#tool-gst" class="mm-tool-link"><b>GST calculator</b><small>Inclusive and exclusive GST</small></a>
+    <a href="#tool-income" class="mm-tool-link"><b>Income tax calculator</b><small>New and old regime estimate</small></a>
+    <a href="#tool-emi" class="mm-tool-link"><b>EMI calculator</b><small>Monthly loan instalment</small></a>
+    <a href="#tool-compound" class="mm-tool-link"><b>Compound interest</b><small>Growth over time</small></a>
+    <a href="#tool-simple" class="mm-tool-link"><b>Simple interest</b><small>Interest on principal</small></a>
+    <a href="#tool-profit" class="mm-tool-link"><b>Profit margin</b><small>Profit, margin and markup</small></a>
+    <a href="#tool-hra" class="mm-tool-link"><b>HRA calculator</b><small>Estimated exemption</small></a>
+    <a href="#tool-gst-interest" class="mm-tool-link"><b>GST interest calculator</b><small>Interest on delayed tax payment</small></a>
+  </div>
+  <div class="mm-calculator-list">
+    <article id="tool-gst" class="mm-calc glass"><div class="mm-calc-head"><div><span class="mm-tool-kicker">01 · INDIRECT TAX</span><h3>GST calculator</h3><p>Calculate GST on a taxable amount or extract GST from a GST-inclusive price.</p></div></div>
+      <div class="mm-calc-fields"><label>Amount (₹)<input id="mm-gst-amount" type="number" min="0" step="0.01" value="1000"></label><label>GST rate<select id="mm-gst-rate"><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></label><label>Calculation type<select id="mm-gst-mode"><option value="exclusive">Add GST to amount</option><option value="inclusive">GST included in amount</option></select></label></div>
       <div class="mm-calc-results" aria-live="polite"><div><small>Taxable value</small><b id="mm-gst-taxable">₹1,000.00</b></div><div><small>GST amount</small><b id="mm-gst-tax">₹180.00</b></div><div><small>Total amount</small><b id="mm-gst-total">₹1,180.00</b></div></div>
-      <p class="mm-calc-note">Illustrative calculator only. For intra-state supplies, GST is generally split into CGST and SGST; inter-state supplies generally attract IGST. Confirm the applicable rate and treatment for your transaction.</p>
-    </div>
-  </div></section>
+      <p class="mm-calc-note">Indicative calculation. Confirm the applicable GST rate, place of supply and tax treatment for your transaction.</p>
+    </article>
+    <article id="tool-income" class="mm-calc glass"><div class="mm-calc-head"><div><span class="mm-tool-kicker">02 · PERSONAL TAX</span><h3>Income tax calculator</h3><p>Estimate tax using the general individual slabs. Enter taxable income after applicable deductions.</p></div></div>
+      <div class="mm-calc-fields"><label>Taxable annual income (₹)<input id="mm-it-income" type="number" min="0" step="1000" value="1000000"></label><label>Tax regime<select id="mm-it-regime"><option value="new">New regime · Tax Year 2026–27</option><option value="old">Old regime · below 60 years</option></select></label></div>
+      <div class="mm-calc-results"><div><small>Tax before cess</small><b id="mm-it-base">₹0.00</b></div><div><small>Health &amp; education cess</small><b id="mm-it-cess">₹0.00</b></div><div><small>Estimated total tax</small><b id="mm-it-total">₹0.00</b></div></div>
+      <p class="mm-calc-note">Estimate only. This simplified tool excludes rebate, surcharge, marginal relief, special-rate income, deductions and other adjustments. New-regime slabs shown are for Tax Year 2026–27; old-regime slabs assume an individual below 60. <a href="https://www.incometax.gov.in/" target="_blank" rel="noopener">Verify with the Income Tax Department</a>.</p>
+    </article>
+    <article id="tool-emi" class="mm-calc glass"><div class="mm-calc-head"><div><span class="mm-tool-kicker">03 · LOAN PLANNING</span><h3>EMI calculator</h3><p>Calculate monthly instalment and total interest for a reducing-balance loan.</p></div></div>
+      <div class="mm-calc-fields"><label>Loan amount (₹)<input id="mm-emi-principal" type="number" min="0" value="1000000"></label><label>Annual interest rate (%)<input id="mm-emi-rate" type="number" min="0" step="0.01" value="9"></label><label>Tenure (years)<input id="mm-emi-years" type="number" min="0.1" step="0.1" value="5"></label></div>
+      <div class="mm-calc-results"><div><small>Monthly EMI</small><b id="mm-emi-monthly">₹0.00</b></div><div><small>Total interest</small><b id="mm-emi-interest">₹0.00</b></div><div><small>Total payment</small><b id="mm-emi-total">₹0.00</b></div></div>
+    </article>
+    <article id="tool-compound" class="mm-calc glass"><div class="mm-calc-head"><div><span class="mm-tool-kicker">04 · INVESTMENTS</span><h3>Compound interest calculator</h3><p>Estimate future value with interest compounded at regular intervals.</p></div></div>
+      <div class="mm-calc-fields"><label>Principal (₹)<input id="mm-ci-principal" type="number" min="0" value="100000"></label><label>Annual interest rate (%)<input id="mm-ci-rate" type="number" min="0" step="0.01" value="8"></label><label>Time (years)<input id="mm-ci-years" type="number" min="0" step="0.5" value="5"></label><label>Compounding<select id="mm-ci-frequency"><option value="1">Yearly</option><option value="2">Half-yearly</option><option value="4" selected>Quarterly</option><option value="12">Monthly</option></select></label></div>
+      <div class="mm-calc-results"><div><small>Interest earned</small><b id="mm-ci-interest">₹0.00</b></div><div><small>Final value</small><b id="mm-ci-total">₹0.00</b></div><div><small>Initial principal</small><b id="mm-ci-start">₹1,00,000.00</b></div></div>
+    </article>
+    <article id="tool-simple" class="mm-calc glass"><div class="mm-calc-head"><div><span class="mm-tool-kicker">05 · INTEREST</span><h3>Simple interest calculator</h3><p>Calculate simple interest on a principal amount.</p></div></div>
+      <div class="mm-calc-fields"><label>Principal (₹)<input id="mm-si-principal" type="number" min="0" value="50000"></label><label>Annual interest rate (%)<input id="mm-si-rate" type="number" min="0" step="0.01" value="8"></label><label>Time (years)<input id="mm-si-years" type="number" min="0" step="0.5" value="3"></label></div>
+      <div class="mm-calc-results"><div><small>Simple interest</small><b id="mm-si-interest">₹0.00</b></div><div><small>Total amount</small><b id="mm-si-total">₹0.00</b></div><div><small>Principal</small><b id="mm-si-start">₹50,000.00</b></div></div>
+    </article>
+    <article id="tool-profit" class="mm-calc glass"><div class="mm-calc-head"><div><span class="mm-tool-kicker">06 · BUSINESS</span><h3>Profit margin calculator</h3><p>Find gross profit, margin percentage and markup on cost.</p></div></div>
+      <div class="mm-calc-fields"><label>Cost price (₹)<input id="mm-pf-cost" type="number" min="0" step="0.01" value="800"></label><label>Selling price (₹)<input id="mm-pf-selling" type="number" min="0" step="0.01" value="1000"></label></div>
+      <div class="mm-calc-results"><div><small>Gross profit</small><b id="mm-pf-profit">₹200.00</b></div><div><small>Profit margin</small><b id="mm-pf-margin">20.00%</b></div><div><small>Markup on cost</small><b id="mm-pf-markup">25.00%</b></div></div>
+    </article>
+    <article id="tool-hra" class="mm-calc glass"><div class="mm-calc-head"><div><span class="mm-tool-kicker">07 · SALARY</span><h3>HRA calculator</h3><p>Estimate HRA exemption under the old tax regime using the least of the applicable limits.</p></div></div>
+      <div class="mm-calc-fields"><label>Annual basic salary + eligible DA (₹)<input id="mm-hra-salary" type="number" min="0" value="600000"></label><label>Annual HRA received (₹)<input id="mm-hra-received" type="number" min="0" value="240000"></label><label>Annual rent paid (₹)<input id="mm-hra-rent" type="number" min="0" value="180000"></label><label>Residence type<select id="mm-hra-city"><option value="0.5">Metro city (50%)</option><option value="0.4" selected>Non-metro city (40%)</option></select></label></div>
+      <div class="mm-calc-results"><div><small>Estimated HRA exemption</small><b id="mm-hra-exempt">₹0.00</b></div><div><small>HRA taxable</small><b id="mm-hra-taxable">₹0.00</b></div><div><small>Rent less 10% salary</small><b id="mm-hra-rentlimit">₹0.00</b></div></div>
+      <p class="mm-calc-note">Assumes eligible salary and rent paid for the relevant period; eligibility, city classification and supporting conditions must be checked before claiming.</p>
+    </article>
+    <article id="tool-gst-interest" class="mm-calc glass"><div class="mm-calc-head"><div><span class="mm-tool-kicker">08 · GST COMPLIANCE</span><h3>GST interest calculator</h3><p>Estimate simple interest on delayed GST payment using the applicable annual rate and delay period.</p></div></div>
+      <div class="mm-calc-fields"><label>Unpaid GST amount (₹)<input id="mm-gi-principal" type="number" min="0" step="0.01" value="50000"></label><label>Annual interest rate (%)<input id="mm-gi-rate" type="number" min="0" step="0.01" value="18"></label><label>Delay (days)<input id="mm-gi-days" type="number" min="0" step="1" value="30"></label></div>
+      <div class="mm-calc-results"><div><small>Estimated interest</small><b id="mm-gi-interest">₹0.00</b></div><div><small>Principal + interest</small><b id="mm-gi-total">₹50,000.00</b></div><div><small>Daily interest</small><b id="mm-gi-daily">₹0.00</b></div></div>
+      <p class="mm-calc-note">Uses simple interest: tax unpaid × annual rate × days ÷ 365. 18% is a common general rate for delayed GST payment, but the applicable rate, period and statutory conditions can vary. Verify the relevant provision/notification before payment.</p>
+    </article>
+  </div>
+</div></section>
 
   <section id="accounting" class="mm-resources"><div class="wrap">
     <div class="sec-h"><h2>Accounting &amp; business resources</h2><p>Build a stronger understanding of the numbers behind your business.</p></div>
@@ -1466,19 +1523,51 @@ new MutationObserver(sync).observe(lg,{attributes:true,attributeFilter:["class"]
 </script>
 <script>
 (function(){
-  var amount=document.getElementById("mm-gst-amount"),rate=document.getElementById("mm-gst-rate"),mode=document.getElementById("mm-gst-mode");
-  if(!amount||!rate||!mode)return;
+  "use strict";
+  var $=function(id){return document.getElementById("mm-"+id)};
+  var num=function(id){var el=$(id);return el?Math.max(0,Number(el.value)||0):0};
   var fmt=function(n){return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number.isFinite(n)?n:0)};
-  function calculate(){
-    var a=Math.max(0,Number(amount.value)||0),r=(Number(rate.value)||0)/100,taxable,tax,total;
-    if(mode.value==="inclusive"){taxable=a/(1+r);tax=a-taxable;total=a}
-    else{taxable=a;tax=a*r;total=a+tax}
-    document.getElementById("mm-gst-taxable").textContent=fmt(taxable);
-    document.getElementById("mm-gst-tax").textContent=fmt(tax);
-    document.getElementById("mm-gst-total").textContent=fmt(total);
-  }
-  [amount,rate,mode].forEach(function(el){el.addEventListener("input",calculate);el.addEventListener("change",calculate)});
-  calculate();
+  var put=function(id,v){var el=$(id);if(el)el.textContent=v};
+  var watch=function(ids,fn){ids.forEach(function(id){var el=$(id);if(el){el.addEventListener("input",fn);el.addEventListener("change",fn)}});fn()};
+  watch(["gst-amount","gst-rate","gst-mode"],function(){
+    var a=num("gst-amount"),r=num("gst-rate")/100,taxable,tax,total;
+    if($("gst-mode").value==="inclusive"){taxable=a/(1+r);tax=a-taxable;total=a}else{taxable=a;tax=a*r;total=a+tax}
+    put("gst-taxable",fmt(taxable));put("gst-tax",fmt(tax));put("gst-total",fmt(total));
+  });
+  function slabTax(income,slabs){var tax=0,prev=0;slabs.forEach(function(s){var part=Math.max(0,Math.min(income,s[0])-prev);tax+=part*s[1];prev=s[0]});if(income>prev)tax+=(income-prev)*slabs[slabs.length-1][1];return tax}
+  watch(["it-income","it-regime"],function(){
+    var income=num("it-income"),isNew=$("it-regime").value==="new";
+    var slabs=isNew?[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]]:[[250000,0],[500000,.05],[1000000,.20],[Infinity,.30]];
+    var base=slabTax(income,slabs),cess=base*.04;
+    put("it-base",fmt(base));put("it-cess",fmt(cess));put("it-total",fmt(base+cess));
+  });
+  watch(["emi-principal","emi-rate","emi-years"],function(){
+    var p=num("emi-principal"),annual=num("emi-rate"),n=Math.max(0,num("emi-years")*12),r=annual/1200;
+    var emi=n?(r===0?p/n:p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1)):0,total=emi*n;
+    put("emi-monthly",fmt(emi));put("emi-interest",fmt(Math.max(0,total-p)));put("emi-total",fmt(total));
+  });
+  watch(["ci-principal","ci-rate","ci-years","ci-frequency"],function(){
+    var p=num("ci-principal"),r=num("ci-rate")/100,n=num("ci-frequency"),t=num("ci-years");
+    var total=p*Math.pow(1+r/n,n*t);
+    put("ci-interest",fmt(Math.max(0,total-p)));put("ci-total",fmt(total));put("ci-start",fmt(p));
+  });
+  watch(["si-principal","si-rate","si-years"],function(){
+    var p=num("si-principal"),interest=p*num("si-rate")/100*num("si-years");
+    put("si-interest",fmt(interest));put("si-total",fmt(p+interest));put("si-start",fmt(p));
+  });
+  watch(["pf-cost","pf-selling"],function(){
+    var c=num("pf-cost"),s=num("pf-selling"),profit=s-c;
+    put("pf-profit",fmt(profit));put("pf-margin",(s?profit/s*100:0).toFixed(2)+"%");put("pf-markup",(c?profit/c*100:0).toFixed(2)+"%");
+  });
+  watch(["hra-salary","hra-received","hra-rent","hra-city"],function(){
+    var salary=num("hra-salary"),hra=num("hra-received"),rent=num("hra-rent"),pct=num("hra-city");
+    var rentLimit=Math.max(0,rent-salary*.10),exempt=Math.min(hra,rentLimit,salary*pct);
+    put("hra-exempt",fmt(exempt));put("hra-taxable",fmt(Math.max(0,hra-exempt)));put("hra-rentlimit",fmt(rentLimit));
+  });
+  watch(["gi-principal","gi-rate","gi-days"],function(){
+    var p=num("gi-principal"),r=num("gi-rate")/100,days=num("gi-days"),daily=p*r/365,interest=daily*days;
+    put("gi-interest",fmt(interest));put("gi-total",fmt(p+interest));put("gi-daily",fmt(daily));
+  });
 })();
 </script>
 </body>
