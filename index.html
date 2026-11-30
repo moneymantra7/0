@@ -1119,10 +1119,12 @@ const $=id=>document.getElementById(id);
 let D=null,KEY=null;
 const fresh=()=>({seller:{state:"West Bengal",prefix:"INV"},inv:[],targets:{}});
 function loadUser(m){KEY="gstdesk_"+m;D=fresh();try{let r=localStorage.getItem(KEY);if(!r){r=localStorage.getItem("gstdesk");if(r)localStorage.removeItem("gstdesk")}if(r)D=Object.assign(D,JSON.parse(r));localStorage.setItem("gstdesk_session",m)}catch(e){}D.mobile=m}
-const save=()=>{if(!KEY)return;try{localStorage.setItem(KEY,JSON.stringify(D,(k,v)=>k==="admin"?undefined:v))}catch(e){alert("Storage is full. Use a smaller logo or QR image.")}push()}
+const save=()=>{if(!KEY)return;try{D._updatedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(D,(k,v)=>k==="admin"?undefined:v))}catch(e){alert("Storage is full. Use a smaller logo or QR image.")}push()}
 let UID=null,_pt=null;const ADMIN="9093658832";
-async function pushNow(){try{if(!UID||!D||D.admin)return false;const db=await window.claude.use("db");if(!db)return false;const c=D.inv.map(v=>calc(v).total),s=D.seller,o=Math.max(0,D.inv.length-200);
- await db.doc("clients/"+UID).set({mobile:D.mobile,name:s.name||"",gstin:s.gstin||"",state:s.state||"",contact:s.contact||"",used:(D.sub&&D.sub.used)||0,n:D.inv.length,billed:c.reduce((a,b)=>a+b,0),inv:D.inv.slice(o).map((v,i)=>[v.no,v.date,v.buyer.name,c[o+i],v.status]),reqs:D.reqs||[],seen:today()});return true}catch(e){return false}}
+function cloudSnapshot(){const x=JSON.parse(JSON.stringify(D,(k,v)=>k==="admin"?undefined:v));if(x.seller){delete x.seller.logo;delete x.seller.qr}return x}
+async function pushNow(){try{if(!UID||!D||D.admin)return false;const db=await window.claude.use("db");if(!db)return false;const c=D.inv.map(v=>calc(v).total),s=D.seller,o=Math.max(0,D.inv.length-200),appData=cloudSnapshot();
+ await db.doc("clients/"+UID).set({mobile:D.mobile,name:s.name||"",gstin:s.gstin||"",state:s.state||"",contact:s.contact||"",used:(D.sub&&D.sub.used)||0,n:D.inv.length,billed:c.reduce((a,b)=>a+b,0),inv:D.inv.slice(o).map((v,i)=>[v.no,v.date,v.buyer.name,c[o+i],v.status]),reqs:D.reqs||[],appData,updatedAt:D._updatedAt||Date.now(),seen:today()});return true}catch(e){return false}}
+async function pullNow(){try{if(!UID||!D||D.admin)return false;const db=await window.claude.use("db");if(!db)return false;const snap=await db.doc("clients/"+UID).get();if(!snap.exists)return false;const cloud=snap.data(),data=cloud&&cloud.appData;if(!data||!Array.isArray(data.inv))return false;const localAt=Number(D._updatedAt)||0,cloudAt=Number(cloud.updatedAt)||0;if(cloudAt>localAt){D=Object.assign(fresh(),data);D.mobile=cloud.mobile||D.mobile;D._updatedAt=cloudAt;try{localStorage.setItem(KEY,JSON.stringify(D,(k,v)=>k==="admin"?undefined:v))}catch(e){}}else if(localAt>cloudAt){push()}return true}catch(e){return false}}
 function push(){clearTimeout(_pt);_pt=setTimeout(pushNow,800)};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const inr=n=>"₹"+Number(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1333,7 +1335,7 @@ mmAuth.onAuthStateChanged(async user=>{
 async function syncPlan(){try{const db=await window.claude.use("db");if(!db||!UID)return;const c=await db.doc("config/pay").get();D.cfg=c.exists?c.data():{};const s=await db.doc("plans/"+UID).get();if(!s.exists)return;const d=s.data();D.done=d.done||[];D.rej=d.rej||[];
  if(d.status==="active")D.sub={plan:d.plan||"Plan",until:d.until};else if(d.status==="inactive")D.sub={plan:d.plan||"Plan",until:d.until||"",off:true};save()}catch(e){}}
 async function enter(m){if(m===ADMIN){show("login");return}loadUser(m);$("who").textContent=m;["who","logout"].forEach(i=>$(i).classList.remove("hide"));$("mmnav").classList.remove("hide");
- try{const u=await window.claude.use("user");UID=u&&await u.id()}catch(e){}await syncPlan();document.querySelectorAll("#mmnav button").forEach(b=>b.classList.toggle("hide",b.classList.contains("adm")));push();
+ try{const u=await window.claude.use("user");UID=u&&await u.id()}catch(e){}await pullNow();await syncPlan();document.querySelectorAll("#mmnav button").forEach(b=>b.classList.toggle("hide",b.classList.contains("adm")));push();
  if(!D.seller.gstin){fillSet();show("set");$("setmsg").textContent="Start by adding your business details."}else{renderCo();show("co")}}
 $("logout").onclick=async()=>{try{localStorage.removeItem("gstdesk_session")}catch(e){}D=null;KEY=null;UID=null;try{await mmAuth.signOut()}catch(e){}["who","logout","mmnav"].forEach(i=>$(i).classList.add("hide"));show("login")};
 $("t-adm").onclick=()=>{renderAdm();show("adm")};
