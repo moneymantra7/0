@@ -416,6 +416,26 @@ html[data-theme="light"] .trust .glass b,html[data-theme="light"] .sec-h h2{colo
 html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#fff!important;color:#211735!important;border:1px solid #ded7e9!important}
 html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!important}
 #tt{display:none!important}
+
+/* Money Mantra finance hub: light, responsive homepage modules */
+.mm-hub,.mm-tools,.mm-resources,.mm-articles{padding:58px 0}
+.mm-hub-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.mm-hub-card{display:flex;align-items:flex-start;gap:13px;min-height:132px;padding:20px;border:1px solid rgba(139,61,255,.16);border-radius:18px;background:#fff;color:#211735;text-decoration:none;box-shadow:0 8px 24px rgba(42,24,75,.055);transition:transform .2s,box-shadow .2s}
+.mm-hub-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(42,24,75,.1)}
+.mm-hub-card>span:nth-child(2){display:grid;gap:7px;flex:1}.mm-hub-card b{font-size:16px;color:#211735}.mm-hub-card small{font-size:13px;line-height:1.55;color:#625b70}
+.mm-hub-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:#f1e9ff;color:#8B3DFF;font-size:21px;font-weight:800}.mm-arrow{color:#8B3DFF;font-weight:800}
+.mm-calc{max-width:920px;margin:auto;padding:24px;border:1px solid rgba(139,61,255,.16)}.mm-calc-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.mm-calc-fields label{display:grid;gap:8px;font-weight:700;font-size:13px}
+.mm-calc-fields input,.mm-calc-fields select{width:100%;min-height:46px;border:1px solid #ded7e9;border-radius:10px;padding:10px 12px;background:#fff;color:#211735;font:inherit}
+.mm-calc-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}.mm-calc-results>div{padding:17px;border-radius:13px;background:#f6f1ff;display:grid;gap:8px}
+.mm-calc-results small{color:#625b70}.mm-calc-results b{font-size:clamp(18px,3vw,24px);color:#6e2bd4}.mm-calc-note{font-size:12px;line-height:1.6;color:#625b70;margin:18px 0 0}
+.mm-resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.mm-resource{padding:22px;border:1px solid rgba(139,61,255,.13)}
+.mm-resource-tag{display:inline-block;font-size:10px;letter-spacing:1.1px;font-weight:800;color:#7b35e7;background:#f1e9ff;border-radius:30px;padding:6px 9px}
+.mm-resource h3{margin:15px 0 8px}.mm-resource p{color:#625b70;line-height:1.6;font-size:14px}.mm-resource a{color:#6e2bd4;font-weight:700;text-decoration:none;font-size:13px}
+.mm-coming{display:flex;align-items:center;gap:18px;padding:22px;border:1px solid rgba(139,61,255,.14)}.mm-coming-mark{display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:16px;background:#8B3DFF;color:#fff;font-weight:800}
+.mm-coming>div{flex:1}.mm-coming b{color:#211735}.mm-coming p{margin:5px 0 0;color:#625b70;font-size:14px}
+@media(max-width:900px){.mm-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.mm-hub,.mm-tools,.mm-resources,.mm-articles{padding:38px 0}.mm-hub-grid,.mm-resource-grid{grid-template-columns:1fr}.mm-calc{padding:16px}.mm-calc-fields,.mm-calc-results{grid-template-columns:1fr}.mm-coming{align-items:flex-start;flex-wrap:wrap}.mm-coming .btn{margin-left:72px}}
+
 </style>
 \n</head>
 <body>
@@ -423,7 +443,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 
 <header><div class="glass nav">
   <a class="logo" href="#top"><span class="m" role="img" aria-label="Money Mantra logo"></span><span><b>Money Mantra</b><small>by Anshu Burnwal</small></span></a>
-  <nav id="nav" aria-label="Main"><a href="#services">Services</a><a href="#app" id="navapp">Billing app</a><a href="#documents">Send documents</a><a href="#payment" id="navpay" aria-haspopup="dialog" hidden>Payment</a><a href="#process">How it works</a><a href="#why">Why us</a></nav>
+  <nav id="nav" aria-label="Main"><a href="#finance-hub">Finance hub</a><a href="#calculators">Calculators</a><a href="#services">Tax &amp; GST services</a><a href="#app" id="navapp">Billing app</a><a href="#documents">Send documents</a><a href="#payment" id="navpay" aria-haspopup="dialog" hidden>Payment</a><a href="#process">How it works</a><a href="#why">Why us</a></nav>
   <div class="ctl"><span id="who" class="hide"></span><button class="hdb" id="hdLogin" type="button">Log in</button><button class="hdb hide" id="logout" type="button">Log out</button><button class="ib" id="tt" type="button" aria-label="Switch colour theme"></button><button class="ib mb" id="mb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="btn sm" href="#contact">Get a quote</a></div>
 </div></header>
 
@@ -662,6 +682,43 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
       </form>
     </div>
   </div></div>
+
+  <section id="finance-hub" class="mm-hub"><div class="wrap">
+    <div class="sec-h"><h2>Your everyday finance hub</h2><p>Understand money, manage your business finances and find practical tools in one place.</p></div>
+    <div class="mm-hub-grid">
+      <a class="mm-hub-card" href="#calculators"><span class="mm-hub-icon" aria-hidden="true">₹</span><span><b>Finance calculators</b><small>Quick calculations for GST and everyday business decisions.</small></span><span class="mm-arrow" aria-hidden="true">↗</span></a>
+      <a class="mm-hub-card" href="#services"><span class="mm-hub-icon" aria-hidden="true">▤</span><span><b>Taxation &amp; GST</b><small>Explore registrations, return filing and compliance support.</small></span><span class="mm-arrow" aria-hidden="true">↗</span></a>
+      <a class="mm-hub-card" href="#accounting"><span class="mm-hub-icon" aria-hidden="true">▦</span><span><b>Accounting resources</b><small>Practical bookkeeping and accounting guidance for businesses.</small></span><span class="mm-arrow" aria-hidden="true">↗</span></a>
+      <a class="mm-hub-card" href="#articles"><span class="mm-hub-icon" aria-hidden="true">✎</span><span><b>Finance blog &amp; news</b><small>Guides and updates to help you make informed decisions.</small></span><span class="mm-arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </div></section>
+
+  <section id="calculators" class="mm-tools"><div class="wrap">
+    <div class="sec-h"><h2>Quick GST calculator</h2><p>Calculate GST on an amount. Select whether GST is added to or included in the amount.</p></div>
+    <div class="mm-calc glass">
+      <div class="mm-calc-fields">
+        <label for="mm-gst-amount">Amount (₹)<input id="mm-gst-amount" type="number" min="0" step="0.01" value="1000" inputmode="decimal"></label>
+        <label for="mm-gst-rate">GST rate<select id="mm-gst-rate"><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></label>
+        <label for="mm-gst-mode">Calculation type<select id="mm-gst-mode"><option value="exclusive">Add GST to amount</option><option value="inclusive">GST included in amount</option></select></label>
+      </div>
+      <div class="mm-calc-results" aria-live="polite"><div><small>Taxable value</small><b id="mm-gst-taxable">₹1,000.00</b></div><div><small>GST amount</small><b id="mm-gst-tax">₹180.00</b></div><div><small>Total amount</small><b id="mm-gst-total">₹1,180.00</b></div></div>
+      <p class="mm-calc-note">Illustrative calculator only. For intra-state supplies, GST is generally split into CGST and SGST; inter-state supplies generally attract IGST. Confirm the applicable rate and treatment for your transaction.</p>
+    </div>
+  </div></section>
+
+  <section id="accounting" class="mm-resources"><div class="wrap">
+    <div class="sec-h"><h2>Accounting &amp; business resources</h2><p>Build a stronger understanding of the numbers behind your business.</p></div>
+    <div class="mm-resource-grid">
+      <article class="glass mm-resource"><span class="mm-resource-tag">BOOKKEEPING</span><h3>Keep your books organised</h3><p>Learn the basics of recording sales, purchases, expenses and bank transactions.</p><a href="#services">Explore accounting support →</a></article>
+      <article class="glass mm-resource"><span class="mm-resource-tag">COMPLIANCE</span><h3>Stay on top of due dates</h3><p>Understand why timely records and regular reconciliations matter for compliance.</p><a href="#services">Explore GST services →</a></article>
+      <article class="glass mm-resource"><span class="mm-resource-tag">SMALL BUSINESS</span><h3>Make informed decisions</h3><p>Use clear financial information to track cash flow and plan your next steps.</p><a href="#contact">Talk to us →</a></article>
+    </div>
+  </div></section>
+
+  <section id="articles" class="mm-articles"><div class="wrap">
+    <div class="sec-h"><h2>Finance blog &amp; news</h2><p>Practical explainers and important finance updates, coming to Money Mantra.</p></div>
+    <div class="mm-coming glass"><span class="mm-coming-mark">MM</span><div><b>Knowledge that moves you forward.</b><p>Our article library is being prepared. Check back for finance, taxation, GST and accounting explainers.</p></div><a class="btn out sm" href="mailto:anshuburnwal9093@outlook.com?subject=Money%20Mantra%20blog%20updates">Get updates</a></div>
+  </div></section>
 
   <section id="services"><div class="wrap">
     <div class="sec-h"><h2>Our services and fees</h2><p>Tap a service to see what is included and the fee. Government fees, where they apply, are paid extra at actuals.</p></div>
@@ -1405,6 +1462,23 @@ hl.addEventListener("click",function(){location.hash="#app"});
 lg.addEventListener("click",function(){location.hash="#top"});
 function sync(){hl.hidden=!lg.classList.contains("hide")}
 new MutationObserver(sync).observe(lg,{attributes:true,attributeFilter:["class"]});sync();route();
+})();
+</script>
+<script>
+(function(){
+  var amount=document.getElementById("mm-gst-amount"),rate=document.getElementById("mm-gst-rate"),mode=document.getElementById("mm-gst-mode");
+  if(!amount||!rate||!mode)return;
+  var fmt=function(n){return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number.isFinite(n)?n:0)};
+  function calculate(){
+    var a=Math.max(0,Number(amount.value)||0),r=(Number(rate.value)||0)/100,taxable,tax,total;
+    if(mode.value==="inclusive"){taxable=a/(1+r);tax=a-taxable;total=a}
+    else{taxable=a;tax=a*r;total=a+tax}
+    document.getElementById("mm-gst-taxable").textContent=fmt(taxable);
+    document.getElementById("mm-gst-tax").textContent=fmt(tax);
+    document.getElementById("mm-gst-total").textContent=fmt(total);
+  }
+  [amount,rate,mode].forEach(function(el){el.addEventListener("input",calculate);el.addEventListener("change",calculate)});
+  calculate();
 })();
 </script>
 </body>
