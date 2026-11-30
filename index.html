@@ -473,6 +473,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 .mm-blog-empty{padding:22px;text-align:center;color:#6b6078}.mm-blog-disclaimer{margin-top:24px;color:#756d80;font-size:12px;line-height:1.6}
 @media(max-width:850px){.mm-blog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.mm-blog-grid{grid-template-columns:1fr}.mm-blog-feature-mark{width:72px;height:72px;flex-basis:72px;font-size:36px;border-radius:20px}.mm-blog-feature-mark span{font-size:8px;margin-top:-18px}.mm-blog-feature{gap:14px}}
+.mm-calc-save{margin-top:12px}.mm-calc-save button{border:1px solid #8B3DFF;color:#7130ce;background:#fff;border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer}.mm-calc-save button:disabled{opacity:.55;cursor:not-allowed}
 </style>
 \n</head>
 <body>
@@ -485,7 +486,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 </div></header>
 
 <div id="mmapp" hidden><div class="wrap">
-<div id="mmnav" class="glass hide"><button id="t-co" class="on">Dashboard</button><button id="t-dash">Invoices</button><button id="t-new">New bill</button><button id="t-dues">Receivable &amp; payable</button><button id="t-svc">Our services</button><button id="t-my">My services</button><button id="t-ms">Messages</button><button id="t-gst">GSTR-1</button><button id="t-plan">Plans</button><button id="t-set">Business</button><button id="t-pd" class="adm hide">Practice</button><button id="t-pc" class="adm hide">Clients</button><button id="t-pg" class="adm hide">GST filing</button><button id="t-pi" class="adm hide">ITR filing</button><button id="t-pf" class="adm hide">Fees</button><button id="t-am" class="adm hide">Messages</button><button id="t-ab" class="adm hide">My bills</button><button id="t-as" class="adm hide">My business</button><button id="t-adm" class="adm hide">App users</button></div>
+<div id="mmnav" class="glass hide"><button id="t-co" class="on">Dashboard</button><button id="t-dash">Invoices</button><button id="t-new">New bill</button><button id="t-dues">Receivable &amp; payable</button><button id="t-svc">Our services</button><button id="t-my">My services</button><button id="t-ms">Messages</button><button id="t-gst">GSTR-1</button><button id="t-plan">Plans</button><button id="t-set">Business</button><button id="t-account">My account</button><button id="t-pd" class="adm hide">Practice</button><button id="t-pc" class="adm hide">Clients</button><button id="t-pg" class="adm hide">GST filing</button><button id="t-pi" class="adm hide">ITR filing</button><button id="t-pf" class="adm hide">Fees</button><button id="t-am" class="adm hide">Messages</button><button id="t-ab" class="adm hide">My bills</button><button id="t-as" class="adm hide">My business</button><button id="t-adm" class="adm hide">App users</button></div>
 <div class="mmmain">
 
 <div id="v-login" class="hide"><div class="glass card" style="max-width:420px;margin:30px auto"><h2>Log in or create account</h2>
@@ -575,6 +576,12 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
   <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Client</th><th>For</th><th class="n">Amount</th><th class="n">Received</th><th class="n">Balance</th><th></th></tr></thead><tbody id="fe-list"></tbody></table></div><p id="fe-e" class="hide" style="color:var(--muted)">No fees to show.</p></div>
 </div>
 
+<div id="v-account" class="hide">
+ <div class="glass card"><div class="row" style="align-items:center;justify-content:space-between"><div><span class="mm-tool-kicker">YOUR MONEY MANTRA SPACE</span><h2 style="margin:5px 0">My account</h2><p style="color:var(--muted);margin:0">Your profile, saved calculator results and useful document links.</p></div><button class="pri" id="account-edit">Edit business profile</button></div>
+ <div class="stats" id="account-profile" style="margin-top:18px"></div></div>
+ <div class="glass card"><div class="row" style="justify-content:space-between;align-items:center"><h2>Saved calculations</h2><button id="account-clear" type="button">Clear saved</button></div><div id="account-saved"></div><p id="account-empty" style="color:var(--muted)">You have not saved any calculations yet. Open a calculator and choose Save result.</p></div>
+ <div class="glass card"><h2>Documents &amp; support</h2><p style="color:var(--muted)">Use these shortcuts to share documents for a service request or contact Money Mantra.</p><div class="row" style="flex-wrap:wrap"><a class="btn sm" href="#documents" id="account-docs">Send documents</a><a class="btn out sm" href="mailto:anshuburnwal9093@outlook.com?subject=Money%20Mantra%20account%20support">Contact support</a></div><p style="font-size:12px;color:var(--muted);margin-top:12px">For your privacy, do not share your PIN or OTP. Upload only documents required for your requested service.</p></div>
+</div>
 <div id="v-co" class="hide">
  <div class="row" style="margin-bottom:14px"><button class="pri" id="q-new">+ New invoice</button><button id="q-due">Add a payable</button><button id="q-svc">Request a service</button></div>
  <div class="stats" id="co-stats"></div>
@@ -1113,8 +1120,20 @@ function calc(v,st){const inter=v.pos!==(st||D.seller.state);let t={taxable:0,cg
  const sum=t.taxable+t.cgst+t.sgst+t.igst,total=Math.round(sum);
  return{inter,lines,...t,gst:t.cgst+t.sgst+t.igst,round:total-sum,total}}
 
-function show(v){["dash","new","set","view","gst","plan","login","adm","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am"].forEach(k=>$("v-"+k).classList.toggle("hide",k!==v));
- ["dash","new","set","gst","plan","adm","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am"].forEach(k=>$("t-"+k).classList.toggle("on",k===v||(v==="view"&&k==="dash")));$("t-ab").classList.toggle("on",["dash","new","view"].includes(v));$("t-as").classList.toggle("on",v==="set");$("sendbill").classList.toggle("hide",!(D&&D.admin));window.scrollTo(0,0)}
+function show(v){["dash","new","set","view","gst","plan","login","adm","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("v-"+k).classList.toggle("hide",k!==v));
+ ["dash","new","set","gst","plan","adm","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("t-"+k).classList.toggle("on",k===v||(v==="view"&&k==="dash")));$("t-ab").classList.toggle("on",["dash","new","view"].includes(v));$("t-as").classList.toggle("on",v==="set");$("sendbill").classList.toggle("hide",!(D&&D.admin));window.scrollTo(0,0)}
+function renderAccount(){
+ const seller=D&&D.seller?D.seller:{}, mobile=D&&D.mobile?D.mobile:"";
+ const fields=[["Account mobile",mobile],["Business name",seller.name||"Not added"],["GSTIN",seller.gstin||"Not added"],["PAN",seller.pan||"Not added"],["Contact",seller.contact||"Not added"],["State",seller.state||"Not added"]];
+ $("account-profile").innerHTML=fields.map(([k,v])=>'<div class="stat"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>').join("");
+ const key="mm_saved_calcs_"+mobile;let items=[];try{items=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
+ $("account-empty").hidden=items.length>0;
+ $("account-saved").innerHTML=items.map((x,i)=>'<div class="glass card" style="padding:13px;margin:10px 0"><div class="row" style="justify-content:space-between"><b>'+esc(x.title)+'</b><small>'+esc(x.date)+'</small></div><p style="margin:7px 0;color:var(--muted);font-size:13px">'+esc(x.inputs)+'</p><b>'+esc(x.result)+'</b><button type="button" data-remove-saved="'+i+'" style="margin-left:12px">Remove</button></div>').join("");
+ $("account-saved").querySelectorAll("[data-remove-saved]").forEach(b=>b.onclick=function(){items.splice(+b.dataset.removeSaved,1);localStorage.setItem(key,JSON.stringify(items));renderAccount()});
+}
+$("t-account").onclick=()=>{renderAccount();show("account")};
+$("account-edit").onclick=()=>{fillSet();show("set")};
+$("account-clear").onclick=()=>{if(!D||!D.mobile)return;localStorage.removeItem("mm_saved_calcs_"+D.mobile);renderAccount()};
 $("t-dash").onclick=()=>{renderDash();show("dash")};$("t-new").onclick=()=>newInv();$("newbtn").onclick=()=>newInv();$("t-set").onclick=()=>{fillSet();show("set")};
 $("back").onclick=$("cancel").onclick=()=>{renderDash();show("dash")};$("print").onclick=()=>window.print();
 
@@ -1659,6 +1678,31 @@ new MutationObserver(sync).observe(lg,{attributes:true,attributeFilter:["class"]
     var anchor=document.createElement('span');anchor.id='mm-blog-itr';anchor.style.scrollMarginTop='90px';
     featured.appendChild(anchor);
   }
+})();
+</script>
+<script>
+(function(){
+ "use strict";
+ var cards=[].slice.call(document.querySelectorAll(".mm-calc"));
+ function readSession(){try{return localStorage.getItem("gstdesk_session")||""}catch(e){return""}}
+ function moneyText(card){var out=[].slice.call(card.querySelectorAll(".mm-calc-results b")).map(function(e){return e.textContent.trim()}).filter(Boolean);return out.join(" · ")}
+ cards.forEach(function(card){
+  var title=(card.querySelector("h3")||{}).textContent||"Calculator";
+  var wrap=document.createElement("div");wrap.className="mm-calc-save";
+  var btn=document.createElement("button");btn.type="button";btn.textContent="Save result to My account";
+  wrap.appendChild(btn);card.appendChild(wrap);
+  btn.addEventListener("click",function(){
+   var mobile=readSession();
+   if(!mobile){alert("Please log in to Money Mantra first. Open Log in, then return to this calculator.");location.hash="#app";return}
+   var inputs=[].slice.call(card.querySelectorAll("input,select")).map(function(el){var label=el.closest("label");return (label?label.childNodes[0].textContent.trim():"Value")+": "+el.value}).join(" | ");
+   var key="mm_saved_calcs_"+mobile,items=[];
+   try{items=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
+   items.unshift({title:title,date:new Date().toLocaleDateString("en-IN"),inputs:inputs,result:moneyText(card)});
+   items=items.slice(0,30);
+   try{localStorage.setItem(key,JSON.stringify(items));btn.textContent="Saved ✓";setTimeout(function(){btn.textContent="Save result to My account"},1600)}
+   catch(e){alert("Unable to save on this device. Please free some browser storage and try again.")}
+  });
+ });
 })();
 </script>
 </body>
