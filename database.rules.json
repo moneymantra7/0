@@ -1,0 +1,56 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "clients": {
+      ".read": "auth != null && auth.token.phone_number == '+919093658832'",
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || auth.token.phone_number == '+919093658832')",
+        ".write": "auth != null && (auth.uid == $uid || auth.token.phone_number == '+919093658832')"
+      }
+    },
+    "plans": {
+      ".read": "auth != null && auth.token.phone_number == '+919093658832'",
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || auth.token.phone_number == '+919093658832')",
+        ".write": "auth != null && auth.token.phone_number == '+919093658832'"
+      }
+    },
+    "config": {
+      "pay": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.phone_number == '+919093658832'"
+      }
+    },
+    "pins": {
+      ".read": false,
+      ".write": false
+    },
+    "chat": {
+      "$mobile": {
+        ".read": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')",
+        ".write": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')"
+      }
+    },
+    "chatm": {
+      ".read": "auth != null && auth.token.phone_number == '+919093658832'",
+      "$mobile": {
+        ".read": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')",
+        ".write": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')"
+      }
+    },
+    "chatseen": {
+      ".read": "auth != null && auth.token.phone_number == '+919093658832'",
+      "$mobile": {
+        ".read": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')",
+        ".write": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')"
+      }
+    },
+    "bills": {
+      "$mobile": {
+        ".read": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')",
+        ".write": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')"
+      }
+    }
+  }
+}
