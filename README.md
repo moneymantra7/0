@@ -85,13 +85,13 @@ A Cloudflare Worker named `money-mantra-payments` and a D1 database named `money
 
 Payment API endpoint: `https://money-mantra-payments.moneymantra.workers.dev`
 
-**Before taking any real payment, configure these Worker secrets** in Cloudflare Dashboard > Workers & Pages > `money-mantra-payments` > Settings > Variables and Secrets:
+**Before testing, configure these Worker secrets** in Cloudflare Dashboard > Workers & Pages > `money-mantra-payments` > Settings > Variables and Secrets:
 - `RZP_KEY_ID` — Razorpay API Key ID (start with a Test Mode key).
 - `RZP_KEY_SECRET` — matching Razorpay API Key Secret.
 - `RZP_WEBHOOK_SECRET` — a new webhook secret you choose in Razorpay.
 - `FIREBASE_WEB_API_KEY` — the Firebase web API key from the existing `firebaseConfig` in `index.html`.
 
-Do not commit these values to GitHub or paste the Razorpay secret into chat. Add them as encrypted Worker secrets. The Firebase API key is already present in the public Firebase web configuration; the Worker uses it to validate Firebase Phone-authenticated ID tokens.
+Do not commit these values to GitHub or paste the Razorpay secret into chat. Add them as encrypted Worker secrets. The website is a static GitHub Pages site, so it has no Node.js backend or local `.env` runtime; the Cloudflare Worker is the backend and its encrypted secrets are the environment variables. The Worker uses native `fetch` and Web Crypto, so no Razorpay SDK dependency is needed. `.gitignore` now excludes local `.env` files. The Firebase API key is already present in the public Firebase web configuration; the Worker uses it to validate Firebase Phone-authenticated ID tokens.
 
 In Razorpay Dashboard (Test Mode), create a webhook pointing to:
 `https://money-mantra-payments.moneymantra.workers.dev/webhook`
@@ -99,4 +99,4 @@ Subscribe to `payment.captured` (and optionally `order.paid`) and use the same w
 
 After adding secrets, test a service payment and a monthly subscription with Razorpay Test Mode. Confirm the D1 payment record and subscription status before switching to Live Mode. Never test with a real customer card or UPI account until test mode passes.
 
-**Important:** The Worker is deployed, but checkout is not production-ready until the Razorpay secrets and webhook are configured and a complete test payment succeeds. The live website on `main` has not been changed or deployed.
+**Important:** The Worker is deployed with CORS restricted to `https://moneymantra7.github.io`. The Key Secret previously pasted into a chat must be considered compromised: revoke/rotate it in Razorpay and configure the replacement as `RZP_KEY_SECRET` in Cloudflare. Do not reuse the exposed secret. Checkout is not ready to test until all four Worker secrets and the webhook are configured and a complete Test Mode payment succeeds. The live website on `main` has not been changed or deployed.
