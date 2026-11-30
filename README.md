@@ -74,3 +74,29 @@ Run `npm run sync` again, then rebuild in Android Studio or Xcode.
 - The Excel and PDF libraries and the web fonts load from the internet. `npm run libs` makes the two libraries local; fonts fall back to the phone's own font when offline.
 - Downloads inside the app open the phone's share sheet (this uses the Filesystem and Share plugins already listed in `package.json`).
 - Versions in `package.json` may need updating if Capacitor has released a newer major version.
+
+## 5. Razorpay payments (development branch)
+
+A Cloudflare Worker named `money-mantra-payments` and a D1 database named `moneymantra-payments` have been provisioned for server-side payment handling. The website checkout UI supports:
+- Professional service payments with an agreed fee and service reference.
+- ₹250 monthly and ₹2,500 yearly software subscriptions.
+- Server-side Razorpay order creation, signature verification, captured-payment checks, webhook verification, and subscription records.
+- Payment history for authenticated software subscribers.
+
+Payment API endpoint: `https://money-mantra-payments.moneymantra.workers.dev`
+
+**Before taking any real payment, configure these Worker secrets** in Cloudflare Dashboard > Workers & Pages > `money-mantra-payments` > Settings > Variables and Secrets:
+- `RZP_KEY_ID` — Razorpay API Key ID (start with a Test Mode key).
+- `RZP_KEY_SECRET` — matching Razorpay API Key Secret.
+- `RZP_WEBHOOK_SECRET` — a new webhook secret you choose in Razorpay.
+- `FIREBASE_WEB_API_KEY` — the Firebase web API key from the existing `firebaseConfig` in `index.html`.
+
+Do not commit these values to GitHub or paste the Razorpay secret into chat. Add them as encrypted Worker secrets. The Firebase API key is already present in the public Firebase web configuration; the Worker uses it to validate Firebase Phone-authenticated ID tokens.
+
+In Razorpay Dashboard (Test Mode), create a webhook pointing to:
+`https://money-mantra-payments.moneymantra.workers.dev/webhook`
+Subscribe to `payment.captured` (and optionally `order.paid`) and use the same webhook secret as `RZP_WEBHOOK_SECRET`.
+
+After adding secrets, test a service payment and a monthly subscription with Razorpay Test Mode. Confirm the D1 payment record and subscription status before switching to Live Mode. Never test with a real customer card or UPI account until test mode passes.
+
+**Important:** The Worker is deployed, but checkout is not production-ready until the Razorpay secrets and webhook are configured and a complete test payment succeeds. The live website on `main` has not been changed or deployed.
