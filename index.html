@@ -1759,7 +1759,7 @@ new MutationObserver(sync).observe(lg,{attributes:true,attributeFilter:["class"]
 <script>
 (function(){
  "use strict";
- var api=(window.CONFIG&&CONFIG.PAYMENT_API_URL||"").replace(/\\/$/,"");
+ var api=(window.CONFIG&&CONFIG.PAYMENT_API_URL||"").replace(/\/$/,"");
  function msg(t){alert(t)}
  async function checkout(purpose,plan,amount,description){
   if(!api){msg("Online payments are not configured yet.");return}
