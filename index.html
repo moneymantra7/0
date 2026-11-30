@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f0ff">
 <title>Money Mantra by Anshu Burnwal | GST, ITR, registrations, audit &amp; ROC filing</title>
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <script>
 (function(){var d=document.documentElement;d.classList.add("js");
 function saved(){try{return localStorage.getItem("mm-theme")}catch(e){return null}}
@@ -475,7 +475,11 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 @media(max-width:560px){.mm-blog-grid{grid-template-columns:1fr}.mm-blog-feature-mark{width:72px;height:72px;flex-basis:72px;font-size:36px;border-radius:20px}.mm-blog-feature-mark span{font-size:8px;margin-top:-18px}.mm-blog-feature{gap:14px}}
 .mm-calc-save{margin-top:12px}.mm-calc-save button{border:1px solid #8B3DFF;color:#7130ce;background:#fff;border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer}.mm-calc-save button:disabled{opacity:.55;cursor:not-allowed}
 </style>
-\n</head>
+\n<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+</head>
 <body>
 <div class="bg" aria-hidden="true"><div class="grid"></div><div class="bp"></div></div>
 
@@ -492,8 +496,11 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 <div id="v-login" class="hide"><div class="glass card" style="max-width:420px;margin:30px auto"><h2>Log in or create account</h2>
  <label>Mobile number<input id="l-mob" inputmode="numeric" maxlength="10" placeholder="10-digit number"></label>
  <label style="margin-top:10px">4-digit PIN<input id="l-pin" type="password" inputmode="numeric" maxlength="4"></label>
- <div class="row" style="margin-top:12px"><button class="pri" id="l-in">Log in</button><button id="l-new">Create account</button></div>
- <p id="l-msg" class="unpaid"></p><p style="color:var(--mute);font-size:13px">New here? Enter your mobile number and a PIN, then choose Create account. You get 2 free invoices.</p><button class="sm" id="l-forgot" type="button">Forgot PIN? Ask admin to reset it</button></div></div>
+ <div id="recaptcha-container"></div>
+ <button class="pri" id="l-send" type="button" style="margin-top:12px">Send OTP</button>
+ <label id="l-otp-wrap" class="hide" style="margin-top:12px">SMS verification code<input id="l-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit OTP"></label>
+ <button class="pri hide" id="l-verify" type="button" style="margin-top:12px">Verify and continue</button>
+ <p id="l-msg" class="unpaid"></p><p style="color:var(--mute);font-size:13px">We’ll send a one-time password to your mobile number. Your verified number is your account login.</p></div></div>
 
 <div id="v-adm" class="hide"><p id="a-msg" class="unpaid"></p><div class="stats" id="a-stats"></div>
  <div class="glass card"><h2>Revenue, last 6 months</h2><div id="a-chart"></div></div>
@@ -1080,21 +1087,34 @@ $("share").onclick=function(){
 /* ===== Billing app: invoices, GSTR-1, plans, admin ===== */
 (function(){
 
-/* ---------- Money Mantra runtime ----------
- Paste your Firebase Realtime Database URL below so the admin sees every client on every device.
- Example: "https://money-mantra-default-rtdb.firebaseio.com"  (leave empty = data stays on this device) */
-const FIREBASE_URL="";
-const MM_DB={cloud:!!FIREBASE_URL,
- async rd(p){if(FIREBASE_URL){const r=await fetch(FIREBASE_URL+"/"+p+".json");if(!r.ok)throw new Error("net");return await r.json()}let o={};try{o=JSON.parse(localStorage.getItem("mm_db")||"{}")}catch(e){}const v=p.split("/").reduce((a,k)=>a==null?a:a[k],o);return v==null?null:v},
- async wr(p,v){if(FIREBASE_URL){const r=await fetch(FIREBASE_URL+"/"+p+".json",{method:"PUT",body:JSON.stringify(v)});if(!r.ok)throw new Error("net");return}
-  let o={};try{o=JSON.parse(localStorage.getItem("mm_db")||"{}")}catch(e){}const k=p.split("/");let a=o;k.slice(0,-1).forEach(x=>a=a[x]=a[x]||{});a[k[k.length-1]]=JSON.parse(JSON.stringify(v));localStorage.setItem("mm_db",JSON.stringify(o))}};
+/* ---------- Money Mantra Firebase runtime ----------
+ Firebase Auth is the identity source; every Realtime Database REST request carries
+ the signed-in user's Firebase ID token. No unauthenticated cloud fallback is allowed. */
+const firebaseConfig={
+ apiKey:"AIzaSyDj3zZM2iWmHsLm2xrtPvYOzyaNrXv_u9E",
+ authDomain:"money-mantra-e4214.firebaseapp.com",
+ databaseURL:"https://money-mantra-e4214-default-rtdb.firebaseio.com",
+ projectId:"money-mantra-e4214",
+ storageBucket:"money-mantra-e4214.firebasestorage.app",
+ messagingSenderId:"607142493690",
+ appId:"1:607142493690:web:710e58ea7ebd366540f843",
+ measurementId:"G-MTF3MSNYDM"
+};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const mmAuth=firebase.auth(),mmStorage=firebase.storage();
+const FIREBASE_URL=firebaseConfig.databaseURL;
+const mmToken=async()=>{const u=mmAuth.currentUser;if(!u)throw new Error("Please sign in first.");return await u.getIdToken()};
+const MM_DB={cloud:true,
+ async rd(p){const token=await mmToken(),r=await fetch(FIREBASE_URL+"/"+p+".json?auth="+encodeURIComponent(token));if(!r.ok)throw new Error("Firebase read failed ("+r.status+")");return await r.json()},
+ async wr(p,v){const token=await mmToken(),r=await fetch(FIREBASE_URL+"/"+p+".json?auth="+encodeURIComponent(token),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)});if(!r.ok)throw new Error("Firebase write failed ("+r.status+")");return await r.json()}};
 async function mmSave({filename,data}){const P=window.Capacitor&&window.Capacitor.Plugins;
  if(P&&P.Filesystem&&P.Share){const b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(",")[1]);f.readAsDataURL(new Blob([data]))});const w=await P.Filesystem.writeFile({path:filename,data:b64,directory:"CACHE"});await P.Share.share({title:filename,url:w.uri});return}
  const u=URL.createObjectURL(new Blob([data])),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 window.claude={use:async n=>{
- if(n==="user")return{id:async()=>localStorage.getItem("gstdesk_session")};
+ if(n==="user")return{id:async()=>mmAuth.currentUser?mmAuth.currentUser.uid:null};
  if(n==="downloads")return{save:mmSave};
  if(n==="db")return{doc:p=>({get:async()=>{const v=await MM_DB.rd(p);return{exists:v!=null,data:()=>v}},set:v=>MM_DB.wr(p,v)}),collection:c=>({get:async()=>{const o=await MM_DB.rd(c)||{};return{docs:Object.keys(o).map(k=>({id:k,data:()=>o[k]}))}}})};
+ if(n==="storage")return mmStorage;
  return null}};
 const STATES="Andaman & Nicobar Islands,Andhra Pradesh,Arunachal Pradesh,Assam,Bihar,Chandigarh,Chhattisgarh,Dadra & Nagar Haveli and Daman & Diu,Delhi,Goa,Gujarat,Haryana,Himachal Pradesh,Jammu & Kashmir,Jharkhand,Karnataka,Kerala,Ladakh,Lakshadweep,Madhya Pradesh,Maharashtra,Manipur,Meghalaya,Mizoram,Nagaland,Odisha,Puducherry,Punjab,Rajasthan,Sikkim,Tamil Nadu,Telangana,Tripura,Uttar Pradesh,Uttarakhand,West Bengal".split(",");
 const $=id=>document.getElementById(id);
@@ -1280,27 +1300,44 @@ $("activate").onclick=async()=>{const ref=$("ref").value.trim().toUpperCase(),vi
  $("ref").value="";$("payBox").classList.add("hide");pick=null;renderPlan();
  if(ok)alert("UTR shared. Your plan starts once admin approves it.");else{alert("Could not reach the server from this view. WhatsApp will open so you can send the UTR to admin.");window.open("https://wa.me/91"+ADMIN+"?text="+encodeURIComponent(`UTR ${ref} (${via}) for ${r.plan} plan ₹${r.amt}. My mobile: ${D.mobile}`),"_blank")}};
 
-/* ---------- login, server plans, logo and QR ---------- */
-const hashPin=async(m,p)=>{try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("gd:"+m+":"+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return"p:"+btoa(m+p)}};
-const lmsg=t=>$("l-msg").textContent=t;
-async function cloudPin(m){try{const db=await window.claude.use("db"),d=await db.doc("pins/"+m).get();return d.exists?d.data().h:null}catch(e){return null}}
-async function setPin(m,h){let a={};try{a=JSON.parse(localStorage.getItem("gstdesk_accounts")||"{}")}catch(e){}a[m]=h;try{localStorage.setItem("gstdesk_accounts",JSON.stringify(a))}catch(e){}try{const db=await window.claude.use("db");await db.doc("pins/"+m).set({h})}catch(e){}}
-async function auth(create){const m=$("l-mob").value.trim(),p=$("l-pin").value.trim();
- if(!/^[6-9]\d{9}$/.test(m)){lmsg("Enter a valid 10-digit mobile number.");return}
- if(!/^\d{4}$/.test(p)){lmsg("The PIN must be 4 digits.");return}
- const h=await hashPin(m,p);if(m===ADMIN){if(create){lmsg("This number is reserved for admin. Use Log in.");return}if(h!==AH){lmsg("The PIN is not correct.");return}$("l-pin").value="";lmsg("");enterAdmin();return}
- let acc={};try{acc=JSON.parse(localStorage.getItem("gstdesk_accounts")||"{}")}catch(e){}const cp=await cloudPin(m),known=cp||acc[m];
- if(create){if(known){lmsg("This number already has an account. Log in instead.");return}await setPin(m,h)}
- else{if(!known){lmsg("No account found for this number. Choose Create account.");return}if(known!==h){lmsg("The PIN is not correct. Forgot it? Tap Forgot PIN below.");return}if(!cp)setPin(m,h)}
- $("l-pin").value="";lmsg("");enter(m)}
-$("l-forgot").onclick=()=>{const m=$("l-mob").value.trim();window.open("https://wa.me/91"+ADMIN+"?text="+encodeURIComponent("Please reset my Money Mantra PIN. My mobile: "+m),"_blank")};
-$("l-in").onclick=()=>auth(false);$("l-new").onclick=()=>auth(true);
+/* ---------- Firebase Phone Authentication ---------- */
+const lmsg=t=>$("l-msg").textContent;
+let mmConfirmation=null,mmVerifier=null;
+async function sendLoginOtp(){
+ const m=$("l-mob").value.trim();
+ if(!/^[6-9]\d{9}$/.test(m)){lmsg("Enter a valid 10-digit Indian mobile number.");return}
+ try{
+  $("l-send").disabled=true;lmsg("Preparing secure verification…");
+  if(!mmVerifier)mmVerifier=new firebase.auth.RecaptchaVerifier("recaptcha-container",{size:"invisible"});
+  await mmVerifier.render();
+  mmConfirmation=await mmAuth.signInWithPhoneNumber("+91"+m,mmVerifier);
+  $("l-otp-wrap").classList.remove("hide");$("l-verify").classList.remove("hide");
+  $("l-otp").focus();lmsg("OTP sent. Check your SMS and enter the 6-digit code.");
+ }catch(e){lmsg(e.message||"Could not send OTP. Check Firebase Phone sign-in and authorised domains.");if(mmVerifier){try{mmVerifier.clear()}catch(x){}mmVerifier=null}}
+ finally{$("l-send").disabled=false}
+}
+async function verifyLoginOtp(){
+ const code=$("l-otp").value.trim();
+ if(!mmConfirmation){lmsg("Send an OTP first.");return}
+ if(!/^\d{6}$/.test(code)){lmsg("Enter the 6-digit OTP.");return}
+ try{$("l-verify").disabled=true;lmsg("Verifying…");await mmConfirmation.confirm(code);lmsg("Mobile verified. Opening your account…")}
+ catch(e){lmsg(e.message||"OTP verification failed. Check the code and try again.")}
+ finally{$("l-verify").disabled=false}
+}
+$("l-send").onclick=sendLoginOtp;$("l-verify").onclick=verifyLoginOtp;
+mmAuth.onAuthStateChanged(async user=>{
+ if(!user){show("login");return}
+ const phone=user.phoneNumber||"",m=phone.replace(/^\+91/,"");
+ if(!m){lmsg("Your Firebase account does not have a verified phone number.");return}
+ UID=user.uid;
+ if(m===ADMIN)enterAdmin();else await enter(m);
+});
 async function syncPlan(){try{const db=await window.claude.use("db");if(!db||!UID)return;const c=await db.doc("config/pay").get();D.cfg=c.exists?c.data():{};const s=await db.doc("plans/"+UID).get();if(!s.exists)return;const d=s.data();D.done=d.done||[];D.rej=d.rej||[];
  if(d.status==="active")D.sub={plan:d.plan||"Plan",until:d.until};else if(d.status==="inactive")D.sub={plan:d.plan||"Plan",until:d.until||"",off:true};save()}catch(e){}}
 async function enter(m){if(m===ADMIN){show("login");return}loadUser(m);$("who").textContent=m;["who","logout"].forEach(i=>$(i).classList.remove("hide"));$("mmnav").classList.remove("hide");
  try{const u=await window.claude.use("user");UID=u&&await u.id()}catch(e){}await syncPlan();document.querySelectorAll("#mmnav button").forEach(b=>b.classList.toggle("hide",b.classList.contains("adm")));push();
  if(!D.seller.gstin){fillSet();show("set");$("setmsg").textContent="Start by adding your business details."}else{renderCo();show("co")}}
-$("logout").onclick=()=>{try{localStorage.removeItem("gstdesk_session")}catch(e){}D=null;KEY=null;["who","logout","mmnav"].forEach(i=>$(i).classList.add("hide"));show("login")};
+$("logout").onclick=async()=>{try{localStorage.removeItem("gstdesk_session")}catch(e){}D=null;KEY=null;UID=null;try{await mmAuth.signOut()}catch(e){}["who","logout","mmnav"].forEach(i=>$(i).classList.add("hide"));show("login")};
 $("t-adm").onclick=()=>{renderAdm();show("adm")};
 function enterAdmin(){KEY="gstdesk_"+ADMIN;D=fresh();try{const r=localStorage.getItem(KEY);if(r)D=Object.assign(D,JSON.parse(r))}catch(e){}D.admin=1;D.mobile=ADMIN;$("who").textContent="Admin";["who","logout"].forEach(i=>$(i).classList.remove("hide"));$("mmnav").classList.remove("hide");document.querySelectorAll("#mmnav button").forEach(b=>b.classList.toggle("hide",!b.classList.contains("adm")));renderPD();show("pd")}
 let CL=[],PL={};
