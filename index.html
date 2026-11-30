@@ -658,7 +658,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
  <div class="glass card"><h2>Your business (printed on every invoice)</h2>
   <div class="grid">
    <label>Business name<input id="s-name"></label>
-   <label>GSTIN<input id="s-gstin" maxlength="15"></label>
+   <label>Business registration type<select id="s-taxmode"><option value="unregistered">Unregistered business</option><option value="regular">Regular GST registration</option><option value="composition">Composition scheme</option></select></label><label>GSTIN<input id="s-gstin" maxlength="15" placeholder="Required for registered modes"></label>
    <label>PAN<input id="s-pan"></label>
    <label>State<select id="s-state"></select></label>
    <label>Phone / email<input id="s-contact"></label>
@@ -1134,11 +1134,11 @@ const ones="Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve 
 function w(n){if(n<20)return ones[n];if(n<100)return tens[n/10|0]+(n%10?" "+ones[n%10]:"");return ones[n/100|0]+" Hundred"+(n%100?" "+w(n%100):"")}
 function words(n){n=Math.round(n);if(!n)return"Zero";const p=[];[[1e7,"Crore"],[1e5,"Lakh"],[1e3,"Thousand"]].forEach(([d,l])=>{if(n>=d){p.push(w(n/d|0)+" "+l);n%=d}});if(n)p.push(w(n));return p.join(" ")}
 
-function calc(v,st){const inter=v.pos!==(st||D.seller.state);let t={taxable:0,cgst:0,sgst:0,igst:0,disc:0};
- const lines=v.items.map(it=>{const tx=(+it.qty||0)*(+it.rate||0)*(1-(+it.disc||0)/100),g=tx*(+it.gst||0)/100;
+function calc(v,st){const mode=taxMode(),taxable=mode==="regular",inter=v.pos!==(st||D.seller.state);let t={taxable:0,cgst:0,sgst:0,igst:0,disc:0};
+ const lines=v.items.map(it=>{const tx=(+it.qty||0)*(+it.rate||0)*(1-(+it.disc||0)/100),g=taxable?tx*(+it.gst||0)/100:0;
   const da=(+it.qty||0)*(+it.rate||0)*(+it.disc||0)/100;t.disc+=da;t.taxable+=tx;if(inter)t.igst+=g;else{t.cgst+=g/2;t.sgst+=g/2}return{...it,tx,g,da}});
  const sum=t.taxable+t.cgst+t.sgst+t.igst,total=Math.round(sum);
- return{inter,lines,...t,gst:t.cgst+t.sgst+t.igst,round:total-sum,total}}
+ return{inter,lines,...t,mode,gst:t.cgst+t.sgst+t.igst,round:total-sum,total}}
 
 function show(v){["dash","new","set","view","gst","plan","login","adm","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("v-"+k).classList.toggle("hide",k!==v));
  ["dash","new","set","gst","plan","adm","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("t-"+k).classList.toggle("on",k===v||(v==="view"&&k==="dash")));$("t-ab").classList.toggle("on",["dash","new","view"].includes(v));$("t-as").classList.toggle("on",v==="set");$("sendbill").classList.toggle("hide",!(D&&D.admin));window.scrollTo(0,0)}
@@ -1159,8 +1159,9 @@ $("back").onclick=$("cancel").onclick=()=>{renderDash();show("dash")};$("print")
 
 /* ---------- settings ---------- */
 const sf={name:"s-name",gstin:"s-gstin",pan:"s-pan",contact:"s-contact",prefix:"s-prefix",upi:"s-upi",addr:"s-addr",bank:"s-bank"};
-function fillSet(){$("s-state").innerHTML=opts(D.seller.state);for(const k in sf)$(sf[k]).value=D.seller[k]||"";prevImgs()}
-$("saveset").onclick=()=>{for(const k in sf)D.seller[k]=$(sf[k]).value.trim();D.seller.state=$("s-state").value;D.seller.prefix=D.seller.prefix||"INV";save();$("setmsg").textContent="Saved.";setTimeout(()=>$("setmsg").textContent="",2000)};
+function taxMode(){return D.seller.taxMode||(D.seller.gstin?"regular":"unregistered")}
+function fillSet(){$("s-state").innerHTML=opts(D.seller.state);for(const k in sf)$(sf[k]).value=D.seller[k]||"";$("s-taxmode").value=taxMode();prevImgs()}
+$("saveset").onclick=()=>{for(const k in sf)D.seller[k]=$(sf[k]).value.trim();D.seller.state=$("s-state").value;D.seller.taxMode=$("s-taxmode").value;if(D.seller.taxMode!=="unregistered"&&!D.seller.gstin){alert("Enter your GSTIN for registered modes.");return}if(D.seller.gstin&&!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(D.seller.gstin)){alert("The GSTIN format looks incorrect.");return}D.seller.prefix=D.seller.prefix||"INV";save();$("setmsg").textContent="Saved.";setTimeout(()=>$("setmsg").textContent="",2000)};
 
 /* ---------- invoice form ---------- */
 let editId=null;
@@ -1175,7 +1176,7 @@ function upd(){const c=calc(readForm());[...$("items").children].forEach((tr,i)=
  $("tot").innerHTML=`<div><span>Taxable value</span><span>${inr(c.taxable)}</span></div>`+(c.inter?`<div><span>IGST</span><span>${inr(c.igst)}</span></div>`:`<div><span>CGST</span><span>${inr(c.cgst)}</span></div><div><span>SGST</span><span>${inr(c.sgst)}</span></div>`)+`<div><span>Round off</span><span>${inr(c.round)}</span></div><div class="g"><span>Invoice total</span><span>${inr(c.total)}</span></div><div style="color:var(--mute);font-size:12px">${c.inter?"Inter-state supply: IGST applies.":"Intra-state supply: CGST + SGST apply."}</div>`}
 $("items").addEventListener("input",upd);$("items").addEventListener("change",upd);$("i-pos").onchange=upd;
 $("addrow").onclick=()=>{$("items").appendChild(row());upd()};
-function newInv(id){billCtx=null;if(!D.seller.gstin&&!id){fillSet();show("set");$("setmsg").textContent="Add your business details first.";return}
+function newInv(id){billCtx=null;if(!D.seller.name&&!id){fillSet();show("set");$("setmsg").textContent="Add your business name and business type first.";return}
  if(!id&&!subOK()){syncPlan().then(()=>{if(subOK())newInv();else{renderPlan();show("plan")}});return}
  const v=id?D.inv.find(i=>i.id===id):null;editId=id||null;$("formtitle").textContent=v?"Edit tax invoice":"Tax invoice";
  $("i-pos").innerHTML=opts(v?v.pos:D.seller.state);$("i-date").value=v?v.date:today();$("i-no").value=v?v.no:nextNo(today());
