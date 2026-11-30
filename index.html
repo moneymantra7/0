@@ -690,7 +690,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
    <div class="glass card"><h2>Monthly</h2><b style="font-size:26px">₹250</b> per month<br><br><button class="pri" data-plan="m">Choose monthly</button></div>
    <div class="glass card"><h2>Yearly</h2><b style="font-size:26px">₹2,500</b> per year<br>Saves ₹500 over 12 months.<br><br><button class="pri" data-plan="y">Choose yearly</button></div>
   </div>
-  <div id="payBox" class="glass card hide"><h2 id="payh"></h2>
+  <div id="payBox" class="glass card hide"><h2 id="payh"></h2><button class="pri" id="payRzpSub" type="button">Pay securely with Razorpay</button><p class="note">Your subscription activates only after Razorpay confirms the payment.</p>
   <div class="grid"><div class="glass card"><h2>UPI</h2><p id="upiinfo"></p><a id="upilink" class="btn hide" style="text-decoration:none;display:inline-block" href="#">Open UPI app</a></div><div class="glass card"><h2>Bank transfer</h2><p id="bankinfo" style="white-space:pre-line"></p></div></div>
   <button class="pri" id="paid">I have paid</button>
   <div id="utrBox" class="hide" style="margin-top:10px"><div class="grid"><label>Paid by<select id="pm"><option>UPI</option><option>Bank transfer</option></select></label><label>UTR / transaction ID<input id="ref" autocomplete="off"></label></div><button class="pri" id="activate" style="margin-top:10px">Share UTR ID</button></div></div>
@@ -874,7 +874,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
   </div>
   <div id="pg-rzp" hidden>
     <h3>Card, UPI or netbanking</h3>
-    <a class="btn" id="rzp" target="_blank" rel="noopener">Pay with Razorpay</a>
+    <div class="grid"><label>Agreed service fee (₹)<input id="svcAmount" type="number" min="1" max="500000" step="1" placeholder="Enter the agreed amount"></label><label>Service / invoice reference<input id="svcDescription" maxlength="120" placeholder="e.g. GST return filing"></label></div><button class="btn" id="rzp" type="button">Pay securely with Razorpay</button><p class="note">Enter only the fee agreed with Money Mantra. A payment receipt will be shown after verification.</p>
   </div>
   <p class="note" style="margin-top:16px">Payee name: <b>Anshu Burnwal</b>. Please check it before you pay. After paying, email us the receipt so we can match it to your work.</p>
 </div></div></div></div>
@@ -945,7 +945,8 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 var CONFIG={
   UPI_ID:"konbhai82-3@okicici",                 /* example: "moneymantra@okhdfcbank" */
   UPI_NAME:"Anshu Burnwal",
-  RAZORPAY_LINK:"",          /* your Razorpay Payment Page / Payment Link, example: "https://rzp.io/l/xxxxxx" */
+  RAZORPAY_LINK:"",          /* optional legacy Payment Link */
+  PAYMENT_API_URL:"https://money-mantra-payments.moneymantra.workers.dev",
   INSTAGRAM:"https://instagram.com/moneymantra0007",              /* example: "https://instagram.com/yourhandle" */
   FACEBOOK:"",               /* example: "https://facebook.com/yourpage" */
   YOUTUBE:"https://youtube.com/@moneymantra0007"                 /* example: "https://youtube.com/@yourchannel" */
@@ -1043,7 +1044,7 @@ $("share").onclick=function(){
   var upi=(CONFIG.UPI_ID||"").trim(),rz=(CONFIG.RAZORPAY_LINK||"").trim();
   var coarse=window.matchMedia&&matchMedia("(hover:none) and (pointer:coarse)").matches;
   var ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
-  if(/^https:\/\//i.test(rz)){$("rzp").href=rz;$("pg-rzp").hidden=false;ok=true}
+  if(/^https:\/\//i.test(rz)){$("rzp").href=rz;$("pg-rzp").hidden=false;ok=true}if(/^https:\/\//i.test(CONFIG.PAYMENT_API_URL||"")){$("pg-rzp").hidden=false;ok=true}
   if(/^[\w.\-]{2,}@[A-Za-z][A-Za-z0-9.\-]+$/.test(upi)){
     var q="pa="+upi+"&pn="+encodeURIComponent(CONFIG.UPI_NAME||"Money Mantra")+"&cu=INR";
     uri="upi://pay?"+q;
@@ -1750,6 +1751,41 @@ new MutationObserver(sync).observe(lg,{attributes:true,attributeFilter:["class"]
    catch(e){alert("Unable to save on this device. Please free some browser storage and try again.")}
   });
  });
+})();
+</script>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(function(){
+ "use strict";
+ var api=(window.CONFIG&&CONFIG.PAYMENT_API_URL||"").replace(/\\/$/,"");
+ function msg(t){alert(t)}
+ async function checkout(purpose,plan,amount,description){
+  if(!api){msg("Online payments are not configured yet.");return}
+  var token=null;
+  if(purpose==="subscription"){
+   var u=window.firebase&&firebase.auth&&firebase.auth().currentUser;
+   if(!u){msg("Please sign in to your Money Mantra account before purchasing a subscription.");return}
+   token=await u.getIdToken();
+  }
+  if(!window.Razorpay){msg("Razorpay Checkout could not load. Check your internet connection and try again.");return}
+  var headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
+  var r=await fetch(api+"/create-order",{method:"POST",headers:headers,body:JSON.stringify({purpose:purpose,plan:plan,amount:amount,description:description})});
+  var order=await r.json();if(!r.ok)throw Error(order.error||"Could not create payment order.");
+  var options={key:order.keyId,amount:order.amount,currency:order.currency,name:"Money Mantra",description:order.description,order_id:order.orderId,theme:{color:"#8B3DFF"},handler:async function(response){
+    try{
+     var h={"Content-Type":"application/json"};if(token)h.Authorization="Bearer "+token;
+     var vr=await fetch(api+"/verify-payment",{method:"POST",headers:h,body:JSON.stringify({orderId:response.razorpay_order_id,paymentId:response.razorpay_payment_id,signature:response.razorpay_signature})});
+     var v=await vr.json();if(!vr.ok)throw Error(v.error||"Payment verification failed.");
+     if(purpose==="subscription"&&window.mmRefreshGatewayPlan)await window.mmRefreshGatewayPlan();
+     msg(v.message||"Payment verified successfully.");
+    }catch(e){msg("Payment was submitted, but verification needs attention: "+e.message+". Please contact support with your Razorpay payment ID.");}
+   },modal:{ondismiss:function(){}}};
+  var rz=new Razorpay(options);rz.on("payment.failed",function(e){msg(e.error&&e.error.description||"Payment failed. No subscription was activated.")});rz.open();
+ }
+ var service=$("rzp");if(service)service.addEventListener("click",async function(){var amount=Number($("svcAmount").value),desc=$("svcDescription").value.trim();if(!Number.isFinite(amount)||amount<1||amount>500000){msg("Enter the service fee agreed with Money Mantra (₹1 to ₹5,00,000).");return}try{await checkout("service",null,amount,desc||"Money Mantra professional service")}catch(e){msg(e.message)}});
+ var sub=$("payRzpSub");if(sub)sub.addEventListener("click",async function(){var plan=$("payh").textContent.indexOf("Yearly")>=0?"y":"m";sub.disabled=true;try{await checkout("subscription",plan,null,null)}catch(e){msg(e.message)}finally{sub.disabled=false}});
+ if($("t-plan"))$("t-plan").addEventListener("click",function(){setTimeout(function(){if(window.mmRefreshGatewayPlan)window.mmRefreshGatewayPlan()},300)});
 })();
 </script>
 </body>
