@@ -1274,9 +1274,21 @@ function mkJson(m){const o=build(m,true),j={gstin:D.seller.gstin,fp:m.slice(5,7)
  Object.values(o.hsn).forEach((h,i)=>j.hsn.data.push({num:i+1,hsn_sc:h.hsn,desc:String(h.desc).slice(0,30),uqc:uq(h.unit),qty:h.qty,rt:h.rt,txval:r2(h.tx),iamt:r2(h.i),camt:r2(h.c),samt:r2(h.s),csamt:0}));
  if(o.R.length)j.doc_issue={doc_det:[{doc_num:1,docs:[{num:1,from:o.R[0].no,to:o.R[o.R.length-1].no,totnum:o.R.length,cancel:0,net_issue:o.R.length}]}]};
  return JSON.stringify(j,null,1)}
-async function dl(name,data){let d=null;try{d=await window.claude.use("downloads")}catch(e){}
- if(!d){alert("Saving files is not available in this view. Open the page in your browser.");return}
- try{await d.save({filename:name,data})}catch(e){if(!e||e.code!=="declined")alert("The file could not be saved ("+(e&&e.code||"error")+").")}}
+async function dl(name,data){
+ try{
+  const type=name.toLowerCase().endsWith(".xlsx")?"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"application/json;charset=utf-8";
+  const blob=data instanceof Blob?data:new Blob([data],{type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=name;a.style.display="none";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }catch(e){
+  let d=null;try{d=await window.claude.use("downloads")}catch(_){}
+  if(d){try{await d.save({filename:name,data});return}catch(_){}}
+  alert("The file could not be downloaded. Please open Money Mantra in a supported browser and try again.");
+ }
+}
 function exportX(m){if(!recs(m).length){alert("There are no invoices in this month.");return}if(!window.XLSX){alert("The Excel tool did not load. Check your connection and reload.");return}dl("Invoices_"+m+".xlsx",mkXlsx(m))}
 $("xl").onclick=()=>exportX($("m").value);
 $("gx").onclick=()=>exportX($("gm").value);
