@@ -15,14 +15,25 @@ This folder holds three ways to run the same app (website, billing app, admin pr
 3. iPhone (Safari): open the site, tap Share, then "Add to Home Screen".
 4. When you replace `index.html`, change `VERSION` in `sw.js` (for example to `mm-v2`) so phones fetch the new copy.
 
-## 2. Cloud setup (needed for chat, plans, admin client list)
+## 2. Firebase setup (required for accounts and cloud features)
 
-Without this, every phone keeps its own data and chat cannot reach the admin.
+The website is configured for Firebase project `money-mantra-e4214`. The browser Firebase config is public by design; never add a service-account JSON file, Admin SDK private key, or other server secret to this repository.
 
-1. Go to console.firebase.google.com, create a project, then Build > Realtime Database > Create database.
-2. Copy the database URL, for example `https://money-mantra-default-rtdb.firebaseio.com`.
-3. In `www/index.html` find `const FIREBASE_URL="";` and paste the URL between the quotes.
-4. Important: this app talks to the database without logins, so the database rules must allow public read and write for it to work. That means anyone who knows the URL could read or change data. Do not put anything secret in chat. GST and ITR passwords are never sent to the cloud (they stay encrypted on the admin device). For stronger security, add Firebase Authentication and tighten the rules before many clients use the app.
+1. In Firebase Console, open **Authentication > Sign-in method** and enable **Phone**.
+2. In **Authentication > Settings > Authorized domains**, add `moneymantra7.github.io`. Add `localhost` only for local testing.
+3. In **Realtime Database > Rules**, publish the contents of `database.rules.json`.
+4. In **Storage > Rules**, publish the contents of `storage.rules` if Storage is enabled.
+5. In **Project settings > Your apps**, confirm the web app matches the configuration in `index.html`.
+6. In Google Cloud Console, restrict the browser API key to the required website referrers and Firebase APIs.
+
+### Authentication and data access
+
+- Sign-in uses Firebase Phone Authentication with SMS OTP; the old four-digit PIN login is removed.
+- The administrator account is the verified phone number ending in **8832**. Admin access is granted by the database rules only after Firebase Phone Authentication verifies that number.
+- Realtime Database requests include the signed-in user's Firebase ID token. The rules deny unauthenticated access and isolate client records, chat, and bills by account.
+- Existing local invoices remain in the browser on the device where they were created. Old PIN records and legacy plan records are not automatically migrated to Firebase Authentication UIDs.
+- Saved calculator results are still stored locally in this release. Firebase Storage rules are prepared for per-user files, but document upload/download UI is a separate implementation step.
+- Do not switch the database to public read/write rules. Never store GST/ITR portal passwords or other credentials in Realtime Database.
 
 ## 3. Android APK
 
