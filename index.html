@@ -1761,31 +1761,55 @@ new MutationObserver(sync).observe(lg,{attributes:true,attributeFilter:["class"]
  "use strict";
  var api=(window.CONFIG&&CONFIG.PAYMENT_API_URL||"").replace(/\/$/,"");
  function msg(t){alert(t)}
+ async function jsonResponse(response){
+  var data;try{data=await response.json()}catch(e){throw Error("The payment server returned an unreadable response. Please try again.")}
+  if(!response.ok)throw Error(data.error||"Payment request failed ("+response.status+").");
+  return data;
+ }
  async function checkout(purpose,plan,amount,description){
-  if(!api){msg("Online payments are not configured yet.");return}
+  if(!api)throw Error("Online payments are not configured yet.");
+  if(!window.Razorpay)throw Error("Razorpay Checkout could not load. Check your internet connection and try again.");
   var token=null;
   if(purpose==="subscription"){
    var u=window.firebase&&firebase.auth&&firebase.auth().currentUser;
-   if(!u){msg("Please sign in to your Money Mantra account before purchasing a subscription.");return}
+   if(!u)throw Error("Please sign in to your Money Mantra account before purchasing a subscription.");
    token=await u.getIdToken();
   }
-  if(!window.Razorpay){msg("Razorpay Checkout could not load. Check your internet connection and try again.");return}
   var headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
-  var r=await fetch(api+"/create-order",{method:"POST",headers:headers,body:JSON.stringify({purpose:purpose,plan:plan,amount:amount,description:description})});
-  var order=await r.json();if(!r.ok)throw Error(order.error||"Could not create payment order.");
-  var options={key:order.keyId,amount:order.amount,currency:order.currency,name:"Money Mantra",description:order.description,order_id:order.orderId,theme:{color:"#8B3DFF"},handler:async function(response){
+  var response=await fetch(api+"/create-order",{method:"POST",headers:headers,body:JSON.stringify({purpose:purpose,plan:plan,amount:amount,description:description})});
+  var order=await jsonResponse(response);
+  if(!order.orderId||!order.keyId||!order.amount||!order.currency)throw Error("The payment server returned incomplete order details.");
+  var options={
+   key:order.keyId,amount:order.amount,currency:order.currency,name:"Money Mantra",
+   description:order.description,order_id:order.orderId,theme:{color:"#8B3DFF"},
+   handler:async function(payment){
     try{
      var h={"Content-Type":"application/json"};if(token)h.Authorization="Bearer "+token;
-     var vr=await fetch(api+"/verify-payment",{method:"POST",headers:h,body:JSON.stringify({orderId:response.razorpay_order_id,paymentId:response.razorpay_payment_id,signature:response.razorpay_signature})});
-     var v=await vr.json();if(!vr.ok)throw Error(v.error||"Payment verification failed.");
+     var vr=await fetch(api+"/verify-payment",{method:"POST",headers:h,body:JSON.stringify({orderId:payment.razorpay_order_id,paymentId:payment.razorpay_payment_id,signature:payment.razorpay_signature})});
+     var verified=await jsonResponse(vr);
      if(purpose==="subscription"&&window.mmRefreshGatewayPlan)await window.mmRefreshGatewayPlan();
-     msg(v.message||"Payment verified successfully.");
-    }catch(e){msg("Payment was submitted, but verification needs attention: "+e.message+". Please contact support with your Razorpay payment ID.");}
-   },modal:{ondismiss:function(){}}};
-  var rz=new Razorpay(options);rz.on("payment.failed",function(e){msg(e.error&&e.error.description||"Payment failed. No subscription was activated.")});rz.open();
+     msg(verified.message||"Payment verified successfully.");
+    }catch(e){
+     msg("Payment was submitted, but server verification did not complete: "+e.message+". Do not pay again yet. Contact Money Mantra with payment ID "+(payment.razorpay_payment_id||"shown in your Razorpay receipt")+".");
+    }
+   },
+   modal:{ondismiss:function(){msg("Checkout closed. No payment was confirmed by Money Mantra.");}}
+  };
+  var rz=new Razorpay(options);
+  rz.on("payment.failed",function(e){var d=e&&e.error&&e.error.description;msg(d||"Payment failed. No subscription was activated. Please try again or use another payment method.")});
+  rz.open();
  }
- var service=$("rzp");if(service)service.addEventListener("click",async function(){var amount=Number($("svcAmount").value),desc=$("svcDescription").value.trim();if(!Number.isFinite(amount)||amount<1||amount>500000){msg("Enter the service fee agreed with Money Mantra (₹1 to ₹5,00,000).");return}try{await checkout("service",null,amount,desc||"Money Mantra professional service")}catch(e){msg(e.message)}});
- var sub=$("payRzpSub");if(sub)sub.addEventListener("click",async function(){var plan=$("payh").textContent.indexOf("Yearly")>=0?"y":"m";sub.disabled=true;try{await checkout("subscription",plan,null,null)}catch(e){msg(e.message)}finally{sub.disabled=false}});
+ var service=$("rzp");
+ if(service)service.addEventListener("click",async function(){
+  var amount=Number($("svcAmount").value),desc=$("svcDescription").value.trim();
+  if(!Number.isFinite(amount)||amount<1||amount>500000){msg("Enter the service fee agreed with Money Mantra (₹1 to ₹5,00,000).");return}
+  service.disabled=true;try{await checkout("service",null,amount,desc||"Money Mantra professional service")}catch(e){msg(e.message||"Unable to start payment.")}finally{service.disabled=false}
+ });
+ var sub=$("payRzpSub");
+ if(sub)sub.addEventListener("click",async function(){
+  var plan=$("payh").textContent.indexOf("Yearly")>=0?"y":"m";
+  sub.disabled=true;try{await checkout("subscription",plan,null,null)}catch(e){msg(e.message||"Unable to start payment.")}finally{sub.disabled=false}
+ });
  if($("t-plan"))$("t-plan").addEventListener("click",function(){setTimeout(function(){if(window.mmRefreshGatewayPlan)window.mmRefreshGatewayPlan()},300)});
 })();
 </script>
