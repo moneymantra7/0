@@ -10,7 +10,7 @@
 (function(){var d=document.documentElement;d.classList.add("js");
 function saved(){try{return localStorage.getItem("mm-theme")}catch(e){return null}}
 function apply(x){d.setAttribute("data-theme",x);var t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content",x==="light"?"#f4f0ff":"#12062b")}
-window.mmApply=apply;apply(saved()==="dark"?"dark":"light");})();
+window.mmApply=apply;apply("light");})();
 </script>
 <meta name="description" content="GST registration and returns, ITR filing, Udyam, trade licence, PF and ESI registration, audit and ROC filing by Anshu Burnwal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -391,7 +391,33 @@ html[data-theme="light"] #mmapp{--warn:#b45309}
 <noscript><style>.xp{grid-template-rows:1fr}.xi{visibility:visible}</style></noscript>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-</head>
+
+<style id="money-mantra-light-redesign">
+:root[data-theme="light"]{
+  --ink:#211735;--muted:#625b70;--green:#2CFF7A;--green-ink:#102018;--purple:#8B3DFF;
+  --glass:#ffffff;--edge:rgba(139,61,255,.18);color-scheme:light;
+}
+html[data-theme="light"],html[data-theme="light"] body{background:#f8f7fc!important;color:#211735!important}
+html[data-theme="light"] .bg{display:none!important}
+html[data-theme="light"] header .glass,html[data-theme="light"] .glass{
+  background:#fff!important;border:1px solid rgba(139,61,255,.14)!important;
+  box-shadow:0 8px 28px rgba(42,24,75,.07)!important;color:#211735;
+}
+html[data-theme="light"] .hero{background:linear-gradient(135deg,#fff 0%,#f6f0ff 68%,#effff5 100%)!important}
+html[data-theme="light"] .hero h1,html[data-theme="light"] h1,html[data-theme="light"] h2,html[data-theme="light"] h3{color:#211735}
+html[data-theme="light"] .lead,html[data-theme="light"] p,html[data-theme="light"] small{color:inherit}
+html[data-theme="light"] .btn,html[data-theme="light"] .pri{
+  background:#8B3DFF!important;color:#fff!important;border:1px solid #8B3DFF!important;
+  box-shadow:0 5px 16px rgba(139,61,255,.18)!important;
+}
+html[data-theme="light"] .btn.out{background:#fff!important;color:#6e2bd4!important;border:1px solid rgba(139,61,255,.3)!important}
+html[data-theme="light"] .btn:hover,html[data-theme="light"] .pri:hover{background:#2CFF7A!important;color:#102018!important;border-color:#2CFF7A!important}
+html[data-theme="light"] .trust .glass b,html[data-theme="light"] .sec-h h2{color:#8B3DFF}
+html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#fff!important;color:#211735!important;border:1px solid #ded7e9!important}
+html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!important}
+#tt{display:none!important}
+</style>
+\n</head>
 <body>
 <div class="bg" aria-hidden="true"><div class="grid"></div><div class="bp"></div></div>
 
