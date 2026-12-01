@@ -526,15 +526,20 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 <div class="mm-platform glass card"><div><b>Money Mantra on every device</b><p>Use the responsive web app now. Native app downloads will be added here when ready.</p></div><div class="mm-platform-links"><a href="#app">Open Web App</a><span>Android · Coming Soon</span><span>iOS · Coming Soon</span></div></div>
 <div class="mmmain">
 
-<div id="v-login" class="hide"><div class="glass card" style="max-width:420px;margin:30px auto"><h2>Log in or create account</h2>
- <label style="margin-top:12px">Name <input id="l-name" type="text" autocomplete="name" maxlength="120" placeholder="Enter your full name" required></label>
-  <label style="margin-top:12px">Email address<input id="l-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
- <label style="margin-top:12px">Password<input id="l-pass" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters"></label>
+<div id="v-login" class="hide"><div class="glass card" style="max-width:420px;margin:30px auto"><h2>Welcome to Money Mantra</h2>
+ <div class="row" style="gap:10px;margin:16px 0"><button class="pri" id="l-mode-login" type="button" style="flex:1">Log in</button><button id="l-mode-register" type="button" style="flex:1">Create account</button></div>
+ <section id="l-login-panel"><h3>Log in to your account</h3>
+ <label style="margin-top:12px">Email address<input id="l-email" type="email" autocomplete="username" placeholder="you@example.com"></label>
+ <label style="margin-top:12px">Password<input id="l-pass" type="password" autocomplete="current-password" minlength="6" placeholder="Your password"></label>
  <button class="pri" id="l-login" type="button" style="margin-top:14px;width:100%">Log in</button>
- <button id="l-register" type="button" style="margin-top:9px;width:100%">Create new account</button>
- <button id="l-reset" type="button" style="margin-top:9px;width:100%">Forgot password?</button>
+ <button id="l-reset" type="button" style="margin-top:9px;width:100%">Forgot password?</button></section>
+ <section id="l-register-panel" class="hide"><h3>Create your Money Mantra account</h3>
+ <label style="margin-top:12px">Full name<input id="l-reg-name" type="text" autocomplete="name" maxlength="120" placeholder="Enter your full name" required></label>
+ <label style="margin-top:12px">Email address<input id="l-reg-email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+ <label style="margin-top:12px">Password<input id="l-reg-pass" type="password" autocomplete="new-password" minlength="6" placeholder="Create a password (minimum 6 characters)" required></label>
+ <button class="pri" id="l-register" type="button" style="margin-top:14px;width:100%">Create account</button></section>
  <p id="l-msg" class="unpaid" aria-live="polite"></p>
- <p style="color:var(--mute);font-size:13px">Use your email address and password to access your Money Mantra account. New users can create an account here.</p></div></div>
+ <p style="color:var(--mute);font-size:13px">Use your email and password to access your account. Email verification is required after registration.</p></div></div>
 
 <div id="v-adm" class="hide"><p id="a-msg" class="unpaid"></p><div class="stats" id="a-stats"></div>
  <div class="glass card"><h2>Revenue, last 6 months</h2><div id="a-chart"></div></div>
@@ -1384,13 +1389,16 @@ $("l-login").addEventListener("click",async()=>{
  catch(e){lmsg(e.code==="auth/user-not-found"?"No account found. Choose Create new account.":e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"Incorrect email or password.":e.message||"Could not sign in.")}
  finally{$("l-login").disabled=false}
 });
+const setAuthMode=mode=>{const registering=mode==="register";$("l-login-panel").classList.toggle("hide",registering);$("l-register-panel").classList.toggle("hide",!registering);$("l-mode-login").classList.toggle("pri",!registering);$("l-mode-register").classList.toggle("pri",registering);lmsg("")};
+$("l-mode-login").addEventListener("click",()=>setAuthMode("login"));
+$("l-mode-register").addEventListener("click",()=>setAuthMode("register"));
 $("l-register").addEventListener("click",async()=>{
- const email=loginEmail(),password=loginPassword(),name=$("l-name").value.trim().slice(0,120);
- if(!name){$("l-name").focus();lmsg("Name is required to create an account.");return}
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){lmsg("Enter a valid email address.");return}
- if(password.length<6){lmsg("Password must be at least 6 characters.");return}
+ const email=$("l-reg-email").value.trim().toLowerCase(),password=$("l-reg-pass").value,name=$("l-reg-name").value.trim().slice(0,120);
+ if(!name){$("l-reg-name").focus();lmsg("Name is required to create an account.");return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ $("l-reg-email").focus();lmsg("Enter a valid email address.");return}
+ if(password.length<6){$("l-reg-pass").focus();lmsg("Password must be at least 6 characters.");return}
  $("l-register").disabled=true;lmsg("Creating your account…");
- try{const cred=await mmAuth.createUserWithEmailAndPassword(email,password);if(name)await cred.user.updateProfile({displayName:name});await syncUserProfile(cred.user,name);await cred.user.sendEmailVerification();$("l-name").value="";lmsg("Account created. A verification link has been sent to your email. Verify it before using owner access.")}
+ try{const cred=await mmAuth.createUserWithEmailAndPassword(email,password);await cred.user.updateProfile({displayName:name});await syncUserProfile(cred.user,name);await cred.user.sendEmailVerification();$("l-reg-name").value="";$("l-reg-email").value="";$("l-reg-pass").value="";lmsg("Account created. A verification link has been sent to your email. Verify it before using owner access.")}
  catch(e){lmsg(e.code==="auth/email-already-in-use"?"This email already has an account. Please log in.":e.code==="auth/weak-password"?"Choose a stronger password (at least 6 characters).":e.message||"Could not create account.")}
  finally{$("l-register").disabled=false}
 });
