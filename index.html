@@ -421,7 +421,7 @@ html[data-theme="light"] #mmapp{--warn:#b45309}
 @media(min-width:701px) and (max-width:900px){#sheet{width:100%;max-width:100%;padding:20px}#sheet .b3{grid-template-columns:1fr 1fr}}
 
 /* Brand blueprint loader */
-#mm-loading-screen{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(8,5,22,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease}
+#mm-loading-screen{pointer-events:none;position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(8,5,22,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease}
 #mm-loading-screen.is-active{opacity:1;visibility:visible}
 #mm-loading-screen .mm-loader-mark{width:82px;height:82px;border-radius:22px;background:#fff var(--logo) center/cover no-repeat;position:relative;box-shadow:0 0 34px rgba(44,255,122,.22);animation:mmLogoPulse 1.4s ease-in-out infinite}
 #mm-loading-screen .mm-loader-mark:after{content:"";position:absolute;inset:-9px;border:3px solid rgba(44,255,122,.22);border-top-color:var(--green);border-right-color:var(--green);border-radius:28px;animation:mmLogoSpin .85s linear infinite}
@@ -1435,60 +1435,21 @@ const lmsg=t=>$("l-msg").textContent;
 const loginEmail=()=>$("l-email").value.trim().toLowerCase();
 const loginPassword=()=>$("l-pass").value;
 $("l-login").addEventListener("click",async()=>{
- const email=loginEmail(),password=loginPassword();
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){lmsg("Enter a valid email address.");return}
- if(!password){lmsg("Enter your password.");return}
- $("l-login").disabled=true;lmsg("Signing in…");
- try{await mmAuth.signInWithEmailAndPassword(email,password)}
- catch(e){lmsg(e.code==="auth/user-not-found"?"No account found. Choose Create new account.":e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"Incorrect email or password.":e.message||"Could not sign in.")}
- finally{$("l-login").disabled=false}
-});
-const setAuthMode=mode=>{const registering=mode==="register";$("l-login-panel").classList.toggle("hide",registering);$("l-register-panel").classList.toggle("hide",!registering);$("l-mode-login").classList.toggle("pri",!registering);$("l-mode-register").classList.toggle("pri",registering);lmsg("")};
-$("l-mode-login").addEventListener("click",()=>setAuthMode("login"));
-$("l-mode-register").addEventListener("click",()=>setAuthMode("register"));
-$("l-register").addEventListener("click",async()=>{
- const email=$("l-reg-email").value.trim().toLowerCase(),password=$("l-reg-pass").value,name=$("l-reg-name").value.trim().slice(0,120);
- if(!name){$("l-reg-name").focus();lmsg("Name is required to create an account.");return}
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ $("l-reg-email").focus();lmsg("Enter a valid email address.");return}
- if(password.length<6){$("l-reg-pass").focus();lmsg("Password must be at least 6 characters.");return}
- $("l-register").disabled=true;lmsg("Creating your account…");
- try{const cred=await mmAuth.createUserWithEmailAndPassword(email,password);await cred.user.updateProfile({displayName:name});await syncUserProfile(cred.user,name);await cred.user.sendEmailVerification();$("l-reg-name").value="";$("l-reg-email").value="";$("l-reg-pass").value="";lmsg("Account created. A verification link has been sent to your email. Verify it before using owner access.")}
- catch(e){lmsg(e.code==="auth/email-already-in-use"?"This email already has an account. Please log in.":e.code==="auth/weak-password"?"Choose a stronger password (at least 6 characters).":e.message||"Could not create account.")}
- finally{$("l-register").disabled=false}
-});
-$("l-reset").addEventListener("click",async()=>{
- const email=loginEmail();
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){lmsg("Enter your email address first.");return}
- try{await mmAuth.sendPasswordResetEmail(email);lmsg("Password reset email sent. Check your inbox and spam folder.")}
- catch(e){lmsg(e.message||"Could not send password reset email.")}
-});
-const MM_SESSION_KEY="mm_auth_started_at";
- const MM_SESSION_LIMIT=15*24*60*60*1000;
- let mmSessionTimer=null;
- mmAuth.onAuthStateChanged(async user=>{
-  mmLoadingStart();
+  const email=loginEmail(),password=loginPassword(),btn=$("l-login");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){lmsg("Enter a valid email address.");return}
+  if(!password){lmsg("Enter your password.");return}
+  btn.disabled=true;btn.textContent="Signing in…";lmsg("Connecting securely to Money Mantra…");
+  let timeoutId;
   try{
-   if(!user){clearTimeout(mmSessionTimer);mmSessionTimer=null;try{localStorage.removeItem(MM_SESSION_KEY)}catch(e){}show("login");return}
-   if(!user.email){try{localStorage.removeItem(MM_SESSION_KEY)}catch(e){}await mmAuth.signOut();show("login");lmsg("Please sign in using email and password.");return}
-   let started=0;try{started=Number(localStorage.getItem(MM_SESSION_KEY))||0}catch(e){}
-   if(!started){started=Date.now();try{localStorage.setItem(MM_SESSION_KEY,String(started))}catch(e){}}
-   if(Date.now()-started>=MM_SESSION_LIMIT){
-    try{localStorage.removeItem(MM_SESSION_KEY)}catch(e){}
-    await mmAuth.signOut();show("login");lmsg("Your 15-day sign-in period has ended. Please log in again.");return;
-   }
-   clearTimeout(mmSessionTimer);
-   mmSessionTimer=setTimeout(async function(){try{localStorage.removeItem(MM_SESSION_KEY)}catch(e){}await mmAuth.signOut();show("login");lmsg("Your 15-day sign-in period has ended. Please log in again.");},Math.max(0,MM_SESSION_LIMIT-(Date.now()-started)));
-   try{await user.reload();user=mmAuth.currentUser;await user.getIdToken(true)}catch(e){console.warn("Could not refresh Firebase account status",e)}
-   if(String(user.email||"").trim().toLowerCase()===ADMIN_EMAIL&&user.emailVerified!==true){
-    try{await user.sendEmailVerification();lmsg("Admin access is waiting for email verification. We sent a verification link to "+ADMIN_EMAIL+". Check your inbox and spam folder.")}catch(e){lmsg("Admin access is waiting for email verification. Please verify "+ADMIN_EMAIL+" using Firebase's verification email. ("+(e.code||"email error")+")")}
-    try{localStorage.removeItem(MM_SESSION_KEY)}catch(e){}
-    await mmAuth.signOut();show("login");return;
-   }
-   UID=user.uid;
-   try{await syncUserProfile(user)}catch(e){console.error("Money Mantra user-directory sync failed",e);lmsg("You are signed in, but your user profile could not sync. Please check your internet connection or contact support.")}
-   await enter(user.email);
-  }finally{mmLoadingEnd()}
- });;
+   await Promise.race([
+    mmAuth.signInWithEmailAndPassword(email,password),
+    new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error("The sign-in request is taking too long. Check your internet connection and try again.")),20000)})
+   ]);
+   lmsg("Sign-in successful. Opening your account…");
+  }catch(e){
+   lmsg(e.code==="auth/user-not-found"?"No account found. Choose Create account.":e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"Incorrect email or password.":e.code==="auth/network-request-failed"?"Network error. Check your internet connection and try again.":e.code==="auth/too-many-requests"?"Too many attempts. Please wait a little and try again.":e.message||"Could not sign in. Please try again.");
+  }finally{clearTimeout(timeoutId);btn.disabled=false;btn.textContent="Log in"}
+ });;;
 })();
 </script>
 
