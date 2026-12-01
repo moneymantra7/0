@@ -1390,6 +1390,7 @@ mmAuth.onAuthStateChanged(async user=>{
  if(!user){show("login");return}
  if(!user.email){await mmAuth.signOut();show("login");lmsg("Please sign in using email and password.");return}
  UID=user.uid;
+ try{await syncUserProfile(user)}catch(e){console.error("Money Mantra user-directory sync failed",e);lmsg("You are signed in, but your user profile could not sync. Please check your internet connection or contact support.")}
  await enter(user.email);
 });
 async function syncGatewayPlan(){try{if(!CONFIG.PAYMENT_API_URL||!mmAuth.currentUser)return;const token=await mmAuth.currentUser.getIdToken(),r=await fetch(CONFIG.PAYMENT_API_URL+"/status",{headers:{Authorization:"Bearer "+token}});if(!r.ok)return;const d=await r.json();if(d.subscription&&d.subscription.status==="active"){D.sub={plan:d.subscription.plan||"Paid plan",until:(d.subscription.ends_at||"").slice(0,10)};save()}D.gatewayPayments=d.payments||[]}catch(e){}}
