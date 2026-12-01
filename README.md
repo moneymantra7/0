@@ -15,14 +15,28 @@ This folder holds three ways to run the same app (website, billing app, admin pr
 3. iPhone (Safari): open the site, tap Share, then "Add to Home Screen".
 4. When you replace `index.html`, change `VERSION` in `sw.js` (for example to `mm-v2`) so phones fetch the new copy.
 
-## 2. Cloud setup (needed for chat, plans, admin client list)
+## 2. Firebase setup (required for accounts and cloud features)
 
-Without this, every phone keeps its own data and chat cannot reach the admin.
+The website is configured for Firebase project `money-mantra-e4214`. The browser Firebase config is public by design; never add a service-account JSON file, Admin SDK private key, or other server secret to this repository. The admin UI and database rules recognize the verified owner email `konbhai82@gmail.com` (and retain the existing verified phone admin claim).
 
-1. Go to console.firebase.google.com, create a project, then Build > Realtime Database > Create database.
-2. Copy the database URL, for example `https://money-mantra-default-rtdb.firebaseio.com`.
-3. In `www/index.html` find `const FIREBASE_URL="";` and paste the URL between the quotes.
-4. Important: this app talks to the database without logins, so the database rules must allow public read and write for it to work. That means anyone who knows the URL could read or change data. Do not put anything secret in chat. GST and ITR passwords are never sent to the cloud (they stay encrypted on the admin device). For stronger security, add Firebase Authentication and tighten the rules before many clients use the app.
+1. In Firebase Console, open **Authentication > Sign-in method** and enable **Email/Password** for account registration. The legacy Phone provider may remain enabled for existing accounts. Verify the owner email `konbhai82@gmail.com`; the admin dashboard requires a verified owner token.
+2. In **Authentication > Settings > Authorized domains**, add the preview host `money-mantra-preview.pages.dev` (and any custom preview domain you use).
+3. Keep `moneymantra7.github.io` if that host is still used; add `localhost` only for local testing.
+4. In **Realtime Database > Rules**, publish the contents of `database.rules.json`.
+5. In **Storage > Rules**, publish the contents of `storage.rules` if Storage is enabled.
+6. In **Project settings > Your apps**, confirm the web app matches the configuration in `index.html`.
+7. In Google Cloud Console, restrict the browser API key to the required website referrers and Firebase APIs.
+
+### Authentication and data access
+
+- Sign-in and registration use Firebase Email/Password Authentication.
+- The admin dashboard is restricted to the verified owner email `konbhai82@gmail.com`; Realtime Database rules also retain the existing verified phone admin claim ending in **8832**.
+- Realtime Database requests include the signed-in user's Firebase ID token. The rules deny unauthenticated access and isolate client records, chat, and bills by account.
+- New registrations and later sign-ins upsert `/users/{Firebase Auth UID}` with email, name, registration time, status, and last-seen time. The admin Users tab loads this directory and merges known legacy `/clients/{UID}` records on every open.
+- The browser cannot enumerate Firebase Authentication accounts or read their disabled/enabled flag. Existing users are added when they next sign in; older synced client records appear as legacy rows. A complete one-time backfill of Auth-only accounts and authoritative status needs a trusted Firebase Admin SDK function or owner-run migration. Legacy records with no creation timestamp show that the date was not recorded.
+- Existing local invoices remain in the browser on the device where they were created. Old PIN records and legacy plan records are not automatically migrated to Firebase Authentication UIDs.
+- Saved calculator results are still stored locally in this release. Firebase Storage rules are prepared for per-user files, but document upload/download UI is a separate implementation step.
+- Do not switch the database to public read/write rules. Never store GST/ITR portal passwords or other credentials in Realtime Database.
 
 ## 3. Android APK
 
@@ -63,3 +77,29 @@ Run `npm run sync` again, then rebuild in Android Studio or Xcode.
 - The Excel and PDF libraries and the web fonts load from the internet. `npm run libs` makes the two libraries local; fonts fall back to the phone's own font when offline.
 - Downloads inside the app open the phone's share sheet (this uses the Filesystem and Share plugins already listed in `package.json`).
 - Versions in `package.json` may need updating if Capacitor has released a newer major version.
+
+## 5. Razorpay payments (development branch)
+
+A Cloudflare Worker named `money-mantra-payments` and a D1 database named `moneymantra-payments` have been provisioned for server-side payment handling. The website checkout UI supports:
+- Professional service payments with an agreed fee and service reference.
+- ₹250 monthly and ₹2,500 yearly software subscriptions.
+- Server-side Razorpay order creation, signature verification, captured-payment checks, webhook verification, and subscription records.
+- Payment history for authenticated software subscribers.
+
+Payment API endpoint: `https://money-mantra-payments.moneymantra.workers.dev`
+
+**Before testing, configure these Worker secrets** in Cloudflare Dashboard > Workers & Pages > `money-mantra-payments` > Settings > Variables and Secrets:
+- `RZP_KEY_ID` — Razorpay API Key ID (start with a Test Mode key).
+- `RZP_KEY_SECRET` — matching Razorpay API Key Secret.
+- `RZP_WEBHOOK_SECRET` — a new webhook secret you choose in Razorpay.
+- `FIREBASE_WEB_API_KEY` — the Firebase web API key from the existing `firebaseConfig` in `index.html`.
+
+Do not commit these values to GitHub or paste the Razorpay secret into chat. Add them as encrypted Worker secrets. The website is a static GitHub Pages site, so it has no Node.js backend or local `.env` runtime; the Cloudflare Worker is the backend and its encrypted secrets are the environment variables. The Worker uses native `fetch` and Web Crypto, so no Razorpay SDK dependency is needed. `.gitignore` now excludes local `.env` files. The Firebase API key is already present in the public Firebase web configuration; the Worker uses it to validate Firebase Phone-authenticated ID tokens.
+
+In Razorpay Dashboard (Test Mode), create a webhook pointing to:
+`https://money-mantra-payments.moneymantra.workers.dev/webhook`
+Subscribe to `payment.captured` (and optionally `order.paid`) and use the same webhook secret as `RZP_WEBHOOK_SECRET`.
+
+After adding secrets, test a service payment and a monthly subscription with Razorpay Test Mode. Confirm the D1 payment record and subscription status before switching to Live Mode. Never test with a real customer card or UPI account until test mode passes.
+
+**Important:** The Worker is deployed with CORS restricted to `https://moneymantra7.github.io`. The Key Secret previously pasted into a chat must be considered compromised: revoke/rotate it in Razorpay and configure the replacement as `RZP_KEY_SECRET` in Cloudflare. Do not reuse the exposed secret. Checkout is not ready to test until all four Worker secrets and the webhook are configured and a complete Test Mode payment succeeds. The live website on `main` has not been changed or deployed.
