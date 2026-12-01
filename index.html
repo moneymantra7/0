@@ -1578,5 +1578,95 @@ $("l-login").addEventListener("click",async()=>{
 </script>
 
 
+
+<script>
+/* Money Mantra — Practice workspace */
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const auth=()=>window.firebase&&firebase.auth&&firebase.auth().currentUser;
+ const owner=()=>{const u=auth();return !!(u&&u.emailVerified&&(u.email||"").toLowerCase()==="konbhai82@gmail.com")};
+ const storeKey=()=>{const u=auth();return "mm_practice_v2_"+(u&&u.uid||"owner")};
+ let db={clients:[],fees:[],gst:{},itr:{}},editing=null;
+ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const money=n=>"₹"+(Number(n)||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+ const val=id=>$(id)?$(id).value.trim():"";
+ const set=(id,v)=>{if($(id))$(id).value=v==null?"":v};
+ const today=()=>new Date().toISOString().slice(0,10);
+ const monthNow=()=>today().slice(0,7);
+ const monthName=m=>{if(!m)return "";const [y,mo]=m.split("-").map(Number);return new Date(y,mo-1,1).toLocaleString("en-IN",{month:"short",year:"numeric"})};
+ function load(){try{const x=JSON.parse(localStorage.getItem(storeKey())||"{}");db={clients:Array.isArray(x.clients)?x.clients:[],fees:Array.isArray(x.fees)?x.fees:[],gst:x.gst||{},itr:x.itr||{}}}catch(e){db={clients:[],fees:[],gst:{},itr:{}}}}
+ function save(){localStorage.setItem(storeKey(),JSON.stringify(db))}
+ function active(c){return c.act!=="No"}
+ function gstClients(){return db.clients.filter(c=>active(c)&&c.gst==="Yes")}
+ function balance(){return db.fees.reduce((a,f)=>a+Math.max(0,(+f.amount||0)-(+f.received||0)),0)}
+ function feeDue(c){return db.fees.filter(f=>f.cid===c.id).reduce((a,f)=>a+Math.max(0,(+f.amount||0)-(+f.received||0)),0)}
+ function stat(label,value,sub){return '<div class="stat"><span>'+esc(label)+'</span><b>'+esc(value)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>'}
+ function show(v){const b=document.getElementById("v-"+v);if(b){["pd","pc","pg","pi","pf"].forEach(k=>{const el=$("v-"+k);if(el)el.classList.toggle("hide",k!==v)})}}
+ function fillClientSelect(id,withAll){const el=$(id);if(!el)return;const old=el.value;el.innerHTML=(withAll?'<option value="">All clients</option>':'<option value="">Select client</option>')+db.clients.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("");if([...el.options].some(o=>o.value===old))el.value=old}
+ function openClient(c){editing=c?c.id:null;$("pc-form").classList.remove("hide");$("pc-ft").textContent=c?"Edit client":"Add client";const map={ "c-name":"name","c-person":"person","c-mob":"mob","c-email":"email","c-addr":"addr","c-state":"state","c-pan":"pan","c-gstin":"gstin","c-kind":"kind","c-since":"since","cl-gst":"gst","c-gtype":"gtype","c-regg":"regg","c-gfee":"gfee","c-itr":"itr","c-itype":"itype","c-regi":"regi","c-ifee":"ifee","c-other":"other","c-act":"act","c-notes":"notes"};
+ Object.entries(map).forEach(([id,k])=>set(id,c?c[k]:(k==="since"?today():(["gst","regg","regi","act"].includes(k)?"Yes":k==="itr"?"No":k==="gtype"?"Monthly":k==="kind"?"Individual":k==="itype"?"ITR-1":""))));
+ $("pc-del").classList.toggle("hide",!c);$("pc-hist").classList.add("hide");$("pc-form").scrollIntoView({behavior:"smooth",block:"start"});
+ }
+ function renderClients(){const q=val("pc-q").toLowerCase(),f=val("pc-f");let rows=db.clients.filter(c=>(!q||[c.name,c.mob,c.gstin,c.pan].join(" ").toLowerCase().includes(q))&&(!f||(f==="gst"?c.gst==="Yes":f==="itr"?c.itr==="Yes":f==="reg"?c.regg==="Yes"||c.regi==="Yes":f==="due"?feeDue(c)>0:f==="off"?!active(c):true)));
+ $("pc-list").innerHTML=rows.map(c=>'<tr><td><b>'+esc(c.name)+'</b><small>'+esc(c.person||"")+'</small></td><td>'+esc(c.mob||"—")+'</td><td>'+esc(c.gstin||c.pan||"—")+'</td><td>'+esc([c.gst==="Yes"?"GST":"",c.itr==="Yes"?"ITR":"",c.other||""].filter(Boolean).join(", ")||"—")+'</td><td>'+esc(c.gst==="Yes"?c.gtype:"—")+'</td><td>'+esc(c.regg==="Yes"?"GST": "—")+'</td><td class="n">'+money(feeDue(c))+'</td><td><button type="button" data-edit="'+esc(c.id)+'">Edit</button></td></tr>').join("");
+ $("pc-e").classList.toggle("hide",rows.length>0);$("pc-list").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openClient(db.clients.find(c=>c.id===b.dataset.edit)));
+ }
+ function renderGST(){const m=val("pg-m")||monthNow();set("pg-m",m);const [y,mo]=m.split("-").map(Number),quarterEnd=[3,6,9,12].includes(mo);let rows=[];
+ gstClients().forEach(c=>{if(c.gtype==="Quarterly (QRMP)"&&!quarterEnd)return;const key=m+"_"+c.id,rec=db.gst[key]||{};rows.push({c,rec,key})});
+ const one=rows.filter(x=>x.c.gtype!=="Composition"),comp=rows.filter(x=>x.c.gtype==="Composition");
+ const pending1=one.filter(x=>(x.rec.r1||"Pending")!=="Filed").length,pending3=one.filter(x=>(x.rec.r3||"Pending")!=="Filed").length;
+ $("pg-stats").innerHTML=stat("Clients due",rows.length,monthName(m))+stat("GSTR-1 pending",pending1,"Monthly / quarter-end QRMP")+stat("GSTR-3B pending",pending3,"Monthly / quarter-end QRMP")+stat("Composition",comp.length,"CMP-08 / GSTR-4 track separately");
+ $("pg-info").textContent=monthName(m)+(quarterEnd?" · quarter-end":"");
+ $("pg-list").innerHTML=rows.map(({c,rec,key})=>{const compo=c.gtype==="Composition";return '<tr><td><b>'+esc(c.name)+'</b><small>'+esc(c.gstin||"")+'</small></td><td>'+esc(c.gtype)+'</td><td>'+ (compo?'<span class="muted">N/A</span>':statusSelect(key,"r1",rec.r1))+'</td><td>'+(compo?'<span class="muted">N/A</span>':statusSelect(key,"r3",rec.r3))+'</td><td>'+(compo?statusSelect(key,"cmp",rec.cmp,"CMP-08")+' '+statusSelect(key,"g4",rec.g4,"GSTR-4"):'<input data-note="'+esc(key)+'" value="'+esc(rec.note||"")+'" placeholder="Note" style="min-width:130px">')+'</td></tr>'}).join("");
+ $("pg-e").classList.toggle("hide",rows.length>0);
+ $("pg-list").querySelectorAll("[data-gst]").forEach(el=>el.onchange=()=>{const [key,k]=el.dataset.gst.split("|");db.gst[key]=db.gst[key]||{};db.gst[key][k]=el.value;save();renderGST();renderDashboard()});
+ $("pg-list").querySelectorAll("[data-note]").forEach(el=>el.onchange=()=>{db.gst[el.dataset.note]=db.gst[el.dataset.note]||{};db.gst[el.dataset.note].note=el.value;save()});
+ }
+ function statusSelect(key,k,value,label){return (label?'<small>'+label+'</small>':'')+'<select data-gst="'+esc(key+"|"+k)+'"><option '+((value||"Pending")==="Pending"?"selected":"")+'>Pending</option><option '+(value==="Filed"?"selected":"")+'>Filed</option></select>'}
+ function renderFees(){fillClientSelect("fe-c",false);fillClientSelect("fe-fc",true);if(!$("fe-d").value)set("fe-d",today());if(!$("fe-m").value)set("fe-m",monthNow());const ay=String(new Date().getFullYear()+1)+"-"+String(new Date().getFullYear()+2).slice(-2);["fe-ay","pi-ay"].forEach(id=>{const el=$(id);if(el&&!el.options.length){const y=new Date().getFullYear();for(let i=0;i<7;i++){const yy=y-i;el.add(new Option("AY "+yy+"-"+String(yy+1).slice(-2),yy+"-"+String(yy+1).slice(-2)))} }});const filter=val("fe-fc"),mode=val("fe-ff")||"due";const fees=db.fees.filter(f=>(!filter||f.cid===filter)&&(mode==="all"||(+f.amount||0)>(+f.received||0))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ const total=db.fees.reduce((a,f)=>a+(+f.amount||0),0),received=db.fees.reduce((a,f)=>a+(+f.received||0),0);
+ $("fe-sum").innerHTML=stat("Total billed",money(total))+stat("Amount received",money(received))+stat("Amount receivable",money(balance()));
+ $("fe-list").innerHTML=fees.map(f=>'<tr><td>'+esc(f.date)+'</td><td>'+esc((db.clients.find(c=>c.id===f.cid)||{}).name||"Deleted client")+'</td><td>'+esc(f.title)+'</td><td class="n">'+money(f.amount)+'</td><td class="n">'+money(f.received)+'</td><td class="n"><b>'+money(Math.max(0,f.amount-f.received))+'</b></td><td><button data-pay="'+esc(f.id)+'">Receive</button></td></tr>').join("");
+ $("fe-e").classList.toggle("hide",fees.length>0);
+ $("fe-list").querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{const f=db.fees.find(x=>x.id===b.dataset.pay);if(!f)return;const due=Math.max(0,f.amount-f.received),n=prompt("Enter amount received (balance "+money(due)+")",""+due);if(n===null)return;const amt=Number(n);if(!Number.isFinite(amt)||amt<=0||amt>due){alert("Enter a valid amount not exceeding the balance.");return}f.received=(+f.received||0)+amt;save();renderFees();renderDashboard();renderClients()});
+ }
+ function renderITR(){const ay=val("pi-ay")||$("pi-ay").value;set("pi-ay",ay);const rows=db.clients.filter(c=>active(c)&&c.itr==="Yes");let filed=0;const html=rows.map(c=>{const key=ay+"_"+c.id,r=db.itr[key]||{};if(r.status==="Filed")filed++;return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.pan||"—")+'</td><td>'+esc(c.itype||"—")+'</td><td><select data-itr="'+esc(key)+'"><option '+((r.status||"Pending")==="Pending"?"selected":"")+'>Pending</option><option '+(r.status==="In progress"?"selected":"")+'>In progress</option><option '+(r.status==="Filed"?"selected":"")+'>Filed</option></select></td><td><input data-ack="'+esc(key)+'" value="'+esc(r.ack||"")+'" placeholder="Acknowledgement no."></td><td><input type="date" data-filed="'+esc(key)+'" value="'+esc(r.date||"")+'"></td><td><input data-inote="'+esc(key)+'" value="'+esc(r.note||"")+'" placeholder="Note"></td></tr>'}).join("");
+ $("pi-list").innerHTML=html;$("pi-e").classList.toggle("hide",rows.length>0);$("pi-stats").innerHTML=stat("ITR clients",rows.length)+stat("Filed",filed)+stat("Pending",rows.length-filed);
+ $("pi-list").querySelectorAll("[data-itr],[data-ack],[data-filed],[data-inote]").forEach(el=>el.onchange=()=>{const key=el.dataset.itr||el.dataset.ack||el.dataset.filed||el.dataset.inote,k=el.dataset.itr?"status":el.dataset.ack?"ack":el.dataset.filed?"date":"note";db.itr[key]=db.itr[key]||{};db.itr[key][k]=el.value;save();renderITR()});
+ }
+ function renderDashboard(){const m=monthNow(),[y,mo]=m.split("-").map(Number),quarterEnd=[3,6,9,12].includes(mo),rows=gstClients().filter(c=>c.gtype!=="Quarterly (QRMP)"||quarterEnd),standard=rows.filter(c=>c.gtype!=="Composition"),pending1=standard.filter(c=>(db.gst[m+"_"+c.id]||{}).r1!=="Filed").length,pending3=standard.filter(c=>(db.gst[m+"_"+c.id]||{}).r3!=="Filed").length;
+ $("pd-per").textContent=monthName(m);$("pd-ay").textContent=""+(new Date().getFullYear()+1)+"-"+String(new Date().getFullYear()+2).slice(-2);
+ $("pd-stats").innerHTML=stat("Active practice clients",db.clients.filter(active).length)+stat("GST clients",gstClients().length)+stat("GSTR-1 pending",pending1,monthName(m))+stat("GSTR-3B pending",pending3,monthName(m))+stat("Amount receivable",money(balance()),"All unpaid fee balances");
+ $("pd-pend").innerHTML=rows.length?'<div class="scroll"><table class="stack"><thead><tr><th>Client</th><th>Type</th><th>GSTR-1</th><th>GSTR-3B</th></tr></thead><tbody>'+rows.map(c=>{const r=db.gst[m+"_"+c.id]||{},comp=c.gtype==="Composition";return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.gtype)+'</td><td>'+ (comp?"N/A":esc(r.r1||"Pending"))+'</td><td>'+(comp?"N/A":esc(r.r3||"Pending"))+'</td></tr>'}).join("")+'</tbody></table></div>':'<p>No GST clients are due for this month.</p>';
+ const due=db.fees.filter(f=>f.amount>f.received);$("pd-due").innerHTML=due.length?due.slice(0,8).map(f=>'<p style="display:flex;justify-content:space-between;gap:10px"><span>'+esc((db.clients.find(c=>c.id===f.cid)||{}).name||"Client")+'<small>'+esc(f.title)+'</small></span><b>'+money(f.amount-f.received)+'</b></p>').join(""):'<p>No outstanding receivables.</p>';
+ const itr=db.clients.filter(c=>active(c)&&c.itr==="Yes");$("pd-itr").innerHTML=itr.length?itr.map(c=>{const ay=$("pi-ay")&&$("pi-ay").value||"";return '<p>'+esc(c.name)+' · '+esc(c.itype||"ITR")+'</p>'}).join(""):'<p>No ITR clients added.</p>';
+ }
+ function renderAll(){if(!owner())return;load();renderClients();renderGST();renderITR();renderFees();renderDashboard()}
+ function addFee(c,title,amount,date){if(!c||!amount||amount<0)return;db.fees.push({id:"f"+Date.now()+Math.random().toString(16).slice(2),cid:c.id,title,amount:Number(amount),received:0,date:date||today()})}
+ function exportBackup(){const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="money-mantra-practice-backup.json";a.click();URL.revokeObjectURL(a.href)}
+ function csvExport(){const lines=[["Client","Mobile","GSTIN","PAN","GST type","GST fee","ITR fee","Receivable"],...db.clients.map(c=>[c.name,c.mob,c.gstin,c.pan,c.gtype,c.gfee,c.ifee,feeDue(c)])];const csv=lines.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="money-mantra-practice-clients.csv";a.click();URL.revokeObjectURL(a.href)}
+ function wire(){
+  if(!$("pc-save")||$("pc-save").dataset.bound)return;$("pc-save").dataset.bound="1";
+  $("pc-new").onclick=()=>openClient(null);$("pd-add").onclick=()=>{show("pc");openClient(null)};
+  $("pc-cancel").onclick=()=>$("pc-form").classList.add("hide");
+  $("pc-save").onclick=()=>{const name=val("c-name");if(!name){alert("Enter client / business name.");return}const map={"c-name":"name","c-person":"person","c-mob":"mob","c-email":"email","c-addr":"addr","c-state":"state","c-pan":"pan","c-gstin":"gstin","c-kind":"kind","c-since":"since","cl-gst":"gst","c-gtype":"gtype","c-regg":"regg","c-gfee":"gfee","c-itr":"itr","c-itype":"itype","c-regi":"regi","c-ifee":"ifee","c-other":"other","c-act":"act","c-notes":"notes"};let c=db.clients.find(x=>x.id===editing);if(!c){c={id:"c"+Date.now()};db.clients.push(c)}Object.entries(map).forEach(([id,k])=>c[k]=val(id));c.gfee=Number(c.gfee)||0;c.ifee=Number(c.ifee)||0;save();$("pc-form").classList.add("hide");renderAll()};
+  $("pc-del").onclick=()=>{const c=db.clients.find(x=>x.id===editing);if(!c||!confirm("Delete "+c.name+"? Fee history will remain in the ledger."))return;db.clients=db.clients.filter(x=>x.id!==editing);save();$("pc-form").classList.add("hide");renderAll()};
+  ["pc-q","pc-f"].forEach(id=>$(id).addEventListener("input",renderClients));
+  $("pg-m").value=monthNow();$("pg-m").onchange=()=>{renderGST();renderDashboard()};
+  ["fe-fc","fe-ff"].forEach(id=>$(id).onchange=renderFees);
+  $("fe-add").onclick=()=>{const c=db.clients.find(x=>x.id===val("fe-c")),amount=Number(val("fe-a")),received=Number(val("fe-r"));if(!c||!val("fe-t")||!Number.isFinite(amount)||amount<=0||!Number.isFinite(received)||received<0||received>amount){alert("Choose a client and enter a valid fee and received amount.");return}db.fees.push({id:"f"+Date.now(),cid:c.id,title:val("fe-t"),amount,received,date:val("fe-d")||today()});save();["fe-t","fe-a","fe-r"].forEach(id=>set(id,""));renderAll()};
+  $("fe-gg").onclick=()=>{const m=val("fe-m"),[y,mo]=m.split("-").map(Number),quarterEnd=[3,6,9,12].includes(mo);if(!m){alert("Select a GST period.");return}const due=gstClients().filter(c=>(c.gtype!=="Quarterly (QRMP)"||quarterEnd)&&c.gtype!=="Composition"&&Number(c.gfee)>0);if(!due.length){alert("No applicable GST clients with a GST fee for this period.");return}due.forEach(c=>{const title="GST filing "+monthName(m)+(c.gtype==="Quarterly (QRMP)"?" (quarterly)":"");if(!db.fees.some(f=>f.cid===c.id&&f.title===title))addFee(c,title,c.gfee,today())});save();renderAll()};
+  $("fe-gi").onclick=()=>{const ay=val("fe-ay");if(!ay){alert("Select an assessment year.");return}const due=db.clients.filter(c=>active(c)&&c.itr==="Yes"&&Number(c.ifee)>0);if(!due.length){alert("No ITR clients with an ITR fee.");return}due.forEach(c=>{const title="ITR filing AY "+ay;if(!db.fees.some(f=>f.cid===c.id&&f.title===title))addFee(c,title,c.ifee,today())});save();renderAll()};
+  $("pd-bk").onclick=exportBackup;$("pd-xl").onclick=csvExport;
+  $("pd-imp").onclick=()=>$("pd-file").click();$("pd-file").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.clients)||!Array.isArray(x.fees))throw Error("Invalid backup");if(!confirm("Restore backup and replace the current practice records on this browser?"))return;db={clients:x.clients,fees:x.fees,gst:x.gst||{},itr:x.itr||{}};save();renderAll();alert("Practice backup restored.")}catch(err){alert("Could not restore: "+err.message)}e.target.value=""};
+  $("pi-ay").onchange=renderITR;
+  const tabs={"t-pd":"pd","t-pc":"pc","t-pg":"pg","t-pi":"pi","t-pf":"pf"};Object.entries(tabs).forEach(([id,v])=>{const el=$(id);if(el)el.addEventListener("click",()=>setTimeout(()=>{if(!owner())return;renderAll();show(v)},0))});
+ }
+ function boot(){if(!$("v-pd"))return;wire();const u=auth();if(u&&owner())renderAll();if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(u=>{if(u&&owner()){wire();renderAll()}else{db={clients:[],fees:[],gst:{},itr:{}}}})}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+
 </body>
 </html>
