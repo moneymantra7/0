@@ -527,7 +527,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 <div class="mmmain">
 
 <div id="v-login" class="hide"><div class="glass card" style="max-width:420px;margin:30px auto"><h2>Log in or create account</h2>
- <label style="margin-top:12px">Name (for new accounts)<input id="l-name" type="text" autocomplete="name" maxlength="120" placeholder="Your name"></label>
+ <label style="margin-top:12px">Name <input id="l-name" type="text" autocomplete="name" maxlength="120" placeholder="Enter your full name" required></label>
   <label style="margin-top:12px">Email address<input id="l-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
  <label style="margin-top:12px">Password<input id="l-pass" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters"></label>
  <button class="pri" id="l-login" type="button" style="margin-top:14px;width:100%">Log in</button>
@@ -1386,6 +1386,7 @@ $("l-login").addEventListener("click",async()=>{
 });
 $("l-register").addEventListener("click",async()=>{
  const email=loginEmail(),password=loginPassword(),name=$("l-name").value.trim().slice(0,120);
+ if(!name){$("l-name").focus();lmsg("Name is required to create an account.");return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){lmsg("Enter a valid email address.");return}
  if(password.length<6){lmsg("Password must be at least 6 characters.");return}
  $("l-register").disabled=true;lmsg("Creating your account…");
