@@ -684,7 +684,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
  <div class="glass card"><h2>Add a fee</h2><div class="grid"><label>Client<select id="fe-c"></select></label><label>Date<input type="date" id="fe-d"></label><label>For<input id="fe-t" placeholder="e.g. GST filing Oct 2026"></label><label>Amount ₹<input id="fe-a" type="number" min="0" step="any"></label><label>Received now ₹<input id="fe-r" type="number" min="0" step="any"></label></div>
   <div class="row" style="margin-top:12px"><button class="pri" id="fe-add">Add fee</button></div>
   <h2 style="margin-top:18px">Add fees in one go</h2><div class="row"><label>GST period<input type="month" id="fe-m"></label><button id="fe-gg" style="margin-top:18px">Add GST fees for this period</button><label>Assessment year<select id="fe-ay"></select></label><button id="fe-gi" style="margin-top:18px">Add ITR fees for this year</button></div></div>
- <div class="glass card"><h2>Fee ledger</h2><div class="row" style="margin-bottom:12px"><select id="fe-fc" style="max-width:260px"></select><select id="fe-ff" style="max-width:200px"><option value="due">Outstanding only</option><option value="all">All fees</option></select></div>
+ <div class="glass card"><div class="row" style="align-items:center;justify-content:space-between"><h2>Fee ledger</h2><button class="pri" id="fe-send-reminders" type="button">Send payment reminders</button></div><p id="fe-reminder-note" style="color:var(--muted);font-size:13px;margin:0 0 12px">Sends one chat reminder per client with outstanding fees. A 7-day cooldown prevents repeat reminders. Fully paid fees are excluded.</p><div class="row" style="margin-bottom:12px"><select id="fe-fc" style="max-width:260px"></select><select id="fe-ff" style="max-width:200px"><option value="due">Outstanding only</option><option value="all">All fees</option></select></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Client</th><th>For</th><th class="n">Amount</th><th class="n">Received</th><th class="n">Balance</th><th></th></tr></thead><tbody id="fe-list"></tbody></table></div><p id="fe-e" class="hide" style="color:var(--muted)">No fees to show.</p></div>
 </div>
 
@@ -1735,6 +1735,25 @@ $("l-login").addEventListener("click",async()=>{
  $("pg-list").querySelectorAll("[data-note]").forEach(el=>el.onchange=()=>{db.gst[el.dataset.note]=db.gst[el.dataset.note]||{};db.gst[el.dataset.note].note=el.value;save()});
  }
  function statusSelect(key,k,value,label){return (label?'<small>'+label+'</small>':'')+'<select data-gst="'+esc(key+"|"+k)+'"><option '+((value||"Pending")==="Pending"?"selected":"")+'>Pending</option><option '+(value==="Filed"?"selected":"")+'>Filed</option></select>'}
+ async function sendFeeReminders(){
+  const btn=$("fe-send-reminders"),note=$("fe-reminder-note");if(!D||!D.admin||btn.disabled)return;
+  const now=Date.now(),cooldown=7*24*60*60*1000,eligible=db.fees.filter(f=>Math.max(0,(+f.amount||0)-(+f.received||0))>0&&(!f.lastReminderAt||now-(+f.lastReminderAt)>=cooldown));
+  if(!eligible.length){note.textContent="No outstanding fees are currently eligible for a reminder. Paid fees are excluded and reminders have a 7-day cooldown.";return}
+  const accounts=await MM_DB.rd("clients").catch(e=>{throw e});const byMobile={};
+  Object.entries(accounts||{}).forEach(([uid,a])=>{const m=String(a&&a.mobile||"").replace(/\\D/g,"").slice(-10);if(m&&!byMobile[m])byMobile[m]=uid});
+  const groups={};eligible.forEach(f=>{const c=db.clients.find(x=>x.id===f.cid),m=String(c&&c.mob||"").replace(/\\D/g,"").slice(-10),uid=byMobile[m];if(uid){groups[uid]=groups[uid]||{client:c,fees:[]};groups[uid].fees.push(f)}});
+  const uids=Object.keys(groups);if(!uids.length){note.textContent="No matching registered customer accounts were found. Ask customers to sign in with the mobile number saved in the practice client record.";return}
+  if(!confirm("Send payment reminders to "+uids.length+" registered customer(s) for "+eligible.length+" outstanding fee item(s)?"))return;
+  btn.disabled=true;let sent=0,failed=0,skipped=eligible.length-uids.reduce((n,id)=>n+groups[id].fees.length,0);
+  try{
+   for(const uid of uids){const g=groups[uid],total=g.fees.reduce((n,f)=>n+Math.max(0,(+f.amount||0)-(+f.received||0)),0),lines=g.fees.map(f=>"• "+f.title+": "+money(Math.max(0,(+f.amount||0)-(+f.received||0)))).join("\\n");
+    const message="Payment reminder from Anshu Consulting & Advisory\\n\\nDear "+(g.client.name||"Customer")+",\\nOur records show an outstanding balance of "+money(total)+":\\n"+lines+"\\n\\nIf you have already paid, please ignore this message and share the payment details with us. Thank you.";
+    try{await chatSendRecord(uid,{text:message,sender:"admin",senderName:"Money Mantra",createdAt:Date.now(),readByAdmin:true,readByCustomer:false});g.fees.forEach(f=>f.lastReminderAt=now);sent++}catch(e){failed++}
+   }
+   if(sent)save();note.textContent="Reminders sent to "+sent+" customer(s)."+(failed?" "+failed+" failed.":"")+(skipped?" "+skipped+" fee item(s) skipped because no registered account matched.":"")+" You can send another reminder after 7 days.";
+  }catch(e){note.textContent="Could not send reminders: "+e.message}
+  finally{btn.disabled=false}
+ }
  function renderFees(){fillClientSelect("fe-c",false);fillClientSelect("fe-fc",true);if(!$("fe-d").value)set("fe-d",today());if(!$("fe-m").value)set("fe-m",monthNow());const ay=String(new Date().getFullYear()+1)+"-"+String(new Date().getFullYear()+2).slice(-2);["fe-ay","pi-ay"].forEach(id=>{const el=$(id);if(el&&!el.options.length){const y=new Date().getFullYear();for(let i=0;i<7;i++){const yy=y-i;el.add(new Option("AY "+yy+"-"+String(yy+1).slice(-2),yy+"-"+String(yy+1).slice(-2)))} }});const filter=val("fe-fc"),mode=val("fe-ff")||"due";const fees=db.fees.filter(f=>(!filter||f.cid===filter)&&(mode==="all"||(+f.amount||0)>(+f.received||0))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
  const total=db.fees.reduce((a,f)=>a+(+f.amount||0),0),received=db.fees.reduce((a,f)=>a+(+f.received||0),0);
  $("fe-sum").innerHTML=stat("Total billed",money(total))+stat("Amount received",money(received))+stat("Amount receivable",money(balance()));
@@ -1778,6 +1797,7 @@ $("l-login").addEventListener("click",async()=>{
   ["pc-q","pc-f"].forEach(id=>$(id).addEventListener("input",renderClients));
   $("pg-m").value=monthNow();$("pg-m").onchange=()=>{renderGST();renderDashboard()};
   ["fe-fc","fe-ff"].forEach(id=>$(id).onchange=renderFees);
+  $("fe-send-reminders").onclick=sendFeeReminders;
   $("fe-add").onclick=()=>{const c=db.clients.find(x=>x.id===val("fe-c")),amount=Number(val("fe-a")),received=Number(val("fe-r"));if(!c||!val("fe-t")||!Number.isFinite(amount)||amount<=0||!Number.isFinite(received)||received<0||received>amount){alert("Choose a client and enter a valid fee and received amount.");return}const fee={id:"f"+Date.now(),cid:c.id,title:val("fe-t"),amount,received,date:val("fe-d")||today(),payments:[]};if(received>0)fee.payments.push({id:"p"+Date.now(),amount:received,date:fee.date,method:"Not specified"});db.fees.push(fee);save();["fe-t","fe-a","fe-r"].forEach(id=>set(id,""));renderAll()};
   $("fe-gg").onclick=()=>{const m=val("fe-m"),[y,mo]=m.split("-").map(Number),quarterEnd=[3,6,9,12].includes(mo);if(!m){alert("Select a GST period.");return}const due=gstClients().filter(c=>(c.gtype==="Monthly"||quarterEnd)&&Number(c.gfee)>0);if(!due.length){alert("No applicable GST clients with a GST fee for this period.");return}due.forEach(c=>{const title=(c.gtype==="Composition"?"Composition GST / CMP-08 ":"GST filing ")+monthName(m)+(c.gtype==="Quarterly (QRMP)"?" (quarterly)":"");if(!db.fees.some(f=>f.cid===c.id&&f.title===title))addFee(c,title,c.gfee,today())});save();renderAll()};
   $("fe-gi").onclick=()=>{const ay=val("fe-ay");if(!ay){alert("Select an assessment year.");return}const due=db.clients.filter(c=>active(c)&&c.itr==="Yes"&&Number(c.ifee)>0);if(!due.length){alert("No ITR clients with an ITR fee.");return}due.forEach(c=>{const title="ITR filing AY "+ay;if(!db.fees.some(f=>f.cid===c.id&&f.title===title))addFee(c,title,c.ifee,today())});save();renderAll()};
