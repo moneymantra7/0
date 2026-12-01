@@ -1356,8 +1356,11 @@ mmAuth.onAuthStateChanged(async user=>{
 async function syncGatewayPlan(){try{if(!CONFIG.PAYMENT_API_URL||!mmAuth.currentUser)return;const token=await mmAuth.currentUser.getIdToken(),r=await fetch(CONFIG.PAYMENT_API_URL+"/status",{headers:{Authorization:"Bearer "+token}});if(!r.ok)return;const d=await r.json();if(d.subscription&&d.subscription.status==="active"){D.sub={plan:d.subscription.plan||"Paid plan",until:(d.subscription.ends_at||"").slice(0,10)};save()}D.gatewayPayments=d.payments||[]}catch(e){}}
 window.mmRefreshGatewayPlan=syncGatewayPlan;
 async function syncPlan(){try{const db=await window.claude.use("db");if(db&&UID){const c=await db.doc("config/pay").get();D.cfg=c.exists?c.data():{};const s=await db.doc("plans/"+UID).get();if(s.exists){const d=s.data();D.done=d.done||[];D.rej=d.rej||[];if(d.status==="active")D.sub={plan:d.plan||"Plan",until:d.until};else if(d.status==="inactive")D.sub={plan:d.plan||"Plan",until:d.until||"",off:true};save()}}}catch(e){}await syncGatewayPlan()}
-async function enter(email){loadUser("uid_"+UID,email);$("who").textContent=email;["who","logout"].forEach(i=>$(i).classList.remove("hide"));$("mmnav").classList.remove("hide");
- try{const u=await window.claude.use("user");UID=u&&await u.id()}catch(e){}await pullNow();await syncPlan();document.querySelectorAll("#mmnav button").forEach(b=>b.classList.toggle("hide",b.classList.contains("adm")));push();
+const ADMIN_EMAIL="konbhai82@gmail.com";
+async function enter(email){loadUser("uid_"+UID,email);const isOwner=String(email||"").trim().toLowerCase()===ADMIN_EMAIL;D.admin=isOwner?1:0;if(isOwner)D.mobile=ADMIN;$("who").textContent=isOwner?"Owner · "+ADMIN_EMAIL:email;["who","logout"].forEach(i=>$(i).classList.remove("hide"));$("mmnav").classList.remove("hide");
+ try{const u=await window.claude.use("user");UID=u&&await u.id()}catch(e){}
+ if(isOwner){document.querySelectorAll("#mmnav button").forEach(b=>b.classList.toggle("hide",!b.classList.contains("adm")));renderPD();show("pd");return}
+ await pullNow();await syncPlan();document.querySelectorAll("#mmnav button").forEach(b=>b.classList.toggle("hide",b.classList.contains("adm")));push();
  if(!D.seller.gstin){fillSet();show("set");$("setmsg").textContent="Start by adding your business details."}else{renderCo();show("co")}}
 $("logout").onclick=async()=>{try{localStorage.removeItem("gstdesk_session")}catch(e){}D=null;KEY=null;UID=null;try{await mmAuth.signOut()}catch(e){}["who","logout","mmnav"].forEach(i=>$(i).classList.add("hide"));show("login")};
 $("t-adm").onclick=()=>{renderAdm();show("adm")};
