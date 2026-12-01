@@ -1510,7 +1510,20 @@ $("l-login").addEventListener("click",async()=>{
  });
  $("l-reset").addEventListener("click",async()=>{const email=loginEmail();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){lmsg("Enter your email address first.");return}try{await mmAuth.sendPasswordResetEmail(email);lmsg("Password reset email sent. Check your inbox.");}catch(e){lmsg(e.message||"Could not send the reset email.");}});
  $("logout").addEventListener("click",async()=>{try{localStorage.removeItem("mm_auth_started_at");await mmAuth.signOut();}catch(e){lmsg(e.message||"Could not log out.");}});
- $("t-co").addEventListener("click",()=>{renderDash();show("dash")});
+ // Explicitly toggle the More menus for reliable touch and mouse interaction.
+ document.querySelectorAll("#mmnav details.nav-more > summary").forEach(summary=>{
+  if(summary.dataset.mmMoreToggle==="1")return;
+  summary.dataset.mmMoreToggle="1";
+  summary.addEventListener("click",event=>{
+   event.preventDefault();
+   event.stopPropagation();
+   const menu=summary.parentElement;
+   const shouldOpen=!menu.open;
+   document.querySelectorAll("#mmnav details.nav-more[open]").forEach(other=>{if(other!==menu)other.open=false});
+   menu.open=shouldOpen;
+  });
+ });
+  $("t-co").addEventListener("click",()=>{renderDash();show("dash")});
  // Restore navigation for every customer workspace section.
  const customerTabs={
   "t-dues":()=>show("dues"),
