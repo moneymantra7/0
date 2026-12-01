@@ -443,6 +443,7 @@ html[data-theme="light"] #mmapp{--warn:#b45309}
 }
 html[data-theme="light"],html[data-theme="light"] body{background:#f8f7fc!important;color:#211735!important}
 html[data-theme="light"] .bg{display:block!important}
+html[data-theme="light"] body{background:transparent!important}
 html[data-theme="light"] .bg .bp{background:#5530a8;opacity:.095}
 html[data-theme="light"] .bg .grid{opacity:.28}
 html[data-theme="light"] header .glass,html[data-theme="light"] .glass{
@@ -1463,10 +1464,11 @@ $("l-reset").addEventListener("click",async()=>{
 });
 const MM_SESSION_KEY="mm_auth_started_at";
  const MM_SESSION_LIMIT=15*24*60*60*1000;
+ let mmSessionTimer=null;
  mmAuth.onAuthStateChanged(async user=>{
   mmLoadingStart();
   try{
-   if(!user){try{localStorage.removeItem(MM_SESSION_KEY)}catch(e){}show("login");return}
+   if(!user){clearTimeout(mmSessionTimer);mmSessionTimer=null;try{localStorage.removeItem(MM_SESSION_KEY)}catch(e){}show("login");return}
    if(!user.email){try{localStorage.removeItem(MM_SESSION_KEY)}catch(e){}await mmAuth.signOut();show("login");lmsg("Please sign in using email and password.");return}
    let started=0;try{started=Number(localStorage.getItem(MM_SESSION_KEY))||0}catch(e){}
    if(!started){started=Date.now();try{localStorage.setItem(MM_SESSION_KEY,String(started))}catch(e){}}
@@ -1474,6 +1476,8 @@ const MM_SESSION_KEY="mm_auth_started_at";
     try{localStorage.removeItem(MM_SESSION_KEY)}catch(e){}
     await mmAuth.signOut();show("login");lmsg("Your 15-day sign-in period has ended. Please log in again.");return;
    }
+   clearTimeout(mmSessionTimer);
+   mmSessionTimer=setTimeout(async function(){try{localStorage.removeItem(MM_SESSION_KEY)}catch(e){}await mmAuth.signOut();show("login");lmsg("Your 15-day sign-in period has ended. Please log in again.");},Math.max(0,MM_SESSION_LIMIT-(Date.now()-started)));
    try{await user.reload();user=mmAuth.currentUser;await user.getIdToken(true)}catch(e){console.warn("Could not refresh Firebase account status",e)}
    if(String(user.email||"").trim().toLowerCase()===ADMIN_EMAIL&&user.emailVerified!==true){
     try{await user.sendEmailVerification();lmsg("Admin access is waiting for email verification. We sent a verification link to "+ADMIN_EMAIL+". Check your inbox and spam folder.")}catch(e){lmsg("Admin access is waiting for email verification. Please verify "+ADMIN_EMAIL+" using Firebase's verification email. ("+(e.code||"email error")+")")}
