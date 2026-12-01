@@ -750,8 +750,8 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
  </div>
  <div id="planbar"></div><div class="stats" id="stats"></div>
  <div class="glass card"><h2>Monthly plan progress</h2><div class="bar"><i id="pbar" style="width:0"></i></div><div id="ptxt" style="color:var(--mute);font-size:13px"></div></div>
- <div class="glass card"><h2>Bills this month</h2><div class="scroll"><table class="stack"><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>GSTIN</th><th class="n">Taxable</th><th class="n">GST</th><th class="n">Total</th><th>Status</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
- <p id="empty" class="hide" style="color:var(--mute)">No invoices in this month yet. Create one to see it here.</p></div>
+ <div class="glass card"><h2>All invoices</h2><p style="font-size:12px;color:var(--mute);margin-top:-6px">Complete invoice history. The Month selector above controls the summary and monthly exports.</p><div class="scroll"><table class="stack"><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>GSTIN</th><th class="n">Taxable</th><th class="n">GST</th><th class="n">Total</th><th>Status</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+ <p id="empty" class="hide" style="color:var(--mute)">No invoices have been created in this account yet.</p></div>
 </div>
 
 <div id="v-new" class="hide">
@@ -2597,9 +2597,10 @@ function planBar(){if(D&&D.admin){$("planbar").innerHTML="";return}const s=sub()
  else{const n=dleft(s.until);h=n<0?`<b class="unpaid">Plan expired ${-n} day(s) ago.</b> Renew to create new invoices.`:`<b>${esc(s.plan)} plan:</b> ${n} day(s) left, valid till ${dmy(s.until)}.`+(n<=7?` <b class="unpaid">Renew soon.</b>`:"")}
  $("planbar").innerHTML=`<div class="glass card" style="padding:10px 14px">${h}</div>`}
 function renderDash(){planBar();const m=$("m").value||(today().slice(0,7));$("m").value=m;
- const list=D.inv.filter(i=>i.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date)||b.no.localeCompare(a.no));
- const T={taxable:0,cgst:0,sgst:0,igst:0,total:0,unpaid:0};list.forEach(v=>{const c=calc(v);["taxable","cgst","sgst","igst","total"].forEach(k=>T[k]+=c[k]);if(v.status!=="Paid")T.unpaid+=c.total});
- const st=[["Invoices",list.length,1],["Taxable value",T.taxable],["CGST",T.cgst],["SGST",T.sgst],["IGST",T.igst],["Total billed",T.total],["Pending payment",T.unpaid]];
+ const monthList=D.inv.filter(i=>i.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date)||b.no.localeCompare(a.no));
+ const list=[...D.inv].sort((a,b)=>b.date.localeCompare(a.date)||b.no.localeCompare(a.no));
+ const T={taxable:0,cgst:0,sgst:0,igst:0,total:0,unpaid:0};monthList.forEach(v=>{const c=calc(v);["taxable","cgst","sgst","igst","total"].forEach(k=>T[k]+=c[k]);if(v.status!=="Paid")T.unpaid+=c.total});
+ const st=[["Invoices",monthList.length,1],["Taxable value",T.taxable],["CGST",T.cgst],["SGST",T.sgst],["IGST",T.igst],["Total billed",T.total],["Pending payment",T.unpaid]];
  $("stats").innerHTML=st.map(([a,b,r])=>`<div class="stat"><span>${a}</span><b>${r?b:inr(b)}</b></div>`).join("");
  const tg=+D.targets[m]||0;$("target").value=tg||"";const p=tg?Math.min(100,T.total/tg*100):0;$("pbar").style.width=p+"%";
  $("ptxt").textContent=tg?`${inr(T.total)} of ${inr(tg)} billed (${p.toFixed(0)}%). ${T.total>=tg?"Plan achieved.":inr(tg-T.total)+" left to reach the plan."}`:"Set a monthly billing target above to track your plan.";
