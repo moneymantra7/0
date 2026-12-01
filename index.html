@@ -580,7 +580,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 </div></header>
 
 <div id="mmapp" hidden><div class="wrap">
-<div id="mmnav" class="glass hide"><button id="t-co" class="on customer-nav">Dashboard</button><button id="t-dash">Billing</button><button id="t-new">+ New invoice</button><button id="t-svc" class="customer-nav">Services</button><button id="t-ms" class="customer-nav">Messages</button><button id="t-account" class="customer-nav">My account</button><details class="nav-more customer-nav"><summary>More</summary><div class="nav-more-menu"><button id="t-dues">Receivables &amp; payables</button><button id="t-my">My services</button><button id="t-gst">GSTR-1</button><button id="t-plan">Plans</button><button id="t-set">Business settings</button></div></details><button id="t-ab" class="adm hide">Admin dashboard</button><button id="t-adm" class="adm hide">Plans &amp; revenue</button><details class="nav-more adm hide"><summary>Admin more</summary><div class="nav-more-menu"><button id="t-pd">Practice</button><button id="t-pg">GST filing</button><button id="t-pi">ITR filing</button><button id="t-pf">Fees</button><button id="t-as">My business</button></div></details></div>
+<div id="mmnav" class="glass hide"><button id="t-co" class="on customer-nav">Dashboard</button><button id="t-dash" class="customer-nav">Billing</button><button id="t-new">+ New invoice</button><button id="t-svc" class="customer-nav">Services</button><button id="t-ms" class="customer-nav">Messages</button><button id="t-account" class="customer-nav">My account</button><details class="nav-more customer-nav"><summary>More</summary><div class="nav-more-menu"><button id="t-dues">Receivables &amp; payables</button><button id="t-my">My services</button><button id="t-gst">GSTR-1</button><button id="t-plan">Plans</button><button id="t-set">Business settings</button></div></details><button id="t-ab" class="adm hide">Admin dashboard</button><button id="t-adm" class="adm hide">Plans &amp; revenue</button><details class="nav-more adm hide"><summary>Admin more</summary><div class="nav-more-menu"><button id="t-pd">Practice</button><button id="t-pg">GST filing</button><button id="t-pi">ITR filing</button><button id="t-pf">Fees</button><button id="t-as">My business</button></div></details></div>
 <div class="mm-platform glass card"><div><b>Money Mantra on every device</b><p>Use the responsive web app now. Native app downloads will be added here when ready.</p></div><div class="mm-platform-links"><a href="#app">Open Web App</a><span>Android · Coming Soon</span><span>iOS · Coming Soon</span></div></div>
 <div class="mmmain">
 
@@ -714,6 +714,13 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 
 <div id="v-my" class="hide"><div class="glass card"><h2>My services</h2><div class="scroll"><table class="stack"><thead><tr><th>Service</th><th>Fee</th><th>Requested on</th><th>Status</th><th>Next due</th><th></th></tr></thead><tbody id="my-list"></tbody></table></div><p id="my-empty" class="hide" style="color:var(--muted)">No services yet. Open Our services to request one.</p><p style="font-size:12px;color:var(--muted);margin:10px 0 0">Status and due dates here are for your own tracking. We confirm progress with you on WhatsApp or email.</p></div></div>
 
+<div id="v-billing" class="hide">
+ <div class="glass card"><h2>My invoices</h2><p style="color:var(--muted)">View your invoices and open any invoice for complete details.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Invoice</th><th>Date</th><th>Amount</th><th>Payment status</th><th></th></tr></thead><tbody id="customer-invoice-list"></tbody></table></div>
+  <p id="customer-invoice-empty" class="hide" style="color:var(--muted)">No invoices are available yet.</p>
+ </div>
+</div>
+
 <div id="v-dash" class="hide">
  <div class="row" style="margin-bottom:14px">
   <label>Month<input type="month" id="m"></label>
@@ -723,7 +730,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
  </div>
  <div id="planbar"></div><div class="stats" id="stats"></div>
  <div class="glass card"><h2>Monthly plan progress</h2><div class="bar"><i id="pbar" style="width:0"></i></div><div id="ptxt" style="color:var(--mute);font-size:13px"></div></div>
- <div class="glass card"><h2>Bills this month</h2><div class="scroll"><table class="stack"><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>GSTIN</th><th class="n">Taxable</th><th class="n">GST</th><th class="n">Total</th><th>Status</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+ <div class="glass card" id="dash-invoice-table"><h2>Bills this month</h2><div class="scroll"><table class="stack"><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>GSTIN</th><th class="n">Taxable</th><th class="n">GST</th><th class="n">Total</th><th>Status</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
  <p id="empty" class="hide" style="color:var(--mute)">No invoices in this month yet. Create one to see it here.</p></div>
 </div>
 
@@ -1256,8 +1263,8 @@ function calc(v,st){const mode=v.docType||taxMode(),taxable=mode==="regular",int
  const sum=t.taxable+t.cgst+t.sgst+t.igst,total=Math.round(sum);
  return{inter,lines,...t,mode,gst:t.cgst+t.sgst+t.igst,round:total-sum,total}}
 
-function show(v){["dash","new","set","view","gst","plan","login","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account","adminhome"].forEach(k=>$("v-"+k).classList.toggle("hide",k!==v));
- ["dash","new","set","gst","plan","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>{const tab=$("t-"+k);if(tab)tab.classList.toggle("on",k===v||(v==="view"&&k==="dash"))});$("t-ab").classList.toggle("on",["dash","new","view","adminhome"].includes(v));$("t-as").classList.toggle("on",v==="set");$("sendbill").classList.toggle("hide",!(D&&D.admin));document.querySelectorAll("#mmnav details[open]").forEach(d=>d.open=false);const panel=$("v-"+v);if(panel){panel.classList.remove("view-enter");void panel.offsetWidth;panel.classList.add("view-enter")}window.scrollTo({top:0,behavior:"smooth"})}
+function show(v){["dash","billing","new","set","view","gst","plan","login","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account","adminhome"].forEach(k=>$("v-"+k).classList.toggle("hide",k!==v));
+ ["dash","billing","new","set","gst","plan","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>{const tab=$("t-"+k);if(tab)tab.classList.toggle("on",k===v||(v==="view"&&k==="dash"))});$("t-co").classList.toggle("on",v==="dash"&&!D?.admin);$("t-dash").classList.toggle("on",v==="billing");$("t-ab").classList.toggle("on",["dash","new","view","adminhome"].includes(v));$("t-as").classList.toggle("on",v==="set");$("sendbill").classList.toggle("hide",!(D&&D.admin));document.querySelectorAll("#mmnav details[open]").forEach(d=>d.open=false);const panel=$("v-"+v);if(panel){panel.classList.remove("view-enter");void panel.offsetWidth;panel.classList.add("view-enter")}window.scrollTo({top:0,behavior:"smooth"})}
 function renderAccount(){
  const seller=D&&D.seller?D.seller:{}, mobile=D&&D.mobile?D.mobile:"";
  const fields=[["Account email",D&&D.email?D.email:"Not available"],["Mobile / contact",mobile||"Not added"],["Business name",seller.name||"Not added"],["GSTIN",seller.gstin||"Not added"],["PAN",seller.pan||"Not added"],["Contact",seller.contact||"Not added"],["State",seller.state||"Not added"]];
@@ -1270,8 +1277,8 @@ function renderAccount(){
 $("t-account").onclick=()=>{renderAccount();show("account")};
 $("account-edit").onclick=()=>{fillSet();show("set")};
 $("account-clear").onclick=()=>{if(!D||!D.mobile)return;localStorage.removeItem("mm_saved_calcs_"+D.mobile);renderAccount()};
-$("t-dash").onclick=()=>{renderDash();show("dash")};$("t-new").onclick=()=>newInv();$("newbtn").onclick=()=>newInv();$("t-set").onclick=()=>{fillSet();show("set")};
-$("back").onclick=$("cancel").onclick=()=>{renderDash();show("dash")};$("print").onclick=()=>window.print();
+$("t-dash").onclick=()=>{if(D&&!D.admin){renderCustomerBilling();show("billing")}else{renderDash();show("dash")}};$("t-new").onclick=()=>newInv();$("newbtn").onclick=()=>newInv();$("t-set").onclick=()=>{fillSet();show("set")};
+$("back").onclick=()=>{if(invoiceReturnView==="billing"&&D&&!D.admin){renderCustomerBilling();show("billing")}else{renderDash();show("dash")}};$("cancel").onclick=()=>{renderDash();show("dash")};$("print").onclick=()=>window.print();
 
 /* ---------- settings ---------- */
 const sf={name:"s-name",gstin:"s-gstin",pan:"s-pan",contact:"s-contact",prefix:"s-prefix",upi:"s-upi",addr:"s-addr",bank:"s-bank"};
@@ -1315,7 +1322,7 @@ $("save").onclick=()=>{if(!D.seller||!D.seller.name){alert("Please complete your
  if(editId)D.inv=D.inv.map(i=>i.id===editId?v:i);else{D.inv.push(v);const s=sub();if(s.plan==="Free trial")s.used=(s.used||0)+1}save();$("m").value=v.date.slice(0,7);preview(v.id)};
 
 /* ---------- printable invoice ---------- */
-function preview(id,ext){curView=ext?null:id;const v=ext?ext.v:D.inv.find(i=>i.id===id),s=ext?ext.s:D.seller,c=calc(v,s.state),t=v.tr||{},I=c.inter,taxable=c.mode==="regular",f=n=>(+n).toFixed(2),N=Math.max(1,c.lines.length),sp=I?10:11;
+let invoiceReturnView="dash";\nfunction preview(id,ext){curView=ext?null:id;const v=ext?ext.v:D.inv.find(i=>i.id===id),s=ext?ext.s:D.seller,c=calc(v,s.state),t=v.tr||{},I=c.inter,taxable=c.mode==="regular",f=n=>(+n).toFixed(2),N=Math.max(1,c.lines.length),sp=I?10:11;
  let rows="";for(let i=0;i<N;i++){const l=c.lines[i];rows+=`<tr><td class="c">${i+1}</td><td>${esc(l.desc)} <small style="color:#666">× ${esc(l.qty)} ${esc(l.unit)}</small></td><td class="c">${esc(l.hsn)}</td><td class="r">${l.mrp?f(l.mrp):""}</td><td class="r">${f(l.rate)}</td><td class="r">${f(l.tx)}</td><td class="r">${f(l.da)}</td>${taxable?`<td class="c">${l.gst}</td>${I?`<td class="r">${f(l.g)}</td>`:`<td class="r">${f(l.g/2)}</td><td class="r">${f(l.g/2)}</td>`}`:""}<td class="r">${f(l.tx+l.g)}</td></tr>`}
  const H=["SN","Product / Service","HSN","MRP","Rate","Taxable","Discount"].concat(taxable?["GST %"]:[],taxable?(I?["IGST"]:["CGST","SGST"]):[],["Total"]);
  const ft=`<tfoot><tr><td colspan="5" class="r">Column Totals</td><td class="r">${f(c.taxable)}</td><td class="r">${f(c.disc)}</td><td class="c">-</td>${I?`<td class="r">${f(c.igst)}</td>`:`<td class="r">${f(c.cgst)}</td><td class="r">${f(c.sgst)}</td>`}<td class="r">${f(c.taxable+c.gst)}</td></tr></tfoot>`;
@@ -1342,7 +1349,14 @@ function planBar(){if(D&&D.admin){$("planbar").innerHTML="";return}const s=sub()
  else if(s.off)h=`<b class="unpaid">Your plan is deactivated.</b> Contact admin.`;
  else{const n=dleft(s.until);h=n<0?`<b class="unpaid">Plan expired ${-n} day(s) ago.</b> Renew to create new invoices.`:`<b>${esc(s.plan)} plan:</b> ${n} day(s) left, valid till ${dmy(s.until)}.`+(n<=7?` <b class="unpaid">Renew soon.</b>`:"")}
  $("planbar").innerHTML=`<div class="glass card" style="padding:10px 14px">${h}</div>`}
-function renderDash(){planBar();const m=$("m").value||(today().slice(0,7));$("m").value=m;
+function renderCustomerBilling(){
+ const list=[...(D&&Array.isArray(D.inv)?D.inv:[])].sort((a,b)=>b.date.localeCompare(a.date)||String(b.no).localeCompare(String(a.no)));
+ $("customer-invoice-empty").classList.toggle("hide",list.length>0);
+ $("customer-invoice-list").innerHTML=list.map(v=>{const c=calc(v);return `<tr><td>${esc(v.no)}</td><td>${esc(v.date)}</td><td class="n">${inr(c.total)}</td><td><span class="tag ${v.status==="Paid"?"paid":"unpaid"}">${esc(v.status||"Unpaid")}</span></td><td class="act"><button class="sm" data-customer-view="${esc(v.id)}">View invoice</button></td></tr>`}).join("");
+ document.querySelectorAll("#customer-invoice-list tr").forEach(tr=>{["Invoice","Date","Amount","Payment status",""].forEach((l,i)=>tr.children[i].dataset.label=l)});
+}
+$("customer-invoice-list").onclick=e=>{const b=e.target.closest("[data-customer-view]");if(!b)return;const id=b.dataset.customerView;if(!D.inv.some(v=>v.id===id))return;invoiceReturnView="billing";preview(id)};
+\nfunction renderDash(){planBar();$("dash-invoice-table").classList.toggle("hide",!D.admin);$("newbtn").classList.toggle("hide",!D.admin);const m=$("m").value||(today().slice(0,7));$("m").value=m;
  const monthList=D.inv.filter(i=>i.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date)||b.no.localeCompare(a.no));
  const list=[...D.inv].sort((a,b)=>b.date.localeCompare(a.date)||b.no.localeCompare(a.no));
  const T={taxable:0,cgst:0,sgst:0,igst:0,total:0,unpaid:0};monthList.forEach(v=>{const c=calc(v);["taxable","cgst","sgst","igst","total"].forEach(k=>T[k]+=c[k]);if(v.status!=="Paid")T.unpaid+=c.total});
