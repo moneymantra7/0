@@ -1579,7 +1579,7 @@ $("l-login").addEventListener("click",async()=>{
   }finally{if(btn)btn.disabled=false;}
  }
  $("users-refresh").addEventListener("click",()=>{if(D&&D.admin)renderUsers()});
- const adminHomeLinks={"ah-users":"users","ah-requests":"requests","ah-clients":"pc","ah-practice":"pc","ah-fees":"pf","ah-plans":"adm","ah-messages":"am","ah-business":"set"};Object.entries(adminHomeLinks).forEach(([id,v])=>$(id).addEventListener("click",()=>{if(!D||!D.admin)return;if(v==="set")fillSet();show(v);if(v==="users"&&typeof renderUsers==="function")renderUsers();if(v==="requests")renderServiceRequests()}));
+ const adminHomeLinks={"ah-users":"users","ah-requests":"requests","ah-clients":"pc","ah-practice":"pc","ah-fees":"pf","ah-plans":"adm","ah-messages":"am","ah-business":"set"};Object.entries(adminHomeLinks).forEach(([id,v])=>$(id).addEventListener("click",()=>{if(!D||!D.admin)return;if(v==="set")fillSet();show(v);if(v==="users"&&typeof renderUsers==="function")renderUsers();if(v==="requests")renderServiceRequests();if(v==="am"){chatUid=null;$("am-chat").classList.add("hide");adminChatList();chatPolling()}}));
  let expiryTimer=null;
  mmAuth.onAuthStateChanged(async user=>{
    clearTimeout(expiryTimer);
