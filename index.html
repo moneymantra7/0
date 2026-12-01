@@ -1242,7 +1242,7 @@ function preview(id,ext){curView=ext?null:id;const v=ext?ext.v:D.inv.find(i=>i.i
  <div style="display:flex;gap:16px;margin-top:12px;align-items:flex-end"><div style="flex:1"><b>Terms &amp; Conditions</b><br>${nl(v.notes)}</div><div class="sg"><span>For ${esc(s.name)}</span>${v.signature?`<img src="${v.signature}" alt="Authorized signature">`:""}<span>Authorized Signature</span></div></div>`;show("view")}
 $("pdf").onclick=async()=>{const v=document.querySelector("#sheet .rt b"),n="Invoice_"+(v?v.textContent:"")+".pdf".replace(/[\/\\]/g,"-");
  if(!window.html2pdf){alert("The PDF tool did not load. Check your connection and reload.");return}
- try{const b=await html2pdf().set({margin:6,image:{type:"jpeg",quality:.95},html2canvas:{scale:2,scrollX:0,scrollY:0,windowWidth:900},jsPDF:{unit:"mm",format:"a4"}}).from($("sheet")).outputPdf("arraybuffer");dl(n.replace(/[\/\\]/g,"-"),b)}catch(e){alert("Could not create the PDF.")}};
+ try{const b=await html2pdf().set({margin:6,image:{type:"jpeg",quality:.95},html2canvas:{scale:2,scrollX:0,scrollY:0,windowWidth:900},jsPDF:{unit:"mm",format:"a4"}}).from($("sheet")).outputPdf("blob");dl(n.replace(/[\/\\]/g,"-"),b)}catch(e){alert("Could not create the PDF.")}};
 
 /* ---------- monthly dashboard ---------- */
 const dleft=u=>Math.round((new Date(u+"T12:00:00")-new Date(today()+"T12:00:00"))/864e5);
@@ -1310,7 +1310,8 @@ function mkJson(m){const o=build(m,true),j={gstin:D.seller.gstin,fp:m.slice(5,7)
  return JSON.stringify(j,null,1)}
 async function dl(name,data){
  try{
-  const type=name.toLowerCase().endsWith(".xlsx")?"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"application/json;charset=utf-8";
+  const lowerName=String(name||"").toLowerCase();
+  const type=lowerName.endsWith(".pdf")?"application/pdf":lowerName.endsWith(".xlsx")?"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"application/json;charset=utf-8";
   const blob=data instanceof Blob?data:new Blob([data],{type});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
