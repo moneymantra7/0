@@ -469,18 +469,13 @@ html[data-theme="light"] #mmapp{--warn:#b45309}
 @media(max-width:700px){
  #mmapp .mm-platform{margin-top:8px;padding:12px;display:block}
  #mmapp .mm-platform-links{margin-top:10px}
- #sheet{width:100%;max-width:100%;padding:14px;font-size:11px}
- #sheet .hd{flex-wrap:wrap;gap:10px}
- #sheet .lg{width:72px;height:72px}
- #sheet .bn{font-size:20px}
- #sheet .rt{margin-left:0;text-align:left;width:100%}
- #sheet .bx{grid-template-columns:1fr;gap:8px}
- #sheet .b3{grid-template-columns:1fr;gap:8px}
- #sheet .sg{width:100%;box-sizing:border-box}
- #sheet table.it{min-width:620px}
- #v-view>.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ /* Keep the invoice preview in the mobile A4 layout defined above.
+    Do not restore the wide desktop table or horizontal scrolling here. */
 }
-@media(min-width:701px) and (max-width:900px){#sheet{width:100%;max-width:100%;padding:20px}#sheet .b3{grid-template-columns:1fr 1fr}}
+@media(min-width:701px) and (max-width:900px){
+ #sheet{width:min(794px,calc(100vw - 32px));max-width:calc(100vw - 32px);padding:20px}
+ #sheet .b3{grid-template-columns:1fr 1fr}
+}
 </style>
 <noscript><style>.xp{grid-template-rows:1fr}.xi{visibility:visible}</style></noscript>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
