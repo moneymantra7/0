@@ -1234,7 +1234,7 @@ const STATES="Andaman & Nicobar Islands,Andhra Pradesh,Arunachal Pradesh,Assam,B
 const $=id=>document.getElementById(id);
 let D=null,KEY=null;
 const fresh=()=>({seller:{state:"West Bengal",prefix:"INV"},inv:[],targets:{}});
-function loadUser(identity,email){KEY="gstdesk_"+identity;D=fresh();try{let r=localStorage.getItem(KEY);if(!r){r=localStorage.getItem("gstdesk");if(r)localStorage.removeItem("gstdesk")}if(r)D=Object.assign(D,JSON.parse(r));localStorage.setItem("gstdesk_session",identity)}catch(e){}D.email=email||D.email||"";D.mobile=D.mobile||""}
+function loadUser(identity,email){KEY="gstdesk_"+identity;D=fresh();try{let r=localStorage.getItem(KEY);if(!r){r=localStorage.getItem("gstdesk");if(r)localStorage.removeItem("gstdesk")}if(r)D=Object.assign(D,JSON.parse(r));localStorage.setItem("gstdesk_session",identity)}catch(e){}if(!D||typeof D!=="object")D=fresh();if(!D.seller||typeof D.seller!=="object")D.seller={state:"West Bengal",prefix:"INV"};if(!Array.isArray(D.inv))D.inv=[];if(!D.seller.state)D.seller.state="West Bengal";if(!D.seller.prefix)D.seller.prefix="INV";D.email=email||D.email||"";D.mobile=D.mobile||""}
 const save=()=>{if(!KEY)return;try{D._updatedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(D,(k,v)=>k==="admin"?undefined:v))}catch(e){alert("Storage is full. Use a smaller logo or QR image.")}push()}
 let UID=null,_pt=null;const ADMIN="9093658832";
 function cloudSnapshot(){const x=JSON.parse(JSON.stringify(D,(k,v)=>k==="admin"?undefined:v));if(x.seller){delete x.seller.logo;delete x.seller.qr}return x}
@@ -1292,7 +1292,7 @@ function upd(){const c=calc(readForm());[...$("items").children].forEach((tr,i)=
  $("tot").innerHTML=`<div><span>Taxable value</span><span>${inr(c.taxable)}</span></div>`+(c.inter?`<div><span>IGST</span><span>${inr(c.igst)}</span></div>`:`<div><span>CGST</span><span>${inr(c.cgst)}</span></div><div><span>SGST</span><span>${inr(c.sgst)}</span></div>`)+`<div><span>Round off</span><span>${inr(c.round)}</span></div><div class="g"><span>Invoice total</span><span>${inr(c.total)}</span></div><div style="color:var(--mute);font-size:12px">${c.inter?"Inter-state supply: IGST applies.":"Intra-state supply: CGST + SGST apply."}</div>`}
 $("items").addEventListener("input",upd);$("items").addEventListener("change",upd);$("i-pos").onchange=upd;
 $("addrow").onclick=()=>{$("items").appendChild(row());upd()};
-function newInv(id){billCtx=null;if(!D.seller.name&&!id){fillSet();show("set");$("setmsg").textContent="Add your business name and business type first.";return}
+function newInv(id){billCtx=null;if(!D||typeof D!=="object"){alert("Your account data is still loading. Please try again.");return}if(!D.seller||typeof D.seller!=="object")D.seller={state:"West Bengal",prefix:"INV"};if(!Array.isArray(D.inv))D.inv=[];
  if(!id&&!subOK()){syncPlan().then(()=>{if(subOK())newInv();else{renderPlan();show("plan")}});return}
  const v=id?D.inv.find(i=>i.id===id):null;editId=id||null;const mode=taxMode();$("formtitle").textContent=v?"Edit invoice":(mode==="regular"?"Tax invoice":mode==="composition"?"Bill of Supply":"Commercial Invoice");$("items").closest(".card").querySelector("thead tr").children[7].style.display=mode==="regular"?"":"none";
  $("i-pos").innerHTML=opts(v?v.pos:D.seller.state);signatureData=v&&v.signature||"";$("i-signature").value="";$("i-signature-preview").src=signatureData;$("i-signature-preview").classList.toggle("hide",!signatureData);$("i-date").value=v?v.date:today();$("i-no").value=v?v.no:nextNo(today());
@@ -1300,7 +1300,7 @@ function newInv(id){billCtx=null;if(!D.seller.name&&!id){fillSet();show("set");$
  $("b-name").value=v?v.buyer.name:"";$("b-gstin").value=v?v.buyer.gstin:"";$("b-phone").value=v?v.buyer.phone:"";$("b-addr").value=v?v.buyer.addr:"";$("b-ship").value=v&&v.ship||"";const T=v&&v.tr||{};$("t-name").value=T.name||"";$("t-lr").value=T.lr||"";$("t-veh").value=T.veh||"";$("t-ewb").value=T.ewb||"";
  $("items").innerHTML="";(v?v.items:[null]).forEach(it=>$("items").appendChild(row(it)));upd();show("new")}
 $("i-date").onchange=()=>{if(!editId)$("i-no").value=nextNo($("i-date").value)};
-$("save").onclick=()=>{const f=readForm();if(!$("b-name").value.trim()){alert("Enter the customer name.");return}
+$("save").onclick=()=>{if(!D.seller||!D.seller.name){alert("Please complete your business name in Business Settings before saving the invoice.");fillSet();show("set");return}const f=readForm();if(!$("b-name").value.trim()){alert("Enter the customer name.");return}
  if(!f.items.some(i=>+i.qty>0&&+i.rate>0)){alert("Add at least one item with quantity and rate.");return}
   const no=$("i-no").value.trim();if(!no){alert("Enter an invoice number.");return}
  const g=$("b-gstin").value.trim().toUpperCase();if(g&&!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(g)){alert("The customer GSTIN format looks wrong. It should be 15 characters, like 19ABCDE1234F1Z5.");return}
