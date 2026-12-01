@@ -1502,7 +1502,7 @@ $("l-login").addEventListener("click",async()=>{
   show(view);
  }));
 
-  const adminHomeLinks={"ah-users":"users","ah-clients":"pc","ah-practice":"pd","ah-gst":"pg","ah-itr":"pi","ah-fees":"pf","ah-plans":"adm","ah-messages":"am","ah-business":"set"};Object.entries(adminHomeLinks).forEach(([id,v])=>$(id).addEventListener("click",()=>{if(!D||!D.admin)return;if(v==="set")fillSet();show(v)}));
+  const adminHomeLinks={"ah-users":"users","ah-clients":"pc","ah-practice":"pd","ah-gst":"pg","ah-itr":"pi","ah-fees":"pf","ah-plans":"adm","ah-messages":"am","ah-business":"set"};Object.entries(adminHomeLinks).forEach(([id,v])=>$(id).addEventListener("click",()=>{if(!D||!D.admin)return;if(v==="set")fillSet();show(v);if(v==="users"&&typeof renderUsers==="function")renderUsers()}));
  let expiryTimer=null;
  mmAuth.onAuthStateChanged(async user=>{
    clearTimeout(expiryTimer);
