@@ -1322,7 +1322,8 @@ $("save").onclick=()=>{if(!D.seller||!D.seller.name){alert("Please complete your
  if(editId)D.inv=D.inv.map(i=>i.id===editId?v:i);else{D.inv.push(v);const s=sub();if(s.plan==="Free trial")s.used=(s.used||0)+1}save();$("m").value=v.date.slice(0,7);preview(v.id)};
 
 /* ---------- printable invoice ---------- */
-let invoiceReturnView="dash";\nfunction preview(id,ext){curView=ext?null:id;const v=ext?ext.v:D.inv.find(i=>i.id===id),s=ext?ext.s:D.seller,c=calc(v,s.state),t=v.tr||{},I=c.inter,taxable=c.mode==="regular",f=n=>(+n).toFixed(2),N=Math.max(1,c.lines.length),sp=I?10:11;
+let invoiceReturnView="dash";
+function preview(id,ext){curView=ext?null:id;const v=ext?ext.v:D.inv.find(i=>i.id===id),s=ext?ext.s:D.seller,c=calc(v,s.state),t=v.tr||{},I=c.inter,taxable=c.mode==="regular",f=n=>(+n).toFixed(2),N=Math.max(1,c.lines.length),sp=I?10:11;
  let rows="";for(let i=0;i<N;i++){const l=c.lines[i];rows+=`<tr><td class="c">${i+1}</td><td>${esc(l.desc)} <small style="color:#666">× ${esc(l.qty)} ${esc(l.unit)}</small></td><td class="c">${esc(l.hsn)}</td><td class="r">${l.mrp?f(l.mrp):""}</td><td class="r">${f(l.rate)}</td><td class="r">${f(l.tx)}</td><td class="r">${f(l.da)}</td>${taxable?`<td class="c">${l.gst}</td>${I?`<td class="r">${f(l.g)}</td>`:`<td class="r">${f(l.g/2)}</td><td class="r">${f(l.g/2)}</td>`}`:""}<td class="r">${f(l.tx+l.g)}</td></tr>`}
  const H=["SN","Product / Service","HSN","MRP","Rate","Taxable","Discount"].concat(taxable?["GST %"]:[],taxable?(I?["IGST"]:["CGST","SGST"]):[],["Total"]);
  const ft=`<tfoot><tr><td colspan="5" class="r">Column Totals</td><td class="r">${f(c.taxable)}</td><td class="r">${f(c.disc)}</td><td class="c">-</td>${I?`<td class="r">${f(c.igst)}</td>`:`<td class="r">${f(c.cgst)}</td><td class="r">${f(c.sgst)}</td>`}<td class="r">${f(c.taxable+c.gst)}</td></tr></tfoot>`;
