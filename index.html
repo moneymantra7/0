@@ -387,6 +387,9 @@ html[data-theme="light"] #mmapp{--warn:#b45309}
  #mmnav{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:40;margin:0;border-radius:22px;padding:6px;gap:4px;flex-wrap:nowrap;background:var(--panel)}
  #mmnav{overflow-x:auto;scrollbar-width:none}#mmnav button{flex:0 0 auto;padding:8px 13px;font-size:12px;min-height:44px;border-radius:16px;border:0;background:transparent;white-space:nowrap}
  #mmnav .nav-more-menu{position:fixed;left:8px;right:auto;top:auto;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:60;min-width:205px;max-width:calc(100vw - 16px);max-height:60vh;overflow-y:auto}
+ #mmnav .nav-more[open] .nav-more-menu{display:grid!important;visibility:visible!important;opacity:1!important;background:var(--panel)!important;color:var(--ink)!important;border:2px solid var(--green)!important;border-radius:18px!important;padding:12px!important;box-shadow:0 14px 38px rgba(0,0,0,.38)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+ #mmnav .nav-more-menu button{display:block!important;min-height:48px!important;padding:12px 14px!important;margin:0!important;background:var(--fill)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;border-radius:12px!important;font-size:14px!important;font-weight:700!important;text-align:left!important;white-space:normal!important;opacity:1!important}
+ #mmnav .nav-more-menu button:active,#mmnav .nav-more-menu button:focus-visible{background:var(--green)!important;color:var(--green-ink)!important;outline:2px solid var(--green)!important;outline-offset:1px}
  #mmapp input,#mmapp select,#mmapp textarea{font-size:16px}#mmapp button{min-height:42px}#mmapp button.sm{min-height:36px}
  #mmapp .card{padding:16px}
  table.stack thead{display:none}table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
