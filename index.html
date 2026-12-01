@@ -1449,7 +1449,47 @@ $("l-login").addEventListener("click",async()=>{
   }catch(e){
    lmsg(e.code==="auth/user-not-found"?"No account found. Choose Create account.":e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"Incorrect email or password.":e.code==="auth/network-request-failed"?"Network error. Check your internet connection and try again.":e.code==="auth/too-many-requests"?"Too many attempts. Please wait a little and try again.":e.message||"Could not sign in. Please try again.");
   }finally{clearTimeout(timeoutId);btn.disabled=false;btn.textContent="Log in"}
- });;;
+ });
+
+ // Wire the public navigation and authentication screens.
+ const appRoot=$("mmapp"),appNav=$("mmnav");
+ function openLogin(mode){appRoot.hidden=false;appNav.classList.add("hide");show("login");setLoginMode(mode||"login");appRoot.scrollIntoView({behavior:"smooth",block:"start"});}
+ function setLoginMode(mode){const reg=mode==="register";$("l-login-panel").classList.toggle("hide",reg);$("l-register-panel").classList.toggle("hide",!reg);$("l-mode-login").classList.toggle("pri",!reg);$("l-mode-register").classList.toggle("pri",reg);lmsg("");}
+ $("hdLogin").addEventListener("click",()=>openLogin("login"));
+ $("navapp").addEventListener("click",e=>{if(!mmAuth.currentUser){e.preventDefault();openLogin("login")}});
+ $("l-mode-login").addEventListener("click",()=>setLoginMode("login"));
+ $("l-mode-register").addEventListener("click",()=>setLoginMode("register"));
+ $("l-register").addEventListener("click",async()=>{
+   const name=$("l-reg-name").value.trim(),email=$("l-reg-email").value.trim().toLowerCase(),password=$("l-reg-pass").value,btn=$("l-register");
+   if(!name){lmsg("Enter your full name.");return}
+   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){lmsg("Enter a valid email address.");return}
+   if(password.length<6){lmsg("Password must contain at least 6 characters.");return}
+   btn.disabled=true;btn.textContent="Creating account…";
+   try{const cred=await mmAuth.createUserWithEmailAndPassword(email,password);await cred.user.updateProfile({displayName:name});await cred.user.sendEmailVerification();try{await MM_DB.wr("users/"+cred.user.uid,{uid:cred.user.uid,email,name,registeredAt:Date.now(),status:"registered",lastSeenAt:Date.now()})}catch(profileError){console.warn("User profile sync failed",profileError)}await mmAuth.signOut();lmsg("Account created. Please verify your email, then log in.");setLoginMode("login");$("l-email").value=email;}
+   catch(e){lmsg(e.code==="auth/email-already-in-use"?"An account already exists with this email. Please log in.":e.code==="auth/weak-password"?"Choose a stronger password.":e.code==="auth/network-request-failed"?"Network error. Check your connection and try again.":e.message||"Could not create account.");}
+   finally{btn.disabled=false;btn.textContent="Create account"}
+ });
+ $("l-reset").addEventListener("click",async()=>{const email=loginEmail();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){lmsg("Enter your email address first.");return}try{await mmAuth.sendPasswordResetEmail(email);lmsg("Password reset email sent. Check your inbox.");}catch(e){lmsg(e.message||"Could not send the reset email.");}});
+ $("logout").addEventListener("click",async()=>{try{localStorage.removeItem("mm_auth_started_at");await mmAuth.signOut();}catch(e){lmsg(e.message||"Could not log out.");}});
+ $("t-co").addEventListener("click",()=>{renderDash();show("dash")});
+ $("t-users").addEventListener("click",()=>{if(D&&D.admin){show("users");if(typeof renderUsers==="function")renderUsers()}});
+ let expiryTimer=null;
+ mmAuth.onAuthStateChanged(async user=>{
+   clearTimeout(expiryTimer);
+   if(!user){UID=null;D=null;KEY=null;$("who").classList.add("hide");$("logout").classList.add("hide");$("hdLogin").classList.remove("hide");appNav.classList.add("hide");if(!appRoot.hidden)show("login");return;}
+   try{await user.reload();}catch(e){}
+   const live=mmAuth.currentUser||user,now=Date.now(),limit=15*24*60*60*1000;
+   let started=Number(localStorage.getItem("mm_auth_started_at"));
+   if(!started||now-started>=limit){if(started){await mmAuth.signOut();lmsg("Your 15-day sign-in period has ended. Please log in again.");return;}started=now;localStorage.setItem("mm_auth_started_at",String(started));}
+   expiryTimer=setTimeout(()=>{localStorage.removeItem("mm_auth_started_at");mmAuth.signOut().then(()=>lmsg("Your 15-day sign-in period has ended. Please log in again."));},Math.max(0,limit-(now-started)));
+   const isOwner=(live.email||"").toLowerCase()==="konbhai82@gmail.com"&&live.emailVerified===true;
+   if((live.email||"").toLowerCase()==="konbhai82@gmail.com"&&!live.emailVerified){try{await live.sendEmailVerification()}catch(e){}await mmAuth.signOut();openLogin("login");lmsg("Please verify the owner email before accessing the admin account.");return;}
+   UID=live.uid;loadUser(UID,live.email);D.admin=isOwner;
+   $("who").textContent=live.displayName||live.email||"Account";$("who").classList.remove("hide");$("logout").classList.remove("hide");$("hdLogin").classList.add("hide");
+   appRoot.hidden=false;appNav.classList.remove("hide");
+   if(!D.admin)await pullNow();
+   renderDash();show("dash");setTimeout(()=>{if(D&&D.admin){const adminTabs=document.querySelectorAll(".adm");adminTabs.forEach(el=>el.classList.remove("hide"));}else document.querySelectorAll(".adm").forEach(el=>el.classList.add("hide"));},0);
+ });
 })();
 </script>
 
