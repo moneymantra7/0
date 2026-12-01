@@ -313,6 +313,9 @@ html[data-theme="light"] .bg .bp{background:#4a2aa8;opacity:.07}
 
 /* ===== Billing app (merged from Money Mantra app, uses the site theme) ===== */
 .hide{display:none!important}
+@keyframes mmViewIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.mmmain .view-enter{animation:mmViewIn .24s cubic-bezier(.2,.75,.25,1) both;will-change:opacity,transform}
+@media(prefers-reduced-motion:reduce){.mmmain .view-enter{animation:none!important}}
 .hdb{font:700 14px "Plus Jakarta Sans",sans-serif;padding:9px 16px;border-radius:999px;cursor:pointer;color:var(--ink);background:transparent;border:1.5px solid var(--edge);white-space:nowrap;transition:background .2s,color .2s}
 .hdb:hover{background:var(--green);color:var(--green-ink);border-color:var(--green)}
 #who{font-size:13px;color:var(--muted);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1252,7 +1255,7 @@ function calc(v,st){const mode=v.docType||taxMode(),taxable=mode==="regular",int
  return{inter,lines,...t,mode,gst:t.cgst+t.sgst+t.igst,round:total-sum,total}}
 
 function show(v){["dash","new","set","view","gst","plan","login","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("v-"+k).classList.toggle("hide",k!==v));
- ["dash","new","set","gst","plan","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("t-"+k).classList.toggle("on",k===v||(v==="view"&&k==="dash")));$("t-ab").classList.toggle("on",["dash","new","view"].includes(v));$("t-as").classList.toggle("on",v==="set");$("sendbill").classList.toggle("hide",!(D&&D.admin));window.scrollTo(0,0)}
+ ["dash","new","set","gst","plan","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("t-"+k).classList.toggle("on",k===v||(v==="view"&&k==="dash")));$("t-ab").classList.toggle("on",["dash","new","view","pd"].includes(v));$("t-as").classList.toggle("on",v==="set");$("sendbill").classList.toggle("hide",!(D&&D.admin));document.querySelectorAll("#mmnav details[open]").forEach(d=>d.open=false);const panel=$("v-"+v);if(panel){panel.classList.remove("view-enter");void panel.offsetWidth;panel.classList.add("view-enter")}window.scrollTo({top:0,behavior:"smooth"})}
 function renderAccount(){
  const seller=D&&D.seller?D.seller:{}, mobile=D&&D.mobile?D.mobile:"";
  const fields=[["Account email",D&&D.email?D.email:"Not available"],["Mobile / contact",mobile||"Not added"],["Business name",seller.name||"Not added"],["GSTIN",seller.gstin||"Not added"],["PAN",seller.pan||"Not added"],["Contact",seller.contact||"Not added"],["State",seller.state||"Not added"]];
