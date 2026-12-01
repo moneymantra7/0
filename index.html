@@ -1493,7 +1493,7 @@ $("l-login").addEventListener("click",async()=>{
  // Admin workspace tabs are only available to the verified owner account.
  const adminTabs={
   "t-pd":"pd","t-pc":"pc","t-pg":"pg","t-pi":"pi","t-pf":"pf",
-  "t-am":"am","t-ab":"pd","t-as":"set","t-adm":"adm"
+  "t-am":"am","t-ab":"adminhome","t-as":"set","t-adm":"adm"
  };
  Object.entries(adminTabs).forEach(([id,view])=>$(id).addEventListener("click",()=>{
   if(!D||!D.admin)return;
