@@ -1357,7 +1357,8 @@ function renderCustomerBilling(){
  document.querySelectorAll("#customer-invoice-list tr").forEach(tr=>{["Invoice","Date","Amount","Payment status",""].forEach((l,i)=>tr.children[i].dataset.label=l)});
 }
 $("customer-invoice-list").onclick=e=>{const b=e.target.closest("[data-customer-view]");if(!b)return;const id=b.dataset.customerView;if(!D.inv.some(v=>v.id===id))return;invoiceReturnView="billing";preview(id)};
-\nfunction renderDash(){planBar();$("dash-invoice-table").classList.toggle("hide",!D.admin);$("newbtn").classList.toggle("hide",!D.admin);const m=$("m").value||(today().slice(0,7));$("m").value=m;
+
+function renderDash(){planBar();$("dash-invoice-table").classList.toggle("hide",!D.admin);$("newbtn").classList.toggle("hide",!D.admin);const m=$("m").value||(today().slice(0,7));$("m").value=m;
  const monthList=D.inv.filter(i=>i.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date)||b.no.localeCompare(a.no));
  const list=[...D.inv].sort((a,b)=>b.date.localeCompare(a.date)||b.no.localeCompare(a.no));
  const T={taxable:0,cgst:0,sgst:0,igst:0,total:0,unpaid:0};monthList.forEach(v=>{const c=calc(v);["taxable","cgst","sgst","igst","total"].forEach(k=>T[k]+=c[k]);if(v.status!=="Paid")T.unpaid+=c.total});
