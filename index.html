@@ -1526,6 +1526,31 @@ $("l-login").addEventListener("click",async()=>{
  }));
 
   $("ah-invoice").addEventListener("click",()=>{if(D&&D.admin)newInv()});
+ async function renderUsers(){
+  const body=$("users-list"),note=$("users-note"),btn=$("users-refresh");
+  if(!body)return;
+  body.innerHTML='<tr><td colspan="4">Loading registered users…</td></tr>';
+  if(note)note.textContent="Loading registration records from the secure database…";
+  if(btn)btn.disabled=true;
+  try{
+   if(!D||!D.admin||!mmAuth.currentUser||((mmAuth.currentUser.email||"").toLowerCase()!=="konbhai82@gmail.com")||!mmAuth.currentUser.emailVerified)throw new Error("Admin access is required.");
+   const records=await MM_DB.rd("users")||{};
+   const users=Object.entries(records).map(([id,u])=>({id,...(u||{})})).filter(u=>u.email||u.name).sort((a,b)=>(Number(b.registeredAt)||0)-(Number(a.registeredAt)||0));
+   if(!users.length){body.innerHTML='<tr><td colspan="4">No registered users found.</td></tr>';if(note)note.textContent="No registration records are currently available.";return;}
+   body.innerHTML=users.map(u=>{
+    const when=Number(u.registeredAt),date=when?new Date(when).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"—";
+    const status=String(u.status||"registered");
+    return '<tr><td>'+esc(String(u.name||"—"))+'</td><td>'+esc(String(u.email||"—"))+'</td><td>'+esc(date)+'</td><td>'+esc(status.charAt(0).toUpperCase()+status.slice(1))+'</td></tr>';
+   }).join("");
+   if(note)note.textContent=users.length+" registered user"+(users.length===1?"":"s")+" found. Last refreshed just now.";
+  }catch(e){
+   console.error("Registered users load failed",e);
+   const denied=/permission|401|403|read failed/i.test(String(e&&e.message||e));
+   body.innerHTML='<tr><td colspan="4">'+(denied?"Database permission is blocking the admin user list. Update the Firebase rules for the users node, then refresh.":esc(e.message||"Could not load registered users."))+'</td></tr>';
+   if(note)note.textContent=denied?"Admin read permission is required for /users.":"Could not load registration records.";
+  }finally{if(btn)btn.disabled=false;}
+ }
+ $("users-refresh").addEventListener("click",()=>{if(D&&D.admin)renderUsers()});
  const adminHomeLinks={"ah-users":"users","ah-clients":"pc","ah-practice":"pc","ah-fees":"pf","ah-plans":"adm","ah-messages":"am","ah-business":"set"};Object.entries(adminHomeLinks).forEach(([id,v])=>$(id).addEventListener("click",()=>{if(!D||!D.admin)return;if(v==="set")fillSet();show(v);if(v==="users"&&typeof renderUsers==="function")renderUsers()}));
  let expiryTimer=null;
  mmAuth.onAuthStateChanged(async user=>{
