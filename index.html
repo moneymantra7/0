@@ -419,6 +419,18 @@ html[data-theme="light"] #mmapp{--warn:#b45309}
  #v-view>.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
 @media(min-width:701px) and (max-width:900px){#sheet{width:100%;max-width:100%;padding:20px}#sheet .b3{grid-template-columns:1fr 1fr}}
+
+/* Brand blueprint loader */
+#mm-loading-screen{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(8,5,22,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease}
+#mm-loading-screen.is-active{opacity:1;visibility:visible}
+#mm-loading-screen .mm-loader-mark{width:82px;height:82px;border-radius:22px;background:#fff var(--logo) center/cover no-repeat;position:relative;box-shadow:0 0 34px rgba(44,255,122,.22);animation:mmLogoPulse 1.4s ease-in-out infinite}
+#mm-loading-screen .mm-loader-mark:after{content:"";position:absolute;inset:-9px;border:3px solid rgba(44,255,122,.22);border-top-color:var(--green);border-right-color:var(--green);border-radius:28px;animation:mmLogoSpin .85s linear infinite}
+#mm-loading-screen .mm-loader-title{font:800 17px Plus Jakarta Sans,sans-serif;color:#fff;letter-spacing:.02em}
+#mm-loading-screen .mm-loader-sub{font:500 12px Plus Jakarta Sans,sans-serif;color:rgba(255,255,255,.72)}
+@keyframes mmLogoSpin{to{transform:rotate(360deg)}}
+@keyframes mmLogoPulse{50%{transform:scale(.94);filter:brightness(1.08)}}
+@media(prefers-reduced-motion:reduce){#mm-loading-screen .mm-loader-mark,#mm-loading-screen .mm-loader-mark:after{animation:none}}
+
 </style>
 <noscript><style>.xp{grid-template-rows:1fr}.xi{visibility:visible}</style></noscript>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -430,7 +442,9 @@ html[data-theme="light"] #mmapp{--warn:#b45309}
   --glass:#ffffff;--edge:rgba(139,61,255,.18);color-scheme:light;
 }
 html[data-theme="light"],html[data-theme="light"] body{background:#f8f7fc!important;color:#211735!important}
-html[data-theme="light"] .bg{display:none!important}
+html[data-theme="light"] .bg{display:block!important}
+html[data-theme="light"] .bg .bp{background:#5530a8;opacity:.095}
+html[data-theme="light"] .bg .grid{opacity:.28}
 html[data-theme="light"] header .glass,html[data-theme="light"] .glass{
   background:#fff!important;border:1px solid rgba(139,61,255,.14)!important;
   box-shadow:0 8px 28px rgba(42,24,75,.07)!important;color:#211735;
@@ -1408,434 +1422,30 @@ $("l-reset").addEventListener("click",async()=>{
  try{await mmAuth.sendPasswordResetEmail(email);lmsg("Password reset email sent. Check your inbox and spam folder.")}
  catch(e){lmsg(e.message||"Could not send password reset email.")}
 });
-mmAuth.onAuthStateChanged(async user=>{
- if(!user){show("login");return}
- if(!user.email){await mmAuth.signOut();show("login");lmsg("Please sign in using email and password.");return}
- try{await user.reload();user=mmAuth.currentUser;await user.getIdToken(true)}catch(e){console.warn("Could not refresh Firebase account status",e)}
- if(String(user.email||"").trim().toLowerCase()===ADMIN_EMAIL&&user.emailVerified!==true){
-  try{await user.sendEmailVerification();lmsg("Admin access is waiting for email verification. We sent a verification link to "+ADMIN_EMAIL+". Check your inbox and spam folder.")}catch(e){lmsg("Admin access is waiting for email verification. Please verify "+ADMIN_EMAIL+" using Firebase's verification email. ("+(e.code||"email error")+")")}
-  await mmAuth.signOut();show("login");return;
- }
- UID=user.uid;
- try{await syncUserProfile(user)}catch(e){console.error("Money Mantra user-directory sync failed",e);lmsg("You are signed in, but your user profile could not sync. Please check your internet connection or contact support.")}
- await enter(user.email);
-});
-async function syncGatewayPlan(){try{if(!CONFIG.PAYMENT_API_URL||!mmAuth.currentUser)return;const token=await mmAuth.currentUser.getIdToken(),r=await fetch(CONFIG.PAYMENT_API_URL+"/status",{headers:{Authorization:"Bearer "+token}});if(!r.ok)return;const d=await r.json();if(d.subscription&&d.subscription.status==="active"){D.sub={plan:d.subscription.plan||"Paid plan",until:(d.subscription.ends_at||"").slice(0,10)};save()}D.gatewayPayments=d.payments||[]}catch(e){}}
-window.mmRefreshGatewayPlan=syncGatewayPlan;
-async function syncPlan(){try{const db=await window.claude.use("db");if(db&&UID){const c=await db.doc("config/pay").get();D.cfg=c.exists?c.data():{};const s=await db.doc("plans/"+UID).get();if(s.exists){const d=s.data();D.done=d.done||[];D.rej=d.rej||[];if(d.status==="active")D.sub={plan:d.plan||"Plan",until:d.until};else if(d.status==="inactive")D.sub={plan:d.plan||"Plan",until:d.until||"",off:true};save()}}}catch(e){}await syncGatewayPlan()}
-const ADMIN_EMAIL="konbhai82@gmail.com";
- const isAdminUser=user=>!!user&&String(user.email||"").trim().toLowerCase()===ADMIN_EMAIL&&user.emailVerified===true;
- async function syncUserProfile(user,preferredName){if(!user||!user.uid||!user.email)throw new Error("A signed-in email account is required.");const db=await window.claude.use("db"),path="users/"+user.uid,oldSnap=await db.doc(path).get(),old=oldSnap.exists?oldSnap.data():{},created=Date.parse(user.metadata&&user.metadata.creationTime||"");const rec={uid:user.uid,email:user.email,name:String(preferredName||user.displayName||old.name||user.email.split("@")[0]).trim().slice(0,120),registeredAt:Number(old.registeredAt)|| (Number.isFinite(created)?created:Date.now()),status:"registered",lastSeenAt:Date.now()};await db.doc(path).set(rec);return rec;}
-async function enter(email){loadUser("uid_"+UID,email);const isOwner=isAdminUser(mmAuth.currentUser)&&String(email||"").trim().toLowerCase()===ADMIN_EMAIL;D.admin=isOwner?1:0;if(isOwner)D.mobile=ADMIN;$("who").textContent=isOwner?"Owner · "+ADMIN_EMAIL:email;["who","logout"].forEach(i=>$(i).classList.remove("hide"));$("mmnav").classList.remove("hide");
- try{const u=await window.claude.use("user");UID=u&&await u.id()}catch(e){}
- if(isOwner){document.querySelectorAll("#mmnav button").forEach(b=>b.classList.toggle("hide",!b.classList.contains("adm")));renderPD();show("pd");return}
- await pullNow();await syncPlan();document.querySelectorAll("#mmnav button").forEach(b=>b.classList.toggle("hide",b.classList.contains("adm")));push();
- if(!D.seller.gstin){fillSet();show("set");$("setmsg").textContent="Start by adding your business details."}else{renderCo();show("co")}}
-$("logout").onclick=async()=>{try{localStorage.removeItem("gstdesk_session")}catch(e){}D=null;KEY=null;UID=null;try{await mmAuth.signOut()}catch(e){}["who","logout","mmnav"].forEach(i=>$(i).classList.add("hide"));show("login")};
-$("t-adm").onclick=()=>{renderAdm();show("adm")};
- $("t-users").onclick=()=>{renderUsers();show("users")};
- $("users-refresh").onclick=renderUsers;
- async function renderUsers(){if(!adm()||!isAdminUser(mmAuth.currentUser))return;const body=$("users-list"),note=$("users-note");body.innerHTML="<tr><td colspan='4'>Loading registered users…</td></tr>";note.textContent="Refreshing the user directory…";try{const [u,c]=await Promise.all([MM_DB.rd("users"),MM_DB.rd("clients")]),rows=new Map();Object.entries(u||{}).forEach(([id,v])=>rows.set(id,{id,...v,legacy:false}));Object.entries(c||{}).forEach(([id,v])=>{if(!rows.has(id))rows.set(id,{id,uid:id,email:v.email||"",name:v.name||"",registeredAt:v.registeredAt||v.createdAt||v.created||0,status:"legacy",legacy:true})});const L=[...rows.values()].sort((a,b)=>(Number(b.registeredAt)||0)-(Number(a.registeredAt)||0)||String(a.email||a.id).localeCompare(String(b.email||b.id)));body.innerHTML=L.map(v=>{const raw=v.registeredAt||v.createdAt,date=typeof raw==="number"?raw:Date.parse(raw||""),dt=Number.isFinite(date)&&date?new Date(date).toLocaleDateString():"Not recorded (existing account)";const state=v.legacy?"Existing account · details incomplete":v.status==="registered"?"Registered":"Unknown";return`<tr><td>${esc(v.name||"Name not available")}</td><td>${esc(v.email||"Email not recorded")}</td><td>${esc(dt)}</td><td>${esc(state)}</td></tr>`}).join("")||"<tr><td colspan='4'>No registered users have synchronized yet.</td></tr>";note.textContent=L.length+" user record(s). Existing Firebase Auth users appear after their next sign-in; account enablement status requires a trusted Firebase Admin SDK sync."}catch(e){body.innerHTML="<tr><td colspan='4'>Could not load users. Check the Firebase Realtime Database rules.</td></tr>";note.textContent="Users could not be refreshed.";console.error("Could not load registered users",e)}}
-function enterAdmin(){KEY="gstdesk_"+ADMIN;D=fresh();try{const r=localStorage.getItem(KEY);if(r)D=Object.assign(D,JSON.parse(r))}catch(e){}D.admin=1;D.mobile=ADMIN;$("who").textContent="Admin";["who","logout"].forEach(i=>$(i).classList.remove("hide"));$("mmnav").classList.remove("hide");document.querySelectorAll("#mmnav button").forEach(b=>b.classList.toggle("hide",!b.classList.contains("adm")));renderPD();show("pd")}
-let CL=[],PL={};
-async function renderAdm(){$("a-msg").textContent="";let db=null;try{db=await window.claude.use("db")}catch(e){}
- if(!db){$("a-msg").textContent="Server data is not available in this view. Reload the app.";return}
- try{const [c,p,cf]=await Promise.all([db.collection("clients").get(),db.collection("plans").get(),db.doc("config/pay").get()]);CL=c.docs.map(x=>({id:x.id,...x.data()}));PL={};p.docs.forEach(x=>PL[x.id]=x.data());const f=cf.exists?cf.data():{};$("ad-upi").value=f.upi||"";$("a-bank").value=f.bank||"";paintAdm()}
- catch(e){$("a-msg").textContent="Could not load clients ("+(e.code||"error")+"). Check your connection."}}
-function paintAdm(){const rq=[];CL.forEach(c=>(c.reqs||[]).forEach(r=>{const p=PL[c.id]||{};if(!(p.done||[]).includes(r.ref)&&!(p.rej||[]).includes(r.ref))rq.push({c,r})}));
- const on=c=>{const p=PL[c.id]||{};return p.status==="active"&&p.until>=today()},dl=c=>{const p=PL[c.id]||{};return p.until?dleft(p.until):null};
- const pays=Object.values(PL).flatMap(p=>p.pay||[]),sum=a=>a.reduce((x,y)=>x+(+y.amt||0),0),mk=today().slice(0,7),act=CL.filter(on);
- $("a-stats").innerHTML=[["Total revenue",inr(sum(pays))],["This month",inr(sum(pays.filter(x=>String(x.date).startsWith(mk))))],["Clients",CL.length],["Active plans",act.length],["Expiring in 7 days",act.filter(c=>dl(c)<=7).length],["Expired / off",CL.filter(c=>(PL[c.id]||{}).until&&!on(c)).length],["Pending UTR",rq.length],["Billed by clients",inr(CL.reduce((a,c)=>a+(c.billed||0),0))],["Data sync",MM_DB.cloud?"Cloud":"This device only"]].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join("");
- const mo=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setHours(12);d.setMonth(d.getMonth()-i);mo.push(d.toISOString().slice(0,7))}
- const vals=mo.map(k=>sum(pays.filter(x=>String(x.date).startsWith(k)))),mx=Math.max(...vals,1);
- $("a-chart").innerHTML=mo.map((k,i)=>`<div class="row" style="flex-wrap:nowrap"><span style="width:64px;font-size:13px">${k}</span><div class="bar" style="flex:1"><i style="width:${vals[i]/mx*100}%"></i></div><b style="width:90px;text-align:right;font-size:13px">${inr(vals[i])}</b></div>`).join("")+(pays.length?"":`<p style="color:var(--mute);font-size:13px">Revenue appears here as you approve payments.</p>`);
- $("a-req").innerHTML=rq.map(({c,r})=>`<tr><td>${esc(r.date)}</td><td>${esc(c.mobile)}</td><td>${esc(r.plan)}</td><td>${esc(r.via)}</td><td class="n">${esc(r.amt)}</td><td>${esc(r.ref)}</td><td><button class="sm pri" data-ok="${esc(c.id)}|${esc(r.ref)}">Activate plan</button> <button class="sm" data-no="${esc(c.id)}|${esc(r.ref)}">Reject</button></td></tr>`).join("")||`<tr><td colspan="7" style="color:var(--mute)">No pending requests.</td></tr>`;
- $("a-list").innerHTML=CL.slice().sort((a,b)=>(on(a)?dl(a):9999)-(on(b)?dl(b):9999)||(b.seen||"").localeCompare(a.seen||"")).map(c=>{const p=PL[c.id]||{},d=dl(c);return`<tr><td>${esc(c.mobile)}</td><td>${esc(c.name)||"-"}</td><td>${esc(c.gstin)||"-"}</td><td class="n">${c.n||0}</td><td class="n">${(c.billed||0).toFixed(2)}</td><td>${on(c)?"Active · "+esc(p.plan):p.until?"Expired / off":"Free trial ("+(c.used||0)+"/2)"}</td><td>${esc(p.until)||"-"}</td><td>${on(c)?`<span class="${d<=7?"unpaid":"paid"}">${d} days</span>`:p.until?`<span class="unpaid">Expired</span>`:"-"}</td><td><button class="sm" data-v="${esc(c.id)}">Invoices</button> <button class="sm" data-w="${esc(c.mobile)}">Remind</button></td></tr>`}).join("")||`<tr><td colspan="9" style="color:var(--mute)">No clients yet.</td></tr>`;
- document.querySelectorAll("#a-req tr,#a-list tr").forEach(tr=>{const H=tr.parentNode.id==="a-req"?["Date","Mobile","Plan","Via","₹","UTR",""]:["Mobile","Business","GSTIN","Invoices","Billed ₹","Plan","Valid until","Time left",""];[...tr.children].forEach((t,i)=>t.dataset.label=H[i]||"");tr.lastElementChild.classList.add("act")})}
-async function setPlan(uid,days,name,mode,ref,amt){const db=await window.claude.use("db"),cur=await db.doc("plans/"+uid).get(),c=cur.exists?cur.data():{},live=c.status==="active"&&c.until>today();
- const until=mode==="on"?addD(live?c.until:today(),days):(c.until||"");
- await db.doc("plans/"+uid).set({status:mode==="on"?"active":mode==="off"?"inactive":(c.status||""),plan:name||c.plan||"Plan",until,start:mode==="on"?(live?c.start||today():today()):(c.start||""),done:(c.done||[]).concat(mode==="on"&&ref?[ref]:[]),rej:(c.rej||[]).concat(mode==="rej"&&ref?[ref]:[]),pay:(c.pay||[]).concat(mode==="on"&&amt>0?[{date:today(),amt,plan:name||"Plan",ref:ref||"manual"}]:[]),updated:today()})}
-async function admAct(on){const m=$("a-mob").value.trim(),p=$("a-plan").value,c=CL.find(x=>x.mobile===m);if(!c){$("a-msg").textContent="This mobile is not a registered client yet.";return}
- const days=p==="custom"?+$("a-days").value:+p;if(on&&!(days>0)){$("a-msg").textContent="Enter the number of days.";return}
- try{await setPlan(c.id,days,p==="30"?"Monthly":p==="365"?"Yearly":"Custom",on?"on":"off",null,on?+$("a-amt").value||0:0);await renderAdm();$("a-msg").textContent=(on?"Activated ":"Deactivated ")+m+"."}catch(e){$("a-msg").textContent="Could not save. Check your connection."}}
-$("a-on").onclick=()=>admAct(true);$("a-off").onclick=()=>admAct(false);
-$("a-saveset").onclick=async()=>{try{const db=await window.claude.use("db");await db.doc("config/pay").set({upi:$("ad-upi").value.trim(),bank:$("a-bank").value.trim()});$("a-msg").textContent="Payment details saved."}catch(e){$("a-msg").textContent="Could not save. Check your connection."}};
-$("a-req").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const [id,ref]=(b.dataset.ok||b.dataset.no).split("|"),r=(CL.find(c=>c.id===id).reqs||[]).find(x=>x.ref===ref),ok=!!b.dataset.ok;
- try{await setPlan(id,+r.days,r.plan,ok?"on":"rej",ref,+r.amt);await renderAdm();$("a-msg").textContent=ok?"Plan activated.":"Request rejected."}catch(x){$("a-msg").textContent="Could not update. Check your connection."}};
-$("a-list").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.w){window.open("https://wa.me/91"+b.dataset.w+"?text="+encodeURIComponent("Hello from Money Mantra: your plan ends soon. Please renew to keep creating invoices."),"_blank");return}const c=CL.find(x=>x.id===b.dataset.v);$("a-det").innerHTML=`<h2 style="margin-top:14px">${esc(c.mobile)} · ${esc(c.name)}</h2><div class="scroll"><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th class="n">Total ₹</th><th>Status</th></tr></thead><tbody>${(c.inv||[]).slice().reverse().map(v=>`<tr>${v.map((x,i)=>`<td${i===3?' class="n"':""}>${esc(x)}</td>`).join("")}</tr>`).join("")||"<tr><td colspan=5>No invoices.</td></tr>"}</tbody></table></div>`};
-function prevImgs(){["logo","qr"].forEach(k=>{const e=$("p-"+k);e.src=D.seller[k]||"";e.classList.toggle("hide",!D.seller[k])})}
-function img(file,max,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.85))};i.onerror=()=>alert("This image could not be read.");i.src=r.result};r.readAsDataURL(file)}
-$("i-signature").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!/^image\//.test(f.type)){alert("Please choose an image file.");e.target.value="";return}img(f,500,u=>{signatureData=u;$("i-signature-preview").src=u;$("i-signature-preview").classList.remove("hide")})};
-$("i-signature-remove").onclick=()=>{signatureData="";$("i-signature").value="";$("i-signature-preview").removeAttribute("src");$("i-signature-preview").classList.add("hide")};
-$("s-logo").onchange=e=>{const f=e.target.files[0];if(f)img(f,400,u=>{D.seller.logo=u;save();prevImgs()})};
-$("s-qr").onchange=e=>{const f=e.target.files[0];if(f)img(f,500,u=>{D.seller.qr=u;save();prevImgs()})};
-$("rm-img").onclick=()=>{delete D.seller.logo;delete D.seller.qr;save();prevImgs()};
-/* ---------- company dashboard, receivable and payable, services ---------- */
-const SVC=[["GST",[["GST registration","₹2,000","Get your GSTIN and start operating legally."],["Monthly filing","Nil ₹1,000 per month, non-nil ₹2,000 per month","Regular GST returns filed on time, every month."],["Annual GST return","On request","Your annual GST return prepared from your records."]]],
-["Business registration",[["Private limited company registration","On request","Register a private limited company."],["OPC registration","On request","One person company for a single owner."],["LLP registration","On request","Limited liability partnership for two or more partners."],["Partnership registration","On request","Register your partnership firm."],["Proprietorship registration","On request","Start as an individual owner with a registered business."]]],
-["Annual services",[["Company annual filing","On request","Yearly ROC filings for companies."],["LLP annual filing","On request","Yearly filings for LLPs."],["Income tax return (ITR)","ITR-1 ₹1,000, ITR-2 and ITR-3 ₹2,000","Income tax returns for individuals and businesses."],["Audit and ROC","On request","Statutory, tax and internal audit, plus ROC work and director KYC."]]],
-["Licences",[["Udyam registration","₹500","MSME registration for your business."],["Trade licence","₹1,000 + govt. fees","Local licence to run your shop or business."],["FSSAI / food licence","₹2,000 + govt. fees","Food business licence from FSSAI."],["PF and ESI registration","₹2,000, then ₹1,500 per month","Provident fund and ESI registration, with monthly upkeep."]]]];
-const MN="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),mon=d=>d.slice(0,7),n0=x=>+x||0,pad2=n=>String(n).padStart(2,"0");
-const ymd=d=>d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
-const days=(a,b)=>Math.round((new Date(a+"T12:00:00")-new Date(b+"T12:00:00"))/864e5);
-const none=t=>`<p style="color:var(--muted);margin:0">${t}</p>`;
-function xAll(){D.pb=D.pb||[];D.sv=D.sv||[];return{rec:D.inv.filter(v=>v.status!=="Paid").map(v=>({v,amt:calc(v).total,due:v.due||v.date})),pay:D.pb.filter(p=>!p.paid).map(p=>({p,amt:n0(p.amt),due:p.due||p.date}))}}
-function ageing(l){const b=[0,0,0,0],t=today();l.forEach(x=>{const d=days(t,x.due);b[d<=0?0:d<=30?1:d<=60?2:3]+=x.amt});return b}
-function renderCo(){const{rec,pay}=xAll(),t=today(),y=+t.slice(0,4),m=+t.slice(5,7),fs=(m>=4?y:y-1)+"-04-01",mm=mon(t);
- let sales=0,month=0,got=0,gst=0;D.inv.forEach(v=>{const c=calc(v);if(v.date>=fs){sales+=c.total;gst+=c.gst;if(v.status==="Paid")got+=c.total}if(mon(v.date)===mm)month+=c.total});
- const R=rec.reduce((a,x)=>a+x.amt,0),P=pay.reduce((a,x)=>a+x.amt,0),od=rec.filter(x=>days(t,x.due)>0).sort((a,b)=>days(t,b.due)-days(t,a.due));
- $("co-stats").innerHTML=[["Sales this financial year",inr(sales)],["Sales this month",inr(month)],["Received this year",inr(got)],["GST billed this year",inr(gst)],["To receive",inr(R)],["To pay",inr(P)],["Net position",inr(R-P)],["Overdue invoices",od.length]].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join("");
- const ms=[];for(let i=5;i>=0;i--){const d=new Date(y,m-1-i,1);ms.push(d.getFullYear()+"-"+pad2(d.getMonth()+1))}
- const S=ms.map(k=>D.inv.filter(v=>mon(v.date)===k).reduce((a,v)=>a+calc(v).total,0)),Q=ms.map(k=>D.pb.filter(p=>mon(p.date)===k).reduce((a,p)=>a+n0(p.amt),0)),mx=Math.max(1,...S,...Q);
- $("co-chart").innerHTML=`<div style="display:flex;gap:8px;align-items:flex-end">`+ms.map((k,i)=>`<div style="flex:1;text-align:center"><div style="display:flex;gap:3px;align-items:flex-end;justify-content:center;height:130px"><i style="display:block;width:38%;border-radius:4px 4px 0 0;background:var(--green);height:${S[i]/mx*100}%" title="Sales ${inr(S[i])}"></i><i style="display:block;width:38%;border-radius:4px 4px 0 0;background:var(--c2);height:${Q[i]/mx*100}%" title="Purchases ${inr(Q[i])}"></i></div><small style="color:var(--muted)">${MN[+k.slice(5)-1]}</small></div>`).join("")+`</div><p style="font-size:12px;color:var(--muted);margin:10px 0 0"><b style="color:var(--green)">■</b> Sales &nbsp; <b style="color:var(--c2)">■</b> Purchases and payables</p>`;
- const nd=d=>{let a=new Date(y,m-1,d);if(ymd(a)<t)a=new Date(y,m,d);const pr=new Date(a.getFullYear(),a.getMonth()-1,1);return{ds:ymd(a),per:MN[pr.getMonth()]+" "+pr.getFullYear(),left:days(ymd(a),t)}};
- $("co-dates").innerHTML=[["GSTR-1",11],["GSTR-3B",20]].map(([n,d])=>{const x=nd(d);return`<div class="rw"><span><b>${n}</b> for ${x.per}</span><b>${x.ds.split("-").reverse().join("-")} · ${x.left===0?"today":x.left+" days"}</b></div>`}).join("");
- $("co-over").innerHTML=od.slice(0,5).map(x=>`<div class="rw"><span>${esc(x.v.buyer.name)} · ${esc(x.v.no)}</span><b class="unpaid">${inr(x.amt)} · ${days(t,x.due)} days late</b></div>`).join("")||none("No overdue invoices.");
- const tc={};D.inv.forEach(v=>tc[v.buyer.name]=(tc[v.buyer.name]||0)+calc(v).total);const top=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,5);
- $("co-top").innerHTML=top.map(([n,a])=>`<div class="rw"><span>${esc(n)}</span><b>${inr(a)}</b></div>`).join("")||none("Customers appear here after your first invoice.");
- const act=D.sv.filter(s=>s.status!=="Completed");
- $("co-svc").innerHTML=act.map(s=>`<div class="rw"><span><b>${esc(s.name)}</b></span><span>${esc(s.status)}${s.due?" · next due "+s.due.split("-").reverse().join("-"):""}</span></div>`).join("")||none("No active services. Open Our services to request one.")}
-function renderDues(){const{rec,pay}=xAll(),t=today();
- const R=rec.reduce((a,x)=>a+x.amt,0),P=pay.reduce((a,x)=>a+x.amt,0),oR=rec.filter(x=>days(t,x.due)>0).reduce((a,x)=>a+x.amt,0),oP=pay.filter(x=>days(t,x.due)>0).reduce((a,x)=>a+x.amt,0);
- $("du-stats").innerHTML=[["To receive",inr(R)],["Overdue to receive",inr(oR)],["To pay",inr(P)],["Overdue to pay",inr(oP)],["Net position",inr(R-P)]].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join("");
- const st=x=>{const d=days(t,x.due);return d>0?`<span class="unpaid">${d} days late</span>`:"Not due yet"},dt=s=>s?s.split("-").reverse().join("-"):"-";
- $("du-rec").innerHTML=rec.sort((a,b)=>a.due.localeCompare(b.due)).map(x=>`<tr><td data-label="Invoice">${esc(x.v.no)}</td><td data-label="Customer">${esc(x.v.buyer.name)}</td><td data-label="Due date">${dt(x.due)}</td><td data-label="Status">${st(x)}</td><td class="n" data-label="Amount">${x.amt.toFixed(2)}</td><td class="act"><button class="sm" data-rcv="${x.v.id}">Mark received</button></td></tr>`).join("");
- $("du-recE").classList.toggle("hide",rec.length>0);
- $("du-pay").innerHTML=pay.sort((a,b)=>a.due.localeCompare(b.due)).map(x=>`<tr><td data-label="Supplier">${esc(x.p.party)}</td><td data-label="Bill no.">${esc(x.p.no)||"-"}</td><td data-label="Due date">${dt(x.due)}</td><td data-label="Status">${st(x)}</td><td class="n" data-label="Amount">${x.amt.toFixed(2)}</td><td class="act"><button class="sm" data-pd="${x.p.id}">Mark paid</button> <button class="sm" data-pdel="${x.p.id}">Delete</button></td></tr>`).join("");
- $("du-payE").classList.toggle("hide",pay.length>0);
- const a=ageing(rec),b=ageing(pay);$("du-age").innerHTML=["Not yet due","1 to 30 days late","31 to 60 days late","Over 60 days late"].map((n,i)=>`<tr><td>${n}</td><td class="n">${a[i].toFixed(2)}</td><td class="n">${b[i].toFixed(2)}</td></tr>`).join("");
- if(!$("pb-date").value)$("pb-date").value=t}
-$("du-rec").onclick=e=>{const b=e.target.closest("button");if(!b||!b.dataset.rcv)return;const v=D.inv.find(i=>i.id===b.dataset.rcv);if(v){v.status="Paid";save();renderDues()}};
-$("du-pay").onclick=e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.pd||b.dataset.pdel,p=D.pb.find(x=>x.id===id);if(!p)return;
- if(b.dataset.pd){p.paid=true;p.paidOn=today()}else if(confirm("Delete the bill from "+p.party+"?"))D.pb=D.pb.filter(x=>x.id!==id);else return;save();renderDues()};
-$("pb-add").onclick=()=>{const party=$("pb-party").value.trim(),amt=+$("pb-amt").value;if(!party){alert("Enter the supplier name.");return}if(!(amt>0)){alert("Enter the bill amount.");return}
- D.pb=D.pb||[];D.pb.push({id:"p"+Date.now(),party,no:$("pb-no").value.trim(),date:$("pb-date").value||today(),due:$("pb-due").value,amt,note:$("pb-note").value.trim()});save();["pb-party","pb-no","pb-due","pb-amt","pb-note"].forEach(i=>$(i).value="");renderDues()};
-function renderSvc(){$("svc-cat").innerHTML=SVC.map(([g,l])=>`<div class="glass card"><h2>${g}</h2>`+l.map(([n,f,d])=>`<div class="rw"><span><b>${esc(n)}</b><br><small style="color:var(--muted)">${esc(d)}</small></span><span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span>${esc(f)}</span><button class="sm pri" data-rq="${esc(n)}" data-fee="${esc(f)}">Request</button></span></div>`).join("")+`</div>`).join("")+`<p style="color:var(--muted);font-size:13px">Government fees, where they apply, are paid extra at actuals. Fees marked on request are shared after we review your case.</p>`}
-$("svc-cat").onclick=e=>{const b=e.target.closest("button");if(!b||!b.dataset.rq)return;D.sv=D.sv||[];
- if(!D.sv.some(s=>s.name===b.dataset.rq&&s.status!=="Completed"))D.sv.push({id:"s"+Date.now(),name:b.dataset.rq,fee:b.dataset.fee,status:"Requested",start:today(),due:""});
- save();window.open("https://wa.me/91"+ADMIN+"?text="+encodeURIComponent("Hello Money Mantra, I want to start: "+b.dataset.rq+". My mobile: "+D.mobile+(D.seller.name?" ("+D.seller.name+")":"")),"_blank");renderMy();show("my")};
-function renderMy(){D.sv=D.sv||[];$("my-list").innerHTML=D.sv.map(s=>`<tr><td data-label="Service">${esc(s.name)}</td><td data-label="Fee">${esc(s.fee)}</td><td data-label="Requested on">${s.start.split("-").reverse().join("-")}</td><td data-label="Status"><select data-st="${s.id}">${["Requested","In progress","Active","Completed"].map(o=>`<option${o===s.status?" selected":""}>${o}</option>`).join("")}</select></td><td data-label="Next due"><input type="date" data-du="${s.id}" value="${s.due||""}"></td><td class="act"><button class="sm" data-rm="${s.id}">Remove</button></td></tr>`).join("");$("my-empty").classList.toggle("hide",D.sv.length>0)}
-$("my-list").onchange=e=>{const t=e.target,s=D.sv.find(x=>x.id===(t.dataset.st||t.dataset.du));if(!s)return;if(t.dataset.st)s.status=t.value;else s.due=t.value;save()};
-$("my-list").onclick=e=>{const b=e.target.closest("button");if(!b||!b.dataset.rm)return;const s=D.sv.find(x=>x.id===b.dataset.rm);if(s&&confirm("Remove "+s.name+" from your list?")){D.sv=D.sv.filter(x=>x.id!==s.id);save();renderMy()}};
-$("t-co").onclick=()=>{renderCo();show("co")};$("t-dues").onclick=()=>{renderDues();show("dues")};$("t-svc").onclick=()=>{renderSvc();show("svc")};$("t-my").onclick=()=>{renderMy();show("my")};
-$("q-new").onclick=()=>newInv();$("q-due").onclick=()=>{renderDues();show("dues");$("pb-party").focus()};$("q-svc").onclick=()=>{renderSvc();show("svc")};
-/* ---------- practice manager (admin only) ---------- */
-let P=null,VK=null,_vt=null,pcEdit=null;
-const PK="mm_practice",adm=()=>!!(D&&D.admin);
-function pload(){if(!P){try{P=JSON.parse(localStorage.getItem(PK)||"null")}catch(e){}P=P||{};P.clients=P.clients||[]}return P}
-function psave(){try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){alert("Storage is full. Export a backup and remove old data.")}}
-const PCs=()=>pload().clients,gcl=id=>PCs().find(c=>c.id===id);
-const isG=c=>c.act!==false&&c.gst==="Yes",isI=c=>c.act!==false&&c.itr==="Yes";
-const fdue=c=>(c.fees||[]).reduce((a,f)=>a+n0(f.amt)-n0(f.rcv),0);
-const DONE=["Filed","Nil filed","Not applicable"],GSTS=["Pending","Data awaited","Filed","Nil filed","Not applicable"],ITRS=["Not started","Documents awaited","In progress","Ready to file","Filed","e-Verified"];
-const fmt=s=>s?s.split("-").reverse().join("-"):"-";
-const opt=(l,v)=>l.map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("");
-/* vault */
-const b64=u=>btoa(String.fromCharCode(...u)),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function vkey(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
-async function enc(o){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},VK,new TextEncoder().encode(JSON.stringify(o))));return b64(iv)+"."+b64(ct)}
-async function dec(s){const[a,b]=s.split(".");return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(a)},VK,ub(b))))}
-const CRF=["c-gu","c-gp","c-iu","c-ip","c-cn"];
-function vstate(){pload();const u=!!VK;$("pv-go").classList.toggle("hide",u);$("pv-pass").classList.toggle("hide",u);$("pv-lock").classList.toggle("hide",!u);$("pv-go").textContent=P.vault?"Unlock":"Create vault";
- $("pv-info").textContent=u?"Unlocked. It locks again after 10 minutes or when you log out.":(P.vault?"Enter your vault passphrase to view or save GST and income tax passwords.":"Create a vault passphrase (at least 8 characters). Passwords are encrypted with it. If you forget it, saved passwords cannot be recovered.");
- CRF.forEach(i=>$(i).disabled=!u)}
-function vlock(){VK=null;clearTimeout(_vt);CRF.forEach(i=>{$(i).value="";if(i==="c-gp"||i==="c-ip")$(i).type="password"});vstate()}
-async function vgo(){if(!adm())return;pload();const pw=$("pv-pass").value;if(pw.length<8){$("pv-msg").textContent="Use at least 8 characters.";return}
- try{if(!P.vault){const salt=crypto.getRandomValues(new Uint8Array(16));VK=await vkey(pw,salt);P.vault={salt:b64(salt),chk:await enc({ok:1})};psave()}else{VK=await vkey(pw,ub(P.vault.salt));await dec(P.vault.chk)}}catch(e){VK=null;$("pv-msg").textContent="The passphrase is not correct.";return}
- $("pv-pass").value="";$("pv-msg").textContent="";vstate();clearTimeout(_vt);_vt=setTimeout(vlock,6e5);if(pcEdit)pcOpen(pcEdit)}
-$("pv-go").onclick=vgo;$("pv-pass").onkeydown=e=>{if(e.key==="Enter")vgo()};$("pv-lock").onclick=vlock;
-$("pc-show").onclick=()=>{["c-gp","c-ip"].forEach(i=>$(i).type=$(i).type==="password"?"text":"password")};
-/* clients */
-const FM={name:"c-name",person:"c-person",mob:"c-mob",email:"c-email",addr:"c-addr",state:"c-state",pan:"c-pan",gstin:"c-gstin",kind:"c-kind",since:"c-since",gst:"cl-gst",gtype:"c-gtype",regg:"c-regg",gfee:"c-gfee",itr:"c-itr",itype:"c-itype",regi:"c-regi",ifee:"c-ifee",oth:"c-other",notes:"c-notes"};
-const FD={state:"West Bengal",kind:"Individual",gst:"Yes",gtype:"Monthly",regg:"Yes",itr:"No",itype:"ITR-1",regi:"Yes"};
-async function pcOpen(id){const c=id?gcl(id):null;pcEdit=id||null;$("pc-form").classList.remove("hide");$("pc-ft").textContent=c?"Edit client":"Add client";$("pc-del").classList.toggle("hide",!c);
- $("c-state").innerHTML=opts(c&&c.state||"West Bengal");for(const k in FM)$(FM[k]).value=c?(c[k]==null?"":c[k]):(FD[k]||"");if(!c)$("c-since").value=today();$("c-act").value=c&&c.act===false?"No":"Yes";
- CRF.forEach(i=>$(i).value="");if(c&&c.cred&&VK){try{const o=await dec(c.cred);$("c-gu").value=o.gu||"";$("c-gp").value=o.gp||"";$("c-iu").value=o.iu||"";$("c-ip").value=o.ip||"";$("c-cn").value=o.cn||""}catch(e){}}
- vstate();$("pc-form").scrollIntoView({behavior:"smooth",block:"start"})}
-$("pc-new").onclick=$("pd-add").onclick=()=>{renderPC();show("pc");pcOpen()};
-$("pc-cancel").onclick=()=>{$("pc-form").classList.add("hide");pcEdit=null;CRF.forEach(i=>$(i).value="")};
-$("pc-save").onclick=async()=>{const o={};for(const k in FM)o[k]=$(FM[k]).value.trim();o.pan=o.pan.toUpperCase();o.gstin=o.gstin.toUpperCase();
- if(!o.name){alert("Enter the client name.");return}
- if(o.mob&&!/^\d{10}$/.test(o.mob)){alert("The mobile number should be 10 digits.");return}
- if(o.pan&&!/^[A-Z]{5}\d{4}[A-Z]$/.test(o.pan)){alert("The PAN format looks wrong. It should look like ABCDE1234F.");return}
- if(o.gstin&&!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(o.gstin)){alert("The GSTIN format looks wrong. It should be 15 characters.");return}
- o.act=$("c-act").value==="Yes";o.gfee=n0(o.gfee);o.ifee=n0(o.ifee);
- let c=pcEdit?gcl(pcEdit):null;if(!c){c={id:"c"+Date.now(),filings:{},itrs:{},fees:[]};PCs().push(c)}
- Object.assign(c,o);
- if(VK){const o2={gu:$("c-gu").value,gp:$("c-gp").value,iu:$("c-iu").value,ip:$("c-ip").value,cn:$("c-cn").value};c.cred=Object.values(o2).some(x=>x)?await enc(o2):""}
- psave();pcEdit=c.id;renderPC();alert("Client saved."+(VK?"":" Portal passwords were not changed because the vault is locked."))};
-$("pc-del").onclick=()=>{const c=gcl(pcEdit);if(c&&confirm("Delete "+c.name+" with all filing and fee records? This cannot be undone.")){P.clients=P.clients.filter(x=>x.id!==c.id);psave();pcEdit=null;$("pc-form").classList.add("hide");$("pc-hist").classList.add("hide");renderPC()}};
-function renderPC(){if(!adm())return;vstate();const q=$("pc-q").value.trim().toLowerCase(),f=$("pc-f").value;
- const L=PCs().filter(c=>{if(q&&![c.name,c.person,c.mob,c.gstin,c.pan].some(x=>String(x||"").toLowerCase().includes(q)))return false;
-  return f==="gst"?isG(c):f==="itr"?isI(c):f==="reg"?(isG(c)&&c.regg==="Yes")||(isI(c)&&c.regi==="Yes"):f==="due"?fdue(c)>0:f==="off"?c.act===false:true}).sort((a,b)=>a.name.localeCompare(b.name));
- $("pc-list").innerHTML=L.map(c=>`<tr><td data-label="Client"><b>${esc(c.name)}</b>${c.act===false?" (inactive)":""}${c.person?"<br><small>"+esc(c.person)+"</small>":""}</td><td data-label="Mobile">${esc(c.mob)||"-"}</td><td data-label="GSTIN / PAN">${esc(c.gstin)||"-"}<br><small>${esc(c.pan)||""}</small></td><td data-label="Services">${[c.gst==="Yes"?"GST":"",c.itr==="Yes"?"ITR":"",c.oth].filter(Boolean).map(esc).join(" · ")||"-"}</td><td data-label="GST type">${c.gst==="Yes"?esc(c.gtype):"-"}</td><td data-label="Regular">${[c.gst==="Yes"&&c.regg==="Yes"?"GST":"",c.itr==="Yes"&&c.regi==="Yes"?"ITR":""].filter(Boolean).join(" · ")||"-"}</td><td class="n" data-label="Fees due">${fdue(c)>0?`<span class="unpaid">${fdue(c).toFixed(2)}</span>`:"0.00"}</td><td class="act"><button class="sm" data-ed="${c.id}">Edit</button> <button class="sm" data-hi="${c.id}">History</button> <button class="sm" data-bl="${c.id}">Bill</button></td></tr>`).join("");
- $("pc-e").classList.toggle("hide",L.length>0)}
-$("pc-q").oninput=$("pc-f").onchange=renderPC;
-$("pc-list").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.ed)pcOpen(b.dataset.ed);else if(b.dataset.hi)pcHist(b.dataset.hi);else if(b.dataset.bl)billFor(gcl(b.dataset.bl),null)};
-function pcHist(id){const c=gcl(id);if(!c)return;const el=$("pc-hist");el.classList.remove("hide");
- const g=Object.entries(c.filings||{}).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v.s1||"-")} ${v.d1?"<small>"+fmt(v.d1)+"</small>":""}</td><td>${esc(v.s3||"-")} ${v.d3?"<small>"+fmt(v.d3)+"</small>":""}</td><td>${esc(v.n||"")}</td></tr>`).join("")||`<tr><td colspan="4" style="color:var(--muted)">No GST filings recorded yet.</td></tr>`;
- const t=Object.entries(c.itrs||{}).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v.s||"-")}</td><td>${esc(v.ack||"")}</td><td>${fmt(v.d)}</td></tr>`).join("")||`<tr><td colspan="4" style="color:var(--muted)">No ITR records yet.</td></tr>`;
- const f=(c.fees||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${fmt(x.date)}</td><td>${esc(x.t)}</td><td class="n">${n0(x.amt).toFixed(2)}</td><td class="n">${n0(x.rcv).toFixed(2)}</td><td class="n">${(n0(x.amt)-n0(x.rcv)).toFixed(2)}</td></tr>`).join("")||`<tr><td colspan="5" style="color:var(--muted)">No fees recorded yet.</td></tr>`;
- el.innerHTML=`<h2>${esc(c.name)}: history</h2><p style="margin:0 0 10px"><button class="sm pri" data-gbc="${c.id}">Generate bill</button></p><p style="color:var(--muted);margin:0 0 12px">${esc(c.mob)||""} ${c.email?"· "+esc(c.email):""} · fees due ${fdue(c).toFixed(2)}</p><div class="scroll"><table><thead><tr><th>GST period</th><th>GSTR-1</th><th>GSTR-3B</th><th>Note</th></tr></thead><tbody>${g}</tbody></table></div><br><div class="scroll"><table><thead><tr><th>AY</th><th>Status</th><th>Ack. no.</th><th>Filed on</th></tr></thead><tbody>${t}</tbody></table></div><br><div class="scroll"><table><thead><tr><th>Date</th><th>For</th><th class="n">Amount</th><th class="n">Received</th><th class="n">Balance</th></tr></thead><tbody>${f}</tbody></table></div>`;el.scrollIntoView({behavior:"smooth",block:"start"})}
-/* GST filing */
-const qend=m=>[3,6,9,12].includes(+m.slice(5)),lastMonth=()=>{const d=new Date();return ymd(new Date(d.getFullYear(),d.getMonth()-1,1)).slice(0,7)};
-function gRows(per){return PCs().filter(c=>isG(c)&&(c.gtype==="Monthly"||qend(per))).sort((a,b)=>a.name.localeCompare(b.name))}
-function gDue(per,c){const[y,m]=per.split("-").map(Number),mk=d=>ymd(new Date(y,m,d));const q=c.gtype!=="Monthly";return{r1:mk(q?13:11),r3:mk(q?24:20)}}
-const gOpen=(c,per,k)=>!DONE.includes(((c.filings||{})[per]||{})[k]||"Pending");
-function renderPG(){if(!adm())return;const per=$("pg-m").value||($("pg-m").value=lastMonth()),t=today(),L=gRows(per),mo=+per.slice(5);
- $("pg-info").textContent=qend(per)?"Quarter "+MN[mo-3]+" to "+MN[mo-1]+" "+per.slice(0,4)+": monthly, quarterly and composition clients.":"Not a quarter-end month: only monthly filers are shown.";
- let a=0,b=0,od=0;L.forEach(c=>{const d=gDue(per,c);if(gOpen(c,per,"s1")){a++;if(d.r1<t)od++}if(c.gtype!=="Composition"&&gOpen(c,per,"s3")){b++;if(d.r3<t)od++}});
- $("pg-stats").innerHTML=[["Clients this period",L.length],["GSTR-1 pending",a],["GSTR-3B pending",b],["Overdue",od]].map(([x,y])=>`<div class="stat"><span>${x}</span><b>${y}</b></div>`).join("");
- $("pg-list").innerHTML=L.map(c=>{const f=(c.filings||{})[per]||{},d=gDue(per,c),comp=c.gtype==="Composition",late=(k,dd)=>gOpen(c,per,k)&&dd<t?` <small class="unpaid">late</small>`:"";
-  return`<tr><td data-label="Client"><b>${esc(c.name)}</b><br><small>${esc(c.gstin)||""}</small></td><td data-label="Type">${esc(c.gtype)}</td><td data-label="${comp?"CMP-08":"GSTR-1"}"><select data-g="${c.id}" data-k="s1">${opt(GSTS,f.s1||"Pending")}</select><br><small>due ${fmt(d.r1)}${f.d1?" · filed "+fmt(f.d1):""}</small>${late("s1",d.r1)}</td><td data-label="GSTR-3B">${comp?"-":`<select data-g="${c.id}" data-k="s3">${opt(GSTS,f.s3||"Pending")}</select><br><small>due ${fmt(d.r3)}${f.d3?" · filed "+fmt(f.d3):""}</small>${late("s3",d.r3)}`}</td><td data-label="Note"><input data-g="${c.id}" data-k="n" value="${esc(f.n||"")}" placeholder="ARN or remark"></td></tr>`}).join("");
- $("pg-e").classList.toggle("hide",L.length>0)}
-$("pg-m").onchange=renderPG;
-$("pg-list").onchange=e=>{const t=e.target,c=gcl(t.dataset.g);if(!c)return;const per=$("pg-m").value;c.filings=c.filings||{};const f=c.filings[per]=c.filings[per]||{};
- if(t.dataset.k==="n")f.n=t.value;else{f[t.dataset.k]=t.value;f[t.dataset.k==="s1"?"d1":"d3"]=["Filed","Nil filed"].includes(t.value)?today():""}psave();renderPG()};
-/* ITR filing */
-function curAY(){const t=today(),y=+t.slice(0,4),m=+t.slice(5,7),s=m>=4?y:y-1;return s}
-const ayL=s=>s+"-"+String((s+1)%100).padStart(2,"0");
-function fillAY(sel){const s=curAY();sel.innerHTML=[0,1,2,3].map(i=>`<option>${ayL(s-i)}</option>`).join("")}
-function renderPI(){if(!adm())return;const ay=$("pi-ay").value||($("pi-ay").value=ayL(curAY())),L=PCs().filter(isI).sort((a,b)=>a.name.localeCompare(b.name));
- const st=c=>((c.itrs||{})[ay]||{}).s||"Not started",d=L.filter(c=>["Filed","e-Verified"].includes(st(c))).length;
- $("pi-stats").innerHTML=[["ITR clients",L.length],["Filed or verified",d],["Pending",L.length-d],["Regular ITR clients",L.filter(c=>c.regi==="Yes").length]].map(([x,y])=>`<div class="stat"><span>${x}</span><b>${y}</b></div>`).join("");
- $("pi-list").innerHTML=L.map(c=>{const r=(c.itrs||{})[ay]||{};return`<tr><td data-label="Client"><b>${esc(c.name)}</b></td><td data-label="PAN">${esc(c.pan)||"-"}</td><td data-label="Form">${esc(c.itype)}</td><td data-label="Status"><select data-i="${c.id}" data-k="s">${opt(ITRS,r.s||"Not started")}</select></td><td data-label="Ack. no."><input data-i="${c.id}" data-k="ack" value="${esc(r.ack||"")}"></td><td data-label="Filed on"><input type="date" data-i="${c.id}" data-k="d" value="${r.d||""}"></td><td data-label="Note"><input data-i="${c.id}" data-k="n" value="${esc(r.n||"")}"></td></tr>`}).join("");
- $("pi-e").classList.toggle("hide",L.length>0)}
-$("pi-ay").onchange=renderPI;
-$("pi-list").onchange=e=>{const t=e.target,c=gcl(t.dataset.i);if(!c)return;const ay=$("pi-ay").value;c.itrs=c.itrs||{};const r=c.itrs[ay]=c.itrs[ay]||{};r[t.dataset.k]=t.value;
- if(t.dataset.k==="s"&&["Filed","e-Verified"].includes(t.value)&&!r.d)r.d=today();psave();renderPI()};
-/* fees */
-function feeRows(){const r=[];PCs().forEach(c=>(c.fees||[]).forEach(f=>r.push({c,f})));return r}
-function renderPF(){if(!adm())return;const sel=$("fe-c"),fc=$("fe-fc"),keep=fc.value;
- const opts=PCs().slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
- sel.innerHTML=opts||"<option value=''>Add a client first</option>";fc.innerHTML='<option value="">All clients</option>'+opts;fc.value=keep;
- if(!$("fe-d").value)$("fe-d").value=today();if(!$("fe-m").value)$("fe-m").value=lastMonth();if(!$("fe-ay").options.length)fillAY($("fe-ay"));
- const all=feeRows(),b=all.reduce((a,x)=>a+n0(x.f.amt),0),r=all.reduce((a,x)=>a+n0(x.f.rcv),0);
- $("fe-sum").innerHTML=[["Fees billed",inr(b)],["Received",inr(r)],["Outstanding",inr(b-r)],["Clients with dues",PCs().filter(c=>fdue(c)>0).length]].map(([x,y])=>`<div class="stat"><span>${x}</span><b>${y}</b></div>`).join("");
- const L=all.filter(x=>(!fc.value||x.c.id===fc.value)&&($("fe-ff").value==="all"||n0(x.f.amt)-n0(x.f.rcv)>0.004)).sort((a,b)=>b.f.date.localeCompare(a.f.date));
- $("fe-list").innerHTML=L.map(({c,f})=>{const bal=n0(f.amt)-n0(f.rcv);return`<tr><td data-label="Date">${fmt(f.date)}</td><td data-label="Client">${esc(c.name)}</td><td data-label="For">${esc(f.t)}</td><td class="n" data-label="Amount">${n0(f.amt).toFixed(2)}</td><td class="n" data-label="Received">${n0(f.rcv).toFixed(2)}${f.rd?"<br><small>"+fmt(f.rd)+"</small>":""}</td><td class="n" data-label="Balance">${bal>0.004?`<span class="unpaid">${bal.toFixed(2)}</span>`:`<span class="paid">Paid</span>`}</td><td class="act">${bal>0.004?`<button class="sm" data-full="${f.id}">Mark received</button> <button class="sm" data-part="${f.id}">Part payment</button> `:""}${f.inv?`<small>Bill ${esc(f.inv)}</small> `:`<button class="sm" data-gb="${f.id}">Generate bill</button> `}<button class="sm" data-fdel="${f.id}">Delete</button></td></tr>`}).join("");
- $("fe-e").classList.toggle("hide",L.length>0)}
-$("fe-fc").onchange=$("fe-ff").onchange=renderPF;
-$("fe-add").onclick=()=>{const c=gcl($("fe-c").value),a=+$("fe-a").value,r=+$("fe-r").value||0;if(!c){alert("Choose a client first.");return}if(!$("fe-t").value.trim()){alert("Enter what the fee is for.");return}if(!(a>0)){alert("Enter the amount.");return}if(r>a){alert("Received amount cannot be more than the fee.");return}
- c.fees=c.fees||[];c.fees.push({id:"f"+Date.now(),date:$("fe-d").value||today(),t:$("fe-t").value.trim(),amt:a,rcv:r,rd:r>0?today():""});psave();["fe-t","fe-a","fe-r"].forEach(i=>$(i).value="");renderPF()};
-function addFee(c,t,a){c.fees=c.fees||[];if(c.fees.some(f=>f.t===t))return 0;c.fees.push({id:"f"+Date.now()+Math.random().toString(36).slice(2,5),date:today(),t,amt:a,rcv:0,rd:""});return 1}
-$("fe-gg").onclick=()=>{const per=$("fe-m").value;if(!per)return;const mo=+per.slice(5);let n=0;gRows(per).forEach(c=>{if(c.gfee>0)n+=addFee(c,"GST filing "+(c.gtype==="Monthly"?MN[mo-1]+" "+per.slice(0,4):"quarter ending "+MN[mo-1]+" "+per.slice(0,4)),c.gfee)});psave();renderPF();alert(n?n+" fee(s) added.":"Nothing new to add. Check each client's GST fee and that the fees were not already added.")};
-$("fe-gi").onclick=()=>{const ay=$("fe-ay").value;let n=0;PCs().filter(isI).forEach(c=>{if(c.ifee>0)n+=addFee(c,"ITR filing AY "+ay,c.ifee)});psave();renderPF();alert(n?n+" fee(s) added.":"Nothing new to add. Check each client's ITR fee and that the fees were not already added.")};
-$("fe-list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.full||b.dataset.part||b.dataset.fdel||b.dataset.gb,x=feeRows().find(r=>r.f.id===id);if(!x)return;const{c,f}=x;
- if(b.dataset.gb){billFor(c,f);return}if(b.dataset.full){f.rcv=n0(f.amt);f.rd=today()}
- else if(b.dataset.part){const v=+prompt("Amount received now (balance is "+(n0(f.amt)-n0(f.rcv)).toFixed(2)+")");if(!(v>0))return;f.rcv=Math.min(n0(f.amt),n0(f.rcv)+v);f.rd=today()}
- else if(confirm("Delete this fee entry?"))c.fees=c.fees.filter(y=>y.id!==f.id);else return;psave();renderPF()};
-/* practice dashboard */
-function renderPD(){if(!adm())return;const per=lastMonth(),ay=ayL(curAY()),t=today(),act=PCs().filter(c=>c.act!==false),G=act.filter(isG),I=act.filter(isI);
- const rows=gRows(per),p1=rows.filter(c=>gOpen(c,per,"s1")),p3=rows.filter(c=>c.gtype!=="Composition"&&gOpen(c,per,"s3")),iP=I.filter(c=>!["Filed","e-Verified"].includes((((c.itrs||{})[ay])||{}).s||"")),all=feeRows(),b=all.reduce((a,x)=>a+n0(x.f.amt),0),r=all.reduce((a,x)=>a+n0(x.f.rcv),0);
- $("pd-per").textContent=MN[+per.slice(5)-1]+" "+per.slice(0,4);$("pd-ay").textContent=ay;
- $("pd-stats").innerHTML=[["Total clients",PCs().length+" ("+act.length+" active)"],["GST clients",G.length],["Regular GST clients",G.filter(c=>c.regg==="Yes").length],["Monthly filers",G.filter(c=>c.gtype==="Monthly").length],["Quarterly (QRMP)",G.filter(c=>c.gtype==="Quarterly (QRMP)").length],["Composition",G.filter(c=>c.gtype==="Composition").length],["ITR clients",I.length],["Regular ITR clients",I.filter(c=>c.regi==="Yes").length],["GST and ITR both",act.filter(c=>isG(c)&&isI(c)).length],["GSTR-1 pending",p1.length],["GSTR-3B pending",p3.length],["ITR pending",iP.length],["Fees billed",inr(b)],["Fees received",inr(r)],["Fees outstanding",inr(b-r)]].map(([x,y])=>`<div class="stat"><span>${x}</span><b>${y}</b></div>`).join("");
- const pend=rows.filter(c=>gOpen(c,per,"s1")||(c.gtype!=="Composition"&&gOpen(c,per,"s3")));
- $("pd-pend").innerHTML=pend.slice(0,12).map(c=>{const f=(c.filings||{})[per]||{},d=gDue(per,c),l=(gOpen(c,per,"s1")&&d.r1<t)||(c.gtype!=="Composition"&&gOpen(c,per,"s3")&&d.r3<t);return`<div class="rw"><span><b>${esc(c.name)}</b><br><small>${esc(c.gtype)}</small></span><span>R-1: ${esc(f.s1||"Pending")} · 3B: ${c.gtype==="Composition"?"-":esc(f.s3||"Pending")}${l?' <b class="unpaid">late</b>':""}</span></div>`}).join("")||(rows.length?none("All GST returns for this period are filed."):none("No GST clients are due for this period."));
- const dues=PCs().filter(c=>fdue(c)>0).sort((a,b)=>fdue(b)-fdue(a));
- $("pd-due").innerHTML=dues.slice(0,12).map(c=>`<div class="rw"><span><b>${esc(c.name)}</b><br><small>${esc(c.mob)||""}</small></span><b class="unpaid">${inr(fdue(c))}</b></div>`).join("")||none("No fees outstanding.");
- $("pd-itr").innerHTML=iP.slice(0,15).map(c=>`<div class="rw"><span><b>${esc(c.name)}</b><br><small>${esc(c.pan)||""} ${esc(c.itype)}</small></span><span>${esc((((c.itrs||{})[ay])||{}).s||"Not started")}</span></div>`).join("")||(I.length?none("All income tax returns for this year are filed."):none("No ITR clients yet."))}
-/* export, backup, restore */
-$("pd-xl").onclick=()=>{if(!window.XLSX){alert("The Excel tool did not load. Check your connection and reload.");return}const X=XLSX.utils,wb=X.book_new(),add=(n,a)=>X.book_append_sheet(wb,X.aoa_to_sheet(a),n);
- add("Clients",[["Name","Contact","Mobile","Email","PAN","GSTIN","Constitution","Client since","Active","GST","GST type","Regular GST","GST fee","ITR","ITR form","Regular ITR","ITR fee","Other services","Fees due","Notes"],...PCs().map(c=>[c.name,c.person,c.mob,c.email,c.pan,c.gstin,c.kind,c.since,c.act===false?"No":"Yes",c.gst,c.gtype,c.regg,n0(c.gfee),c.itr,c.itype,c.regi,n0(c.ifee),c.oth,fdue(c),c.notes])]);
- const g=[["Client","Period","GSTR-1","GSTR-1 filed on","GSTR-3B","GSTR-3B filed on","Note"]];PCs().forEach(c=>Object.entries(c.filings||{}).sort().forEach(([k,v])=>g.push([c.name,k,v.s1,v.d1,v.s3,v.d3,v.n])));add("GST filing",g);
- const i=[["Client","PAN","Assessment year","Status","Ack. no.","Filed on","Note"]];PCs().forEach(c=>Object.entries(c.itrs||{}).sort().forEach(([k,v])=>i.push([c.name,c.pan,k,v.s,v.ack,v.d,v.n])));add("ITR filing",i);
- add("Fees",[["Client","Date","For","Amount","Received","Balance","Received on"],...feeRows().map(({c,f})=>[c.name,f.date,f.t,n0(f.amt),n0(f.rcv),n0(f.amt)-n0(f.rcv),f.rd])]);
- dl("MoneyMantra_clients_"+today()+".xlsx",XLSX.write(wb,{bookType:"xlsx",type:"array"}))};
-$("pd-bk").onclick=()=>dl("MoneyMantra_backup_"+today()+".json",JSON.stringify(pload()));
-$("pd-imp").onclick=()=>$("pd-file").click();
-$("pd-file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.clients))throw 0;if(!confirm("Replace the records on this device with the backup ("+o.clients.length+" clients)?"))return;P=o;psave();vlock();renderPD()}catch(x){alert("This file is not a valid Money Mantra backup.")}};r.readAsText(f)};
-/* navigation and logout */
-$("t-pd").onclick=()=>{renderPD();show("pd")};$("t-pc").onclick=()=>{renderPC();show("pc")};$("t-pg").onclick=()=>{renderPG();show("pg")};$("t-pi").onclick=()=>{if(!$("pi-ay").options.length)fillAY($("pi-ay"));renderPI();show("pi")};$("t-pf").onclick=()=>{renderPF();show("pf")};
-$("logout").addEventListener("click",()=>{P=null;VK=null;pcEdit=null;clearTimeout(_vt);["pd-stats","pd-pend","pd-due","pd-itr","pc-list","pc-hist","pg-list","pg-stats","pi-list","pi-stats","fe-list","fe-sum"].forEach(i=>$(i).innerHTML="");["pc-form","pc-hist"].forEach(i=>$(i).classList.add("hide"));CRF.forEach(i=>$(i).value="")});
-/* ---------- chat and admin billing ---------- */
-let billCtx=null,curView=null,chatSel=null,chatT=null;
-const ago=t=>new Date(t).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
-const cloudNote="Chat is not connected to the cloud yet, so messages stay on this device and the other side cannot receive them. Finish the cloud setup (FIREBASE_URL), or use WhatsApp.";
-async function cRead(m){try{const o=await MM_DB.rd("chat/"+m)||{};return Object.values(o).sort((a,b)=>a.t-b.t)}catch(e){return null}}
-async function cSend(m,f,text,extra){const id="m"+Date.now()+Math.random().toString(36).slice(2,6),msg=Object.assign({id,f,t:Date.now(),x:text},extra||{});
- await MM_DB.wr("chat/"+m+"/"+id,msg);let mt={};try{mt=await MM_DB.rd("chatm/"+m)||{}}catch(e){}
- const nm=D.admin?((PCs().find(c=>c.mob===m)||{}).name):(D.seller&&D.seller.name);
- mt.name=nm||mt.name||"";mt.last=(extra&&extra.bill?"Bill "+extra.bill.no:text).slice(0,60);mt.lastT=msg.t;mt.lastF=f;await MM_DB.wr("chatm/"+m,mt)}
-const cSeen=(m,r)=>MM_DB.wr("chatseen/"+m+"/"+r,Date.now()).catch(()=>{});
-function bub(m,mine){const bill=m.bill?`<div style="margin-top:6px;padding:8px 10px;border:1px solid var(--line);border-radius:12px"><b>Bill ${esc(m.bill.no)}</b><br>${inr(m.bill.total)}<br><button class="sm" data-bill="${esc(m.bill.id||"")}" data-no="${esc(m.bill.no)}" style="margin-top:6px">View bill</button></div>`:"";
- return`<div style="display:flex;justify-content:${mine?"flex-end":"flex-start"};margin:6px 0"><div style="max-width:82%;padding:8px 12px;border-radius:16px;${mine?"background:var(--green);color:var(--green-ink)":"background:var(--card,rgba(255,255,255,.1));border:1px solid var(--line)"}"><div style="white-space:pre-wrap;word-break:break-word">${esc(m.x)}</div>${bill}<div style="font-size:11px;opacity:.7;text-align:right;margin-top:3px">${ago(m.t)}</div></div></div>`}
-async function paintChat(m,box,me){const L=await cRead(m);if(L===null){box.innerHTML=none("Could not load messages. Check your connection.");return}
- const end=box.scrollHeight-box.scrollTop-box.clientHeight<80;
- if(box.dataset.n!==String(L.length)){box.innerHTML=L.map(x=>bub(x,x.f===me)).join("")||none("No messages yet. Say hello.");box.dataset.n=L.length;if(end||!box.dataset.k){box.scrollTop=box.scrollHeight;box.dataset.k=1}}
- cSeen(m,me==="c"?"c":"a")}
-function startPoll(){clearInterval(chatT);chatT=setInterval(()=>{if(!D){clearInterval(chatT);return}
- if(!$("v-ms").classList.contains("hide"))paintChat(D.mobile,$("ms-box"),"c");
- else if(!$("v-am").classList.contains("hide")){amList();if(chatSel)paintChat(chatSel,$("am-box"),"a")}},6000)}
-async function badge(){if(!D||!MM_DB.cloud)return;try{if(D.admin){const[m,s]=await Promise.all([MM_DB.rd("chatm"),MM_DB.rd("chatseen")]);const u=Object.entries(m||{}).filter(([k,v])=>v.lastF==="c"&&v.lastT>(((s||{})[k]||{}).a||0)).length;$("t-am").textContent=u?"Messages ("+u+")":"Messages"}
- else{const[m,s]=await Promise.all([MM_DB.rd("chatm/"+D.mobile),MM_DB.rd("chatseen/"+D.mobile)]);$("t-ms").textContent=m&&m.lastF==="a"&&m.lastT>((s||{}).c||0)?"Messages •":"Messages"}}catch(e){}}
-setInterval(badge,15000);setTimeout(badge,2500);
-/* client side */
-function renderMS(){if(!D||D.admin)return;$("ms-note").textContent=cloudNote;$("ms-note").classList.toggle("hide",MM_DB.cloud);$("ms-wa").href="https://wa.me/91"+ADMIN;$("ms-box").dataset.n="";$("ms-box").dataset.k="";paintChat(D.mobile,$("ms-box"),"c")}
-$("ms-send").onclick=async()=>{const t=$("ms-in").value.trim();if(!t)return;$("ms-in").value="";try{await cSend(D.mobile,"c",t);await paintChat(D.mobile,$("ms-box"),"c")}catch(e){$("ms-in").value=t;alert("The message could not be sent. Check your connection.")}};
-$("ms-in").onkeydown=e=>{if(e.key==="Enter")$("ms-send").click()};
-$("t-ms").onclick=()=>{$("t-ms").textContent="Messages";renderMS();show("ms");startPoll()};
-$("ms-box").onclick=async e=>{const b=e.target.closest("[data-bill]");if(!b)return;try{const o=await MM_DB.rd("bills/"+D.mobile+"/"+b.dataset.bill);if(o)preview(null,o);else alert("This bill is no longer available.")}catch(x){alert("Could not open the bill. Check your connection.")}};
-/* admin side */
-async function amList(){if(!adm())return;let m={},s={};try{[m,s]=await Promise.all([MM_DB.rd("chatm"),MM_DB.rd("chatseen")]);m=m||{};s=s||{}}catch(e){$("am-list").innerHTML=none("Could not load conversations.");return}
- $("am-list").innerHTML=Object.entries(m).sort((a,b)=>b[1].lastT-a[1].lastT).map(([k,v])=>{const u=v.lastF==="c"&&v.lastT>((s[k]||{}).a||0);return`<div class="rw" data-cv="${esc(k)}" style="cursor:pointer"><span><b>${esc(v.name||k)}</b>${v.name?" <small>"+esc(k)+"</small>":""}<br><small>${esc(v.last||"")}</small></span><span>${u?'<b class="unpaid">new</b> ':""}<small>${ago(v.lastT)}</small></span></div>`}).join("")||none("No conversations yet. Clients appear here when they write to you.")}
-function renderAM(){if(!adm())return;$("am-note").textContent=cloudNote;$("am-note").classList.toggle("hide",MM_DB.cloud);amList();startPoll()}
-function openConv(m){chatSel=m;const c=PCs().find(x=>x.mob===m);$("am-t").textContent="Chat with "+(c?c.name+" ("+m+")":m);$("am-chat").classList.remove("hide");$("am-box").dataset.n="";$("am-box").dataset.k="";paintChat(m,$("am-box"),"a");$("am-chat").scrollIntoView({behavior:"smooth",block:"start"})}
-$("am-list").onclick=e=>{const r=e.target.closest("[data-cv]");if(r)openConv(r.dataset.cv)};
-$("am-start").onclick=()=>{const m=$("am-mob").value.trim();if(!/^\d{10}$/.test(m)){alert("Enter the client's 10-digit mobile number.");return}$("am-mob").value="";openConv(m)};
-$("am-send").onclick=async()=>{const t=$("am-in").value.trim();if(!t||!chatSel)return;$("am-in").value="";try{await cSend(chatSel,"a",t);await paintChat(chatSel,$("am-box"),"a");amList()}catch(e){$("am-in").value=t;alert("The message could not be sent. Check your connection.")}};
-$("am-in").onkeydown=e=>{if(e.key==="Enter")$("am-send").click()};
-$("am-bill").onclick=()=>{if(!chatSel)return;const c=PCs().find(x=>x.mob===chatSel);billFor(c||{name:"",mob:chatSel},null)};
-$("am-box").onclick=e=>{const b=e.target.closest("[data-bill]");if(!b)return;const v=D.inv.find(i=>i.no===b.dataset.no);if(v)preview(v.id);else alert("This bill is not on this device.")};
-$("t-am").onclick=()=>{renderAM();show("am")};$("t-ab").onclick=()=>{renderDash();show("dash")};$("t-as").onclick=()=>{fillSet();show("set")};
-/* generate a bill for a practice client */
-function billFor(c,f){if(!adm())return;if(!D.seller.gstin){alert("Add your own business details first (My business tab).");fillSet();show("set");return}
- newInv();const due=new Date();due.setDate(due.getDate()+15);
- $("b-name").value=c.name||"";$("b-gstin").value=c.gstin||"";$("b-phone").value=c.mob||"";$("b-addr").value=c.addr||"";$("i-pos").innerHTML=opts(c.state||D.seller.state);$("i-due").value=ymd(due);
- $("items").innerHTML="";$("items").appendChild(row({desc:f?f.t:"Professional services",hsn:"9982",qty:1,unit:"Nos",rate:f?n0(f.amt):"",disc:0,gst:18}));upd();
- billCtx={cid:c.id||null,fid:f?f.id:null,mob:c.mob||"",name:c.name||""}}
-$("pc-hist").onclick=e=>{const b=e.target.closest("[data-gbc]");if(b)billFor(gcl(b.dataset.gbc),null)};
-const _sv=$("save").onclick;
-$("save").onclick=()=>{_sv();if(!billCtx||$("v-view").classList.contains("hide"))return;const v=D.inv.find(i=>i.no===$("i-no").value.trim());if(!v)return;
- const tot=calc(v).total;let c=billCtx.cid?gcl(billCtx.cid):null;if(!c&&billCtx.mob)c=PCs().find(x=>x.mob===billCtx.mob);
- if(c){c.fees=c.fees||[];let f=billCtx.fid?c.fees.find(x=>x.id===billCtx.fid):c.fees.find(x=>x.inv===v.no);
-  if(!f){f={id:"f"+Date.now(),date:v.date,t:v.items[0].desc,amt:tot,rcv:0,rd:"",inv:v.no};c.fees.push(f)}
-  f.amt=tot;f.inv=v.no;if(v.status==="Paid"&&n0(f.rcv)<tot){f.rcv=tot;f.rd=today()}psave()}
- billCtx.mob=billCtx.mob||v.buyer.phone};
-$("sendbill").onclick=async()=>{const v=D.inv.find(i=>i.id===curView);if(!v)return;
- if(!MM_DB.cloud){alert("The cloud connection is not set up, so the client cannot receive bills in chat yet. Use Download PDF and send it on WhatsApp.");return}
- let m=(billCtx&&billCtx.mob)||v.buyer.phone||"";if(!/^\d{10}$/.test(m)){m=(prompt("Client's mobile number to send this bill to (10 digits)")||"").trim();if(!/^\d{10}$/.test(m))return}
- const s=D.seller,c=calc(v),id="b"+Date.now();
- try{await MM_DB.wr("bills/"+m+"/"+id,{v,s:{name:s.name,gstin:s.gstin,pan:s.pan,addr:s.addr,contact:s.contact,state:s.state,logo:s.logo,qr:s.qr,upi:s.upi,bank:s.bank}});await cSend(m,"a","Bill "+v.no+" for "+inr(c.total),{bill:{id,no:v.no,total:c.total}});alert("Bill sent to "+m+" in chat.")}catch(e){alert("The bill could not be sent. Check your connection.")}};
-$("logout").addEventListener("click",()=>{clearInterval(chatT);chatSel=null;billCtx=null;["ms-box","am-box","am-list"].forEach(i=>{$(i).innerHTML="";$(i).dataset.n=""});$("am-chat").classList.add("hide")});
-try{localStorage.removeItem("gstdesk_session")}catch(e){}
-show("login");
-})();
-</script>
-
-<script>
-(function(){
-var app=document.getElementById("mmapp"),site=document.getElementById("top"),link=document.getElementById("navapp"),
-    lg=document.getElementById("logout"),hl=document.getElementById("hdLogin");
-function route(){var a=location.hash==="#app";app.hidden=!a;site.hidden=a;link.classList.toggle("cur",a)}
-window.addEventListener("hashchange",function(){
-  route();
-  if(location.hash==="#app"){window.scrollTo(0,0)}
-  else{var t=null;try{t=document.querySelector(location.hash||"#top")}catch(e){}if(t)setTimeout(function(){t.scrollIntoView()},30)}
-});
-hl.addEventListener("click",function(){location.hash="#app"});
-lg.addEventListener("click",function(){location.hash="#top"});
-function sync(){hl.hidden=!lg.classList.contains("hide")}
-new MutationObserver(sync).observe(lg,{attributes:true,attributeFilter:["class"]});sync();route();
-})();
-</script>
-<script>
-(function(){
-  "use strict";
-  var $=function(id){return document.getElementById("mm-"+id)};
-  var num=function(id){var el=$(id);return el?Math.max(0,Number(el.value)||0):0};
-  var fmt=function(n){return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",minimumFractionDigits:2,maximumFractionDigits:2}).format(Number.isFinite(n)?n:0)};
-  var put=function(id,v){var el=$(id);if(el)el.textContent=v};
-  var watch=function(ids,fn){ids.forEach(function(id){var el=$(id);if(el){el.addEventListener("input",fn);el.addEventListener("change",fn)}});fn()};
-  watch(["gst-amount","gst-rate","gst-mode"],function(){
-    var a=num("gst-amount"),r=num("gst-rate")/100,taxable,tax,total;
-    if($("gst-mode").value==="inclusive"){taxable=a/(1+r);tax=a-taxable;total=a}else{taxable=a;tax=a*r;total=a+tax}
-    put("gst-taxable",fmt(taxable));put("gst-tax",fmt(tax));put("gst-total",fmt(total));
-  });
-  function slabTax(income,slabs){var tax=0,prev=0;slabs.forEach(function(s){var part=Math.max(0,Math.min(income,s[0])-prev);tax+=part*s[1];prev=s[0]});if(income>prev)tax+=(income-prev)*slabs[slabs.length-1][1];return tax}
-  watch(["it-income","it-regime"],function(){
-    var income=num("it-income"),isNew=$("it-regime").value==="new";
-    var slabs=isNew?[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]]:[[250000,0],[500000,.05],[1000000,.20],[Infinity,.30]];
-    var base=slabTax(income,slabs),cess=base*.04;
-    put("it-base",fmt(base));put("it-cess",fmt(cess));put("it-total",fmt(base+cess));
-  });
-  watch(["emi-principal","emi-rate","emi-years"],function(){
-    var p=num("emi-principal"),annual=num("emi-rate"),n=Math.max(0,num("emi-years")*12),r=annual/1200;
-    var emi=n?(r===0?p/n:p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1)):0,total=emi*n;
-    put("emi-monthly",fmt(emi));put("emi-interest",fmt(Math.max(0,total-p)));put("emi-total",fmt(total));
-  });
-  watch(["ci-principal","ci-rate","ci-years","ci-frequency"],function(){
-    var p=num("ci-principal"),r=num("ci-rate")/100,n=num("ci-frequency"),t=num("ci-years");
-    var total=p*Math.pow(1+r/n,n*t);
-    put("ci-interest",fmt(Math.max(0,total-p)));put("ci-total",fmt(total));put("ci-start",fmt(p));
-  });
-  watch(["si-principal","si-rate","si-years"],function(){
-    var p=num("si-principal"),interest=p*num("si-rate")/100*num("si-years");
-    put("si-interest",fmt(interest));put("si-total",fmt(p+interest));put("si-start",fmt(p));
-  });
-  watch(["pf-cost","pf-selling"],function(){
-    var c=num("pf-cost"),s=num("pf-selling"),profit=s-c;
-    put("pf-profit",fmt(profit));put("pf-margin",(s?profit/s*100:0).toFixed(2)+"%");put("pf-markup",(c?profit/c*100:0).toFixed(2)+"%");
-  });
-  watch(["hra-salary","hra-received","hra-rent","hra-city"],function(){
-    var salary=num("hra-salary"),hra=num("hra-received"),rent=num("hra-rent"),pct=num("hra-city");
-    var rentLimit=Math.max(0,rent-salary*.10),exempt=Math.min(hra,rentLimit,salary*pct);
-    put("hra-exempt",fmt(exempt));put("hra-taxable",fmt(Math.max(0,hra-exempt)));put("hra-rentlimit",fmt(rentLimit));
-  });
-  watch(["gi-principal","gi-rate","gi-days"],function(){
-    var p=num("gi-principal"),r=num("gi-rate")/100,days=num("gi-days"),daily=p*r/365,interest=daily*days;
-    put("gi-interest",fmt(interest));put("gi-total",fmt(p+interest));put("gi-daily",fmt(daily));
-  });
-})();
-</script>
-
-<script>
-(function(){
-  var root=document.getElementById('articles');
-  if(!root)return;
-  var search=root.querySelector('#mmBlogSearch');
-  var filters=[].slice.call(root.querySelectorAll('[data-blog-filter]'));
-  var cards=[].slice.call(root.querySelectorAll('[data-blog-card]'));
-  var empty=root.querySelector('#mmBlogEmpty');
-  var active='all';
-  function apply(){
-    var q=(search.value||'').trim().toLowerCase(), shown=0;
-    cards.forEach(function(card){
-      var category=card.getAttribute('data-category')||'';
-      var hay=(card.getAttribute('data-search')||'')+' '+card.textContent;
-      var match=(active==='all'||category===active)&&(!q||hay.toLowerCase().indexOf(q)>-1);
-      card.hidden=!match;if(match)shown++;
-    });
-    empty.hidden=shown!==0;
-  }
-  filters.forEach(function(btn){
-    btn.addEventListener('click',function(){
-      active=btn.getAttribute('data-blog-filter');
-      filters.forEach(function(b){var on=b===btn;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
-      apply();
-    });
-  });
-  search.addEventListener('input',apply);
-  var featured=root.querySelector('.mm-blog-feature');
-  if(featured){
-    var anchor=document.createElement('span');anchor.id='mm-blog-itr';anchor.style.scrollMarginTop='90px';
-    featured.appendChild(anchor);
-  }
-})();
-</script>
-<script>
-(function(){
- "use strict";
- var cards=[].slice.call(document.querySelectorAll(".mm-calc"));
- function readSession(){try{return localStorage.getItem("gstdesk_session")||""}catch(e){return""}}
- function moneyText(card){var out=[].slice.call(card.querySelectorAll(".mm-calc-results b")).map(function(e){return e.textContent.trim()}).filter(Boolean);return out.join(" · ")}
- cards.forEach(function(card){
-  var title=(card.querySelector("h3")||{}).textContent||"Calculator";
-  var wrap=document.createElement("div");wrap.className="mm-calc-save";
-  var btn=document.createElement("button");btn.type="button";btn.textContent="Save result to My account";
-  wrap.appendChild(btn);card.appendChild(wrap);
-  btn.addEventListener("click",function(){
-   var mobile=readSession();
-   if(!mobile){alert("Please log in to Money Mantra first. Open Log in, then return to this calculator.");location.hash="#app";return}
-   var inputs=[].slice.call(card.querySelectorAll("input,select")).map(function(el){var label=el.closest("label");return (label?label.childNodes[0].textContent.trim():"Value")+": "+el.value}).join(" | ");
-   var key="mm_saved_calcs_"+mobile,items=[];
-   try{items=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
-   items.unshift({title:title,date:new Date().toLocaleDateString("en-IN"),inputs:inputs,result:moneyText(card)});
-   items=items.slice(0,30);
-   try{localStorage.setItem(key,JSON.stringify(items));btn.textContent="Saved ✓";setTimeout(function(){btn.textContent="Save result to My account"},1600)}
-   catch(e){alert("Unable to save on this device. Please free some browser storage and try again.")}
-  });
- });
+const MM_SESSION_KEY="mm_auth_started_at";
+ const MM_SESSION_LIMIT=15*24*60*60*1000;
+ mmAuth.onAuthStateChanged(async user=>{
+  mmLoadingStart();
+  try{
+   if(!user){try{localStorage.removeItem(MM_SESSION_KEY)}catch(e){}show("login");return}
+   if(!user.email){try{localStorage.removeItem(MM_SESSION_KEY)}catch(e){}await mmAuth.signOut();show("login");lmsg("Please sign in using email and password.");return}
+   let started=0;try{started=Number(localStorage.getItem(MM_SESSION_KEY))||0}catch(e){}
+   if(!started){started=Date.now();try{localStorage.setItem(MM_SESSION_KEY,String(started))}catch(e){}}
+   if(Date.now()-started>=MM_SESSION_LIMIT){
+    try{localStorage.removeItem(MM_SESSION_KEY)}catch(e){}
+    await mmAuth.signOut();show("login");lmsg("Your 15-day sign-in period has ended. Please log in again.");return;
+   }
+   try{await user.reload();user=mmAuth.currentUser;await user.getIdToken(true)}catch(e){console.warn("Could not refresh Firebase account status",e)}
+   if(String(user.email||"").trim().toLowerCase()===ADMIN_EMAIL&&user.emailVerified!==true){
+    try{await user.sendEmailVerification();lmsg("Admin access is waiting for email verification. We sent a verification link to "+ADMIN_EMAIL+". Check your inbox and spam folder.")}catch(e){lmsg("Admin access is waiting for email verification. Please verify "+ADMIN_EMAIL+" using Firebase's verification email. ("+(e.code||"email error")+")")}
+    try{localStorage.removeItem(MM_SESSION_KEY)}catch(e){}
+    await mmAuth.signOut();show("login");return;
+   }
+   UID=user.uid;
+   try{await syncUserProfile(user)}catch(e){console.error("Money Mantra user-directory sync failed",e);lmsg("You are signed in, but your user profile could not sync. Please check your internet connection or contact support.")}
+   await enter(user.email);
+  }finally{mmLoadingEnd()}
+ });;
 })();
 </script>
 
@@ -1897,5 +1507,45 @@ new MutationObserver(sync).observe(lg,{attributes:true,attributeFilter:["class"]
  if($("t-plan"))$("t-plan").addEventListener("click",function(){setTimeout(function(){if(window.mmRefreshGatewayPlan)window.mmRefreshGatewayPlan()},300)});
 })();
 </script>
+
+<script>
+(function(){
+ "use strict";
+ var overlay=document.createElement("div");
+ overlay.id="mm-loading-screen";
+ overlay.setAttribute("role","status");
+ overlay.setAttribute("aria-live","polite");
+ overlay.innerHTML='<div class="mm-loader-mark" aria-hidden="true"></div><div class="mm-loader-title">Money Mantra</div><div class="mm-loader-sub">Loading securely…</div>';
+ document.body.appendChild(overlay);
+ var active=0,showTimer=0,hideTimer=0,shownAt=0;
+ window.mmLoadingStart=function(){
+  active++;clearTimeout(hideTimer);
+  if(!overlay.classList.contains("is-active")&&!showTimer)showTimer=setTimeout(function(){showTimer=0;if(active){shownAt=Date.now();overlay.classList.add("is-active")}},180);
+ };
+ window.mmLoadingEnd=function(){
+  active=Math.max(0,active-1);
+  if(active)return;
+  clearTimeout(showTimer);showTimer=0;
+  if(overlay.classList.contains("is-active")){
+   var wait=Math.max(0,360-(Date.now()-shownAt));
+   hideTimer=setTimeout(function(){if(!active)overlay.classList.remove("is-active")},wait);
+  }
+ };
+ if(window.fetch){
+  var nativeFetch=window.fetch.bind(window);
+  window.fetch=function(){window.mmLoadingStart();return nativeFetch.apply(this,arguments).finally(window.mmLoadingEnd)};
+ }
+ if(window.XMLHttpRequest){
+  var nativeSend=XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.send=function(){
+   window.mmLoadingStart();
+   this.addEventListener("loadend",window.mmLoadingEnd,{once:true});
+   try{return nativeSend.apply(this,arguments)}catch(e){window.mmLoadingEnd();throw e}
+  };
+ }
+ window.addEventListener("beforeunload",function(){overlay.classList.remove("is-active")});
+})();
+</script>
+
 </body>
 </html>
