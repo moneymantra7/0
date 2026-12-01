@@ -527,6 +527,45 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 </head>
 <body>
+<script>
+(function(){
+ "use strict";
+ var overlay=document.createElement("div");
+ overlay.id="mm-loading-screen";
+ overlay.setAttribute("role","status");
+ overlay.setAttribute("aria-live","polite");
+ overlay.innerHTML='<div class="mm-loader-mark" aria-hidden="true"></div><div class="mm-loader-title">Money Mantra</div><div class="mm-loader-sub">Loading securely…</div>';
+ document.body.appendChild(overlay);
+ var active=0,showTimer=0,hideTimer=0,shownAt=0;
+ window.mmLoadingStart=function(){
+  active++;clearTimeout(hideTimer);
+  if(!overlay.classList.contains("is-active")&&!showTimer)showTimer=setTimeout(function(){showTimer=0;if(active){shownAt=Date.now();overlay.classList.add("is-active")}},180);
+ };
+ window.mmLoadingEnd=function(){
+  active=Math.max(0,active-1);
+  if(active)return;
+  clearTimeout(showTimer);showTimer=0;
+  if(overlay.classList.contains("is-active")){
+   var wait=Math.max(0,360-(Date.now()-shownAt));
+   hideTimer=setTimeout(function(){if(!active)overlay.classList.remove("is-active")},wait);
+  }
+ };
+ if(window.fetch){
+  var nativeFetch=window.fetch.bind(window);
+  window.fetch=function(){window.mmLoadingStart();return nativeFetch.apply(this,arguments).finally(window.mmLoadingEnd)};
+ }
+ if(window.XMLHttpRequest){
+  var nativeSend=XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.send=function(){
+   window.mmLoadingStart();
+   this.addEventListener("loadend",window.mmLoadingEnd,{once:true});
+   try{return nativeSend.apply(this,arguments)}catch(e){window.mmLoadingEnd();throw e}
+  };
+ }
+ window.addEventListener("beforeunload",function(){overlay.classList.remove("is-active")});
+})();
+</script>
+
 <div class="bg" aria-hidden="true"><div class="grid"></div><div class="bp"></div></div>
 
 <header><div class="glass nav">
@@ -1508,44 +1547,6 @@ const MM_SESSION_KEY="mm_auth_started_at";
 })();
 </script>
 
-<script>
-(function(){
- "use strict";
- var overlay=document.createElement("div");
- overlay.id="mm-loading-screen";
- overlay.setAttribute("role","status");
- overlay.setAttribute("aria-live","polite");
- overlay.innerHTML='<div class="mm-loader-mark" aria-hidden="true"></div><div class="mm-loader-title">Money Mantra</div><div class="mm-loader-sub">Loading securely…</div>';
- document.body.appendChild(overlay);
- var active=0,showTimer=0,hideTimer=0,shownAt=0;
- window.mmLoadingStart=function(){
-  active++;clearTimeout(hideTimer);
-  if(!overlay.classList.contains("is-active")&&!showTimer)showTimer=setTimeout(function(){showTimer=0;if(active){shownAt=Date.now();overlay.classList.add("is-active")}},180);
- };
- window.mmLoadingEnd=function(){
-  active=Math.max(0,active-1);
-  if(active)return;
-  clearTimeout(showTimer);showTimer=0;
-  if(overlay.classList.contains("is-active")){
-   var wait=Math.max(0,360-(Date.now()-shownAt));
-   hideTimer=setTimeout(function(){if(!active)overlay.classList.remove("is-active")},wait);
-  }
- };
- if(window.fetch){
-  var nativeFetch=window.fetch.bind(window);
-  window.fetch=function(){window.mmLoadingStart();return nativeFetch.apply(this,arguments).finally(window.mmLoadingEnd)};
- }
- if(window.XMLHttpRequest){
-  var nativeSend=XMLHttpRequest.prototype.send;
-  XMLHttpRequest.prototype.send=function(){
-   window.mmLoadingStart();
-   this.addEventListener("loadend",window.mmLoadingEnd,{once:true});
-   try{return nativeSend.apply(this,arguments)}catch(e){window.mmLoadingEnd();throw e}
-  };
- }
- window.addEventListener("beforeunload",function(){overlay.classList.remove("is-active")});
-})();
-</script>
 
 </body>
 </html>
