@@ -568,6 +568,43 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<style id="money-mantra-a4-preview-size">
+/* A4 invoice preview: true 210 × 297 mm page, proportionally scaled on narrower screens. */
+#sheet{
+  box-sizing:border-box!important;
+  width:210mm!important;
+  max-width:calc(100vw - 48px)!important;
+  min-height:297mm!important;
+  height:auto!important;
+  aspect-ratio:210 / 297;
+}
+#sheet.pdf-export{
+  width:210mm!important;
+  max-width:none!important;
+  min-height:0!important;
+  aspect-ratio:auto!important;
+}
+@media(min-width:701px) and (max-width:900px){
+  #sheet{
+    width:min(210mm,calc(100vw - 32px))!important;
+    max-width:calc(100vw - 32px)!important;
+    min-height:calc((100vw - 32px)*1.4142857)!important;
+  }
+}
+@media(max-width:700px){
+  #v-view>.scroll{overflow-x:hidden!important}
+  #sheet{
+    width:calc(100vw - 10px)!important;
+    max-width:calc(100vw - 10px)!important;
+    min-height:calc((100vw - 10px)*1.4142857)!important;
+    height:auto!important;
+  }
+}
+@media print{
+  @page{size:210mm 297mm;margin:8mm 8mm 16mm}
+  #sheet{width:100%!important;max-width:none!important;min-height:0!important;aspect-ratio:auto!important}
+}
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><div class="grid"></div><div class="bp"></div></div>
