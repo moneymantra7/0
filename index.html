@@ -599,6 +599,8 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
  <p id="l-msg" class="unpaid" aria-live="polite"></p>
  <p style="color:var(--mute);font-size:13px">Use your email and password to access your account. Email verification is required after registration.</p></div></div>
 
+<div id="v-adminhome" class="hide"><div class="glass card"><h2>Admin control centre</h2><p style="color:var(--muted)">Manage your Money Mantra customers, tax-practice clients, filing work and account settings from here.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><button class="pri" id="ah-users" type="button">Registered users</button><button id="ah-clients" type="button">Billing app clients</button><button id="ah-practice" type="button">Tax practice dashboard</button><button id="ah-gst" type="button">GST filing tracker</button><button id="ah-itr" type="button">ITR filing tracker</button><button id="ah-fees" type="button">Fees &amp; receivables</button><button id="ah-plans" type="button">Plans &amp; revenue</button><button id="ah-messages" type="button">Messages</button><button id="ah-business" type="button">My business</button></div></div></div>
+
 <div id="v-adm" class="hide"><p id="a-msg" class="unpaid"></p><div class="stats" id="a-stats"></div>
  <div class="glass card"><h2>Revenue, last 6 months</h2><div id="a-chart"></div></div>
  <div class="glass card"><h2>Activation requests (UTR shared)</h2><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Mobile</th><th>Plan</th><th>Via</th><th class="n">₹</th><th>UTR</th><th></th></tr></thead><tbody id="a-req"></tbody></table></div></div>
@@ -1254,8 +1256,8 @@ function calc(v,st){const mode=v.docType||taxMode(),taxable=mode==="regular",int
  const sum=t.taxable+t.cgst+t.sgst+t.igst,total=Math.round(sum);
  return{inter,lines,...t,mode,gst:t.cgst+t.sgst+t.igst,round:total-sum,total}}
 
-function show(v){["dash","new","set","view","gst","plan","login","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("v-"+k).classList.toggle("hide",k!==v));
- ["dash","new","set","gst","plan","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("t-"+k).classList.toggle("on",k===v||(v==="view"&&k==="dash")));$("t-ab").classList.toggle("on",["dash","new","view","pd"].includes(v));$("t-as").classList.toggle("on",v==="set");$("sendbill").classList.toggle("hide",!(D&&D.admin));document.querySelectorAll("#mmnav details[open]").forEach(d=>d.open=false);const panel=$("v-"+v);if(panel){panel.classList.remove("view-enter");void panel.offsetWidth;panel.classList.add("view-enter")}window.scrollTo({top:0,behavior:"smooth"})}
+function show(v){["dash","new","set","view","gst","plan","login","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account","adminhome"].forEach(k=>$("v-"+k).classList.toggle("hide",k!==v));
+ ["dash","new","set","gst","plan","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("t-"+k).classList.toggle("on",k===v||(v==="view"&&k==="dash")));$("t-ab").classList.toggle("on",["dash","new","view","adminhome"].includes(v));$("t-as").classList.toggle("on",v==="set");$("sendbill").classList.toggle("hide",!(D&&D.admin));document.querySelectorAll("#mmnav details[open]").forEach(d=>d.open=false);const panel=$("v-"+v);if(panel){panel.classList.remove("view-enter");void panel.offsetWidth;panel.classList.add("view-enter")}window.scrollTo({top:0,behavior:"smooth"})}
 function renderAccount(){
  const seller=D&&D.seller?D.seller:{}, mobile=D&&D.mobile?D.mobile:"";
  const fields=[["Account email",D&&D.email?D.email:"Not available"],["Mobile / contact",mobile||"Not added"],["Business name",seller.name||"Not added"],["GSTIN",seller.gstin||"Not added"],["PAN",seller.pan||"Not added"],["Contact",seller.contact||"Not added"],["State",seller.state||"Not added"]];
@@ -1501,6 +1503,7 @@ $("l-login").addEventListener("click",async()=>{
  }));
 
  $("t-users").addEventListener("click",()=>{if(D&&D.admin){show("users");if(typeof renderUsers==="function")renderUsers()}});
+  const adminHomeLinks={"ah-users":"users","ah-clients":"pc","ah-practice":"pd","ah-gst":"pg","ah-itr":"pi","ah-fees":"pf","ah-plans":"adm","ah-messages":"am","ah-business":"set"};Object.entries(adminHomeLinks).forEach(([id,v])=>$(id).addEventListener("click",()=>{if(!D||!D.admin)return;if(v==="set")fillSet();show(v)}));
  let expiryTimer=null;
  mmAuth.onAuthStateChanged(async user=>{
    clearTimeout(expiryTimer);
@@ -1516,7 +1519,7 @@ $("l-login").addEventListener("click",async()=>{
    $("who").textContent=live.displayName||live.email||"Account";$("who").classList.remove("hide");$("logout").classList.remove("hide");$("hdLogin").classList.add("hide");
    appRoot.hidden=false;appNav.classList.remove("hide");
    if(!D.admin)await pullNow();
-   renderDash();show("dash");setTimeout(()=>{const isAdmin=!!(D&&D.admin);document.querySelectorAll(".adm").forEach(el=>el.classList.toggle("hide",!isAdmin));document.querySelectorAll(".customer-nav").forEach(el=>el.classList.toggle("hide",isAdmin));},0);
+   if(!D.admin)renderDash();show(D.admin?"adminhome":"dash");setTimeout(()=>{const isAdmin=!!(D&&D.admin);document.querySelectorAll(".adm").forEach(el=>el.classList.toggle("hide",!isAdmin));document.querySelectorAll(".customer-nav").forEach(el=>el.classList.toggle("hide",isAdmin));},0);
  });
 })();
 </script>
@@ -1664,9 +1667,9 @@ $("l-login").addEventListener("click",async()=>{
   $("pd-bk").onclick=exportBackup;$("pd-xl").onclick=csvExport;
   $("pd-imp").onclick=()=>$("pd-file").click();$("pd-file").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.clients)||!Array.isArray(x.fees))throw Error("Invalid backup");if(!confirm("Restore backup and replace the current practice records on this browser?"))return;db={clients:x.clients,fees:x.fees,gst:x.gst||{},itr:x.itr||{}};save();renderAll();alert("Practice backup restored.")}catch(err){alert("Could not restore: "+err.message)}e.target.value=""};
   $("pi-ay").onchange=renderITR;
-  const tabs={"t-ab":"pd","t-pd":"pd","t-pc":"pc","t-pg":"pg","t-pi":"pi","t-pf":"pf"};Object.entries(tabs).forEach(([id,v])=>{const el=$(id);if(el)el.addEventListener("click",()=>setTimeout(()=>{if(!owner())return;renderAll();show(v)},0))});
+  
  }
- function boot(){if(!$("v-pd"))return;wire();const u=auth();if(u&&owner()){renderAll();show("pd")}if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(u=>{if(u&&owner()){wire();renderAll();show("pd")}else{db={clients:[],fees:[],gst:{},itr:{}}}})}
+ function boot(){if(!$("v-pd"))return;wire();const u=auth();if(u&&owner())renderAll();if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(u=>{if(u&&owner()){wire();renderAll()}else{db={clients:[],fees:[],gst:{},itr:{}}}})}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
