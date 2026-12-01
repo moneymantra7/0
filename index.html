@@ -1633,6 +1633,39 @@ if(sm)enter(sm);else show("login");
 })();
 </script>
 <script>
+/* Independent OTP button binding: keeps login usable if the billing-app script's
+   original click-property binding is interrupted by another runtime error. */
+(function(){
+ const send=document.getElementById("l-send"),verify=document.getElementById("l-verify");
+ if(!send||!verify||!window.firebase||!firebase.auth)return;
+ const msg=document.getElementById("l-msg"),mobile=document.getElementById("l-mob"),otp=document.getElementById("l-otp");
+ const otpWrap=document.getElementById("l-otp-wrap");let confirmation=null,verifier=null;
+ send.onclick=null;verify.onclick=null;
+ send.addEventListener("click",async function(){
+  const m=mobile.value.trim();
+  if(!/^[6-9]\\d{9}$/.test(m)){msg.textContent="Enter a valid 10-digit Indian mobile number.";return}
+  send.disabled=true;msg.textContent="Preparing secure verification…";
+  try{
+   if(!verifier)verifier=new firebase.auth.RecaptchaVerifier("recaptcha-container",{size:"invisible"});
+   await verifier.render();
+   confirmation=await firebase.auth().signInWithPhoneNumber("+91"+m,verifier);
+   otpWrap.classList.remove("hide");verify.classList.remove("hide");otp.focus();
+   msg.textContent="OTP sent. Check your SMS and enter the 6-digit code.";
+  }catch(e){msg.textContent=e&&e.message?e.message:"Could not send OTP. Please check Firebase Phone sign-in and authorised domains.";
+   if(verifier){try{verifier.clear()}catch(_){}verifier=null;}}
+  finally{send.disabled=false;}
+ });
+ verify.addEventListener("click",async function(){
+  const code=otp.value.trim();if(!confirmation){msg.textContent="Send an OTP first.";return}
+  if(!/^\\d{6}$/.test(code)){msg.textContent="Enter the 6-digit OTP.";return}
+  verify.disabled=true;msg.textContent="Verifying…";
+  try{await confirmation.confirm(code);msg.textContent="Mobile verified. Reloading your account…";location.reload();}
+  catch(e){msg.textContent=e&&e.message?e.message:"OTP verification failed. Check the code and try again.";}
+  finally{verify.disabled=false;}
+ });
+})();
+</script>
+<script>
 (function(){
 var app=document.getElementById("mmapp"),site=document.getElementById("top"),link=document.getElementById("navapp"),
     lg=document.getElementById("logout"),hl=document.getElementById("hdLogin");
