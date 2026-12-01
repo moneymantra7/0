@@ -1389,7 +1389,7 @@ $("l-register").addEventListener("click",async()=>{
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){lmsg("Enter a valid email address.");return}
  if(password.length<6){lmsg("Password must be at least 6 characters.");return}
  $("l-register").disabled=true;lmsg("Creating your account…");
- try{const cred=await mmAuth.createUserWithEmailAndPassword(email,password);if(name)await cred.user.updateProfile({displayName:name});await syncUserProfile(cred.user,name);$("l-name").value="";lmsg("Account created successfully.")}
+ try{const cred=await mmAuth.createUserWithEmailAndPassword(email,password);if(name)await cred.user.updateProfile({displayName:name});await syncUserProfile(cred.user,name);await cred.user.sendEmailVerification();$("l-name").value="";lmsg("Account created. A verification link has been sent to your email. Verify it before using owner access.")}
  catch(e){lmsg(e.code==="auth/email-already-in-use"?"This email already has an account. Please log in.":e.code==="auth/weak-password"?"Choose a stronger password (at least 6 characters).":e.message||"Could not create account.")}
  finally{$("l-register").disabled=false}
 });
@@ -1402,6 +1402,11 @@ $("l-reset").addEventListener("click",async()=>{
 mmAuth.onAuthStateChanged(async user=>{
  if(!user){show("login");return}
  if(!user.email){await mmAuth.signOut();show("login");lmsg("Please sign in using email and password.");return}
+ try{await user.reload();user=mmAuth.currentUser;await user.getIdToken(true)}catch(e){console.warn("Could not refresh Firebase account status",e)}
+ if(String(user.email||"").trim().toLowerCase()===ADMIN_EMAIL&&user.emailVerified!==true){
+  try{await user.sendEmailVerification();lmsg("Admin access is waiting for email verification. We sent a verification link to "+ADMIN_EMAIL+". Check your inbox and spam folder.")}catch(e){lmsg("Admin access is waiting for email verification. Please verify "+ADMIN_EMAIL+" using Firebase's verification email. ("+(e.code||"email error")+")")}
+  await mmAuth.signOut();show("login");return;
+ }
  UID=user.uid;
  try{await syncUserProfile(user)}catch(e){console.error("Money Mantra user-directory sync failed",e);lmsg("You are signed in, but your user profile could not sync. Please check your internet connection or contact support.")}
  await enter(user.email);
