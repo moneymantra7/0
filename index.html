@@ -1276,7 +1276,12 @@ $("back").onclick=$("cancel").onclick=()=>{renderDash();show("dash")};$("print")
 /* ---------- settings ---------- */
 const sf={name:"s-name",gstin:"s-gstin",pan:"s-pan",contact:"s-contact",prefix:"s-prefix",upi:"s-upi",addr:"s-addr",bank:"s-bank"};
 function taxMode(){return D.seller.taxMode||(D.seller.gstin?"regular":"unregistered")}
-function fillSet(){$("s-state").innerHTML=opts(D.seller.state);for(const k in sf)$(sf[k]).value=D.seller[k]||"";$("s-taxmode").value=taxMode();prevImgs()}
+function prevImgs(){[["logo","p-logo"],["qr","p-qr"]].forEach(([k,id])=>{const el=$(id),src=D&&D.seller&&D.seller[k];if(!el)return;if(src){el.src=src;el.classList.remove("hide")}else{el.removeAttribute("src");el.classList.add("hide")}})}
+function fillSet(){if(!D)throw Error("Account data is not ready.");if(!D.seller||typeof D.seller!=="object")D.seller={state:"West Bengal",prefix:"INV"};$("s-state").innerHTML=opts(D.seller.state||"West Bengal");for(const k in sf)$(sf[k]).value=D.seller[k]||"";$("s-taxmode").value=taxMode();prevImgs();$("setmsg").textContent=""}
+function readBusinessImage(file,key){if(!file)return;if(!file.type||!file.type.startsWith("image/")){alert("Please choose an image file.");return}if(file.size>1500000){alert("Please choose an image smaller than 1.5 MB.");return}const reader=new FileReader();reader.onload=()=>{if(!D||!D.seller)return;D.seller[key]=String(reader.result||"");save();prevImgs();$("setmsg").textContent=key==="logo"?"Logo saved.":"Payment QR saved.";};reader.onerror=()=>alert("Could not read this image. Please try again.");reader.readAsDataURL(file)}
+$("s-logo").addEventListener("change",e=>readBusinessImage(e.target.files&&e.target.files[0],"logo"));
+$("s-qr").addEventListener("change",e=>readBusinessImage(e.target.files&&e.target.files[0],"qr"));
+$("rm-img").addEventListener("click",()=>{if(!D||!D.seller)return;delete D.seller.logo;delete D.seller.qr;$("s-logo").value="";$("s-qr").value="";save();prevImgs();$("setmsg").textContent="Logo and QR removed."});
 $("saveset").onclick=()=>{for(const k in sf)D.seller[k]=$(sf[k]).value.trim();D.seller.state=$("s-state").value;D.seller.taxMode=$("s-taxmode").value;if(D.seller.taxMode!=="unregistered"&&!D.seller.gstin){alert("Enter your GSTIN for registered modes.");return}if(D.seller.gstin&&!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(D.seller.gstin)){alert("The GSTIN format looks incorrect.");return}D.seller.prefix=D.seller.prefix||"INV";save();$("setmsg").textContent="Saved.";setTimeout(()=>$("setmsg").textContent="",2000)};
 
 /* ---------- invoice form ---------- */
