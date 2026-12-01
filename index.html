@@ -1488,7 +1488,7 @@ $("l-login").addEventListener("click",async()=>{
  // Admin workspace tabs are only available to the verified owner account.
  const adminTabs={
   "t-pd":"pd","t-pc":"pc","t-pg":"pg","t-pi":"pi","t-pf":"pf",
-  "t-am":"am","t-ab":"dash","t-as":"set","t-adm":"adm"
+  "t-am":"am","t-ab":"pd","t-as":"set","t-adm":"adm"
  };
  Object.entries(adminTabs).forEach(([id,view])=>$(id).addEventListener("click",()=>{
   if(!D||!D.admin)return;
@@ -1661,9 +1661,9 @@ $("l-login").addEventListener("click",async()=>{
   $("pd-bk").onclick=exportBackup;$("pd-xl").onclick=csvExport;
   $("pd-imp").onclick=()=>$("pd-file").click();$("pd-file").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.clients)||!Array.isArray(x.fees))throw Error("Invalid backup");if(!confirm("Restore backup and replace the current practice records on this browser?"))return;db={clients:x.clients,fees:x.fees,gst:x.gst||{},itr:x.itr||{}};save();renderAll();alert("Practice backup restored.")}catch(err){alert("Could not restore: "+err.message)}e.target.value=""};
   $("pi-ay").onchange=renderITR;
-  const tabs={"t-pd":"pd","t-pc":"pc","t-pg":"pg","t-pi":"pi","t-pf":"pf"};Object.entries(tabs).forEach(([id,v])=>{const el=$(id);if(el)el.addEventListener("click",()=>setTimeout(()=>{if(!owner())return;renderAll();show(v)},0))});
+  const tabs={"t-ab":"pd","t-pd":"pd","t-pc":"pc","t-pg":"pg","t-pi":"pi","t-pf":"pf"};Object.entries(tabs).forEach(([id,v])=>{const el=$(id);if(el)el.addEventListener("click",()=>setTimeout(()=>{if(!owner())return;renderAll();show(v)},0))});
  }
- function boot(){if(!$("v-pd"))return;wire();const u=auth();if(u&&owner())renderAll();if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(u=>{if(u&&owner()){wire();renderAll()}else{db={clients:[],fees:[],gst:{},itr:{}}}})}
+ function boot(){if(!$("v-pd"))return;wire();const u=auth();if(u&&owner()){renderAll();show("pd")}if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(u=>{if(u&&owner()){wire();renderAll();show("pd")}else{db={clients:[],fees:[],gst:{},itr:{}}}})}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
