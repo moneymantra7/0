@@ -626,7 +626,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
   <div class="glass card"><h2>Fees outstanding</h2><div id="pd-due"></div></div>
  </div>
  <div class="glass card"><h2>Income tax returns, AY <span id="pd-ay"></span></h2><div id="pd-itr"></div></div>
- <p style="color:var(--muted);font-size:13px">Client records are stored only in this browser. Passwords are encrypted with your vault passphrase. Take a Backup (JSON) regularly, because clearing browser data deletes everything.</p>
+ <p id="pd-sync-status" role="status" aria-live="polite" style="color:var(--muted);font-size:13px">Checking secure cloud storage… Your local JSON backup remains available.</p>
 </div>
 
 <div id="v-pc" class="hide">
@@ -1606,8 +1606,13 @@ $("l-login").addEventListener("click",async()=>{
  const today=()=>new Date().toISOString().slice(0,10);
  const monthNow=()=>today().slice(0,7);
  const monthName=m=>{if(!m)return "";const [y,mo]=m.split("-").map(Number);return new Date(y,mo-1,1).toLocaleString("en-IN",{month:"short",year:"numeric"})};
- function load(){try{const x=JSON.parse(localStorage.getItem(storeKey())||"{}");db={clients:Array.isArray(x.clients)?x.clients:[],fees:Array.isArray(x.fees)?x.fees:[],gst:x.gst||{},itr:x.itr||{}}}catch(e){db={clients:[],fees:[],gst:{},itr:{}}}}
- function save(){localStorage.setItem(storeKey(),JSON.stringify(db))}
+ let syncQueue=Promise.resolve(),syncReady=false,syncError="";
+ function cleanData(x){return{clients:Array.isArray(x&&x.clients)?x.clients:[],fees:Array.isArray(x&&x.fees)?x.fees:[],gst:x&&x.gst&&typeof x.gst==="object"?x.gst:{},itr:x&&x.itr&&typeof x.itr==="object"?x.itr:{}}}
+ function localLoad(){try{return cleanData(JSON.parse(localStorage.getItem(storeKey())||"{}"))}catch(e){return cleanData({})}}
+ function syncLabel(t){const el=$("pd-sync-status");if(el)el.textContent=t}
+ async function cloudRequest(method,data){const u=auth();if(!u||!owner())throw Error("Owner sign-in required");const token=await u.getIdToken();const url="https://money-mantra-e4214-default-rtdb.firebaseio.com/practice/"+encodeURIComponent(u.uid)+".json?auth="+encodeURIComponent(token);const r=await fetch(url,{method,headers:{"Content-Type":"application/json"},...(data===undefined?{}:{body:JSON.stringify(data)})});if(!r.ok)throw Error("Firebase sync failed ("+r.status+"). Check the practice database rule.");return await r.json()}
+ async function load(){db=localLoad();syncReady=false;syncLabel("Connecting to secure cloud storage…");try{const cloud=await cloudRequest("GET");if(cloud&&typeof cloud==="object"){db=cleanData(cloud);localStorage.setItem(storeKey(),JSON.stringify(db));syncLabel("Cloud sync connected · data loaded from Firebase")}else{await cloudRequest("PUT",db);syncLabel("Cloud sync connected · existing browser data copied to Firebase")}syncReady=true}catch(e){syncError=e.message;syncLabel("Cloud sync not connected · "+e.message+" Local backup is still active.");}return db}
+ function save(){const snapshot=JSON.stringify(db);localStorage.setItem(storeKey(),snapshot);if(!syncReady)return;syncQueue=syncQueue.then(async()=>{try{await cloudRequest("PUT",JSON.parse(snapshot));syncError="";syncLabel("All changes saved securely to Firebase")}catch(e){syncError=e.message;syncLabel("Cloud save failed · "+e.message+" Your changes remain on this device.")}});}
  function active(c){return c.act!=="No"}
  function gstClients(){return db.clients.filter(c=>active(c)&&c.gst==="Yes")}
  function balance(){return db.fees.reduce((a,f)=>a+Math.max(0,(+f.amount||0)-(+f.received||0)),0)}
@@ -1653,7 +1658,7 @@ $("l-login").addEventListener("click",async()=>{
  const due=db.fees.filter(f=>f.amount>f.received);$("pd-due").innerHTML=due.length?due.slice(0,8).map(f=>'<p style="display:flex;justify-content:space-between;gap:10px"><span>'+esc((db.clients.find(c=>c.id===f.cid)||{}).name||"Client")+'<small>'+esc(f.title)+'</small></span><b>'+money(f.amount-f.received)+'</b></p>').join(""):'<p>No outstanding receivables.</p>';
  const itr=db.clients.filter(c=>active(c)&&c.itr==="Yes");$("pd-itr").innerHTML=itr.length?itr.map(c=>{const ay=$("pi-ay")&&$("pi-ay").value||"";return '<p>'+esc(c.name)+' · '+esc(c.itype||"ITR")+'</p>'}).join(""):'<p>No ITR clients added.</p>';
  }
- function renderAll(){if(!owner())return;load();renderClients();renderGST();renderFees();renderITR();renderDashboard()}
+ function renderAll(){if(!owner())return;renderClients();renderGST();renderFees();renderITR();renderDashboard()}
  function addFee(c,title,amount,date){if(!c||!amount||amount<0)return;db.fees.push({id:"f"+Date.now()+Math.random().toString(16).slice(2),cid:c.id,title,amount:Number(amount),received:0,date:date||today()})}
  function exportBackup(){const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="money-mantra-practice-backup.json";a.click();URL.revokeObjectURL(a.href)}
  function csvExport(){const lines=[["Client","Mobile","GSTIN","PAN","GST type","GST fee","ITR fee","Receivable"],...db.clients.map(c=>[c.name,c.mob,c.gstin,c.pan,c.gtype,c.gfee,c.ifee,feeDue(c)])];const csv=lines.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="money-mantra-practice-clients.csv";a.click();URL.revokeObjectURL(a.href)}
@@ -1674,7 +1679,7 @@ $("l-login").addEventListener("click",async()=>{
   $("pi-ay").onchange=renderITR;
   
  }
- function boot(){if(!$("v-pd"))return;wire();const u=auth();if(u&&owner())renderAll();if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(u=>{if(u&&owner()){wire();renderAll()}else{db={clients:[],fees:[],gst:{},itr:{}}}})}
+ function boot(){if(!$("v-pd"))return;wire();const start=async u=>{if(u&&owner()){wire();await load();renderAll()}else{db={clients:[],fees:[],gst:{},itr:{}};syncReady=false;syncLabel("Sign in with the verified admin account to sync practice data.")}};const u=auth();if(u&&owner())start(u);if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(start)}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
