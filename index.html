@@ -1257,7 +1257,7 @@ function calc(v,st){const mode=v.docType||taxMode(),taxable=mode==="regular",int
  return{inter,lines,...t,mode,gst:t.cgst+t.sgst+t.igst,round:total-sum,total}}
 
 function show(v){["dash","new","set","view","gst","plan","login","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account","adminhome"].forEach(k=>$("v-"+k).classList.toggle("hide",k!==v));
- ["dash","new","set","gst","plan","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("t-"+k).classList.toggle("on",k===v||(v==="view"&&k==="dash")));$("t-ab").classList.toggle("on",["dash","new","view","adminhome"].includes(v));$("t-as").classList.toggle("on",v==="set");$("sendbill").classList.toggle("hide",!(D&&D.admin));document.querySelectorAll("#mmnav details[open]").forEach(d=>d.open=false);const panel=$("v-"+v);if(panel){panel.classList.remove("view-enter");void panel.offsetWidth;panel.classList.add("view-enter")}window.scrollTo({top:0,behavior:"smooth"})}
+ ["dash","new","set","gst","plan","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>{const tab=$("t-"+k);if(tab)tab.classList.toggle("on",k===v||(v==="view"&&k==="dash"))});$("t-ab").classList.toggle("on",["dash","new","view","adminhome"].includes(v));$("t-as").classList.toggle("on",v==="set");$("sendbill").classList.toggle("hide",!(D&&D.admin));document.querySelectorAll("#mmnav details[open]").forEach(d=>d.open=false);const panel=$("v-"+v);if(panel){panel.classList.remove("view-enter");void panel.offsetWidth;panel.classList.add("view-enter")}window.scrollTo({top:0,behavior:"smooth"})}
 function renderAccount(){
  const seller=D&&D.seller?D.seller:{}, mobile=D&&D.mobile?D.mobile:"";
  const fields=[["Account email",D&&D.email?D.email:"Not available"],["Mobile / contact",mobile||"Not added"],["Business name",seller.name||"Not added"],["GSTIN",seller.gstin||"Not added"],["PAN",seller.pan||"Not added"],["Contact",seller.contact||"Not added"],["State",seller.state||"Not added"]];
@@ -1492,7 +1492,7 @@ $("l-login").addEventListener("click",async()=>{
  $("q-svc").addEventListener("click",()=>show("svc"));
  // Admin workspace tabs are only available to the verified owner account.
  const adminTabs={
-  "t-pd":"pd","t-pc":"pc","t-pg":"pg","t-pi":"pi","t-pf":"pf",
+  "t-pd":"pd","t-pg":"pg","t-pi":"pi","t-pf":"pf",
   "t-ab":"adminhome","t-as":"set","t-adm":"adm"
  };
  Object.entries(adminTabs).forEach(([id,view])=>$(id).addEventListener("click",()=>{
