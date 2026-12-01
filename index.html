@@ -1643,7 +1643,7 @@ if(sm)enter(sm);else show("login");
  send.onclick=null;verify.onclick=null;
  send.addEventListener("click",async function(){
   const m=mobile.value.trim();
-  if(!/^[6-9]\\d{9}$/.test(m)){msg.textContent="Enter a valid 10-digit Indian mobile number.";return}
+  if(!/^[6-9]\d{9}$/.test(m)){msg.textContent="Enter a valid 10-digit Indian mobile number.";return}
   send.disabled=true;msg.textContent="Preparing secure verification…";
   try{
    if(!verifier)verifier=new firebase.auth.RecaptchaVerifier("recaptcha-container",{size:"invisible"});
