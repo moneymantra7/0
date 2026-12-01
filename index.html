@@ -383,6 +383,20 @@ html[data-theme="light"] #mmapp{--warn:#b45309}
 #sheet .it th:nth-child(5),#sheet .it td:nth-child(5){width:8%}
 #sheet .it th:nth-child(6),#sheet .it td:nth-child(6){width:9%}
 #sheet .it th:nth-child(7),#sheet .it td:nth-child(7){width:8%}
+
+@media(max-width:700px){
+ #sheet table.invoice-items{display:block;width:100%;border:0;margin-top:7px}
+ #sheet table.invoice-items thead{display:none}
+ #sheet table.invoice-items tbody{display:block;width:100%}
+ #sheet table.invoice-items tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 7px;width:100%;padding:6px;margin:0 0 6px;border:1px solid #bbb;box-sizing:border-box;break-inside:avoid}
+ #sheet table.invoice-items tbody td{display:flex;justify-content:space-between;align-items:flex-start;gap:5px;width:auto!important;min-width:0;border:0!important;padding:2px 1px!important;font-size:9px!important;line-height:1.2;text-align:right!important;overflow-wrap:anywhere}
+ #sheet table.invoice-items tbody td:before{content:attr(data-label);font-weight:700;color:#666;text-align:left;flex:0 0 auto}
+ #sheet table.invoice-items tbody td[data-label="Product / Service"]{grid-column:1/-1;display:block;text-align:left!important;font-weight:700;font-size:10px!important;border-bottom:1px solid #ddd!important;padding-bottom:4px!important;margin-bottom:2px}
+ #sheet table.invoice-items tbody td[data-label="Product / Service"]:before{content:""}
+ #sheet table.invoice-items tfoot{display:block;width:100%}
+ #sheet table.invoice-items tfoot tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:5px;border:1px solid #999}
+ #sheet table.invoice-items tfoot td{display:block;width:auto!important;border:0!important;padding:2px!important;font-size:8.5px!important;text-align:right!important}
+}
 @media(max-width:700px){
  #v-view>.scroll{padding:5px 5px 20px}
  #sheet{width:100%;max-width:100%;min-height:calc((100vw - 10px)*1.414);padding:12px;font-size:10.5px;line-height:1.28;border-radius:2px;box-shadow:0 2px 12px rgba(20,20,35,.12)}
@@ -1277,7 +1291,7 @@ $("save").onclick=()=>{const f=readForm();if(!$("b-name").value.trim()){alert("E
 
 /* ---------- printable invoice ---------- */
 function preview(id,ext){curView=ext?null:id;const v=ext?ext.v:D.inv.find(i=>i.id===id),s=ext?ext.s:D.seller,c=calc(v,s.state),t=v.tr||{},I=c.inter,taxable=c.mode==="regular",f=n=>(+n).toFixed(2),N=Math.max(1,c.lines.length),sp=I?10:11;
- let rows="";for(let i=0;i<N;i++){const l=c.lines[i];rows+=`<tr><td class="c">${i+1}</td><td>${esc(l.desc)} <small style="color:#666">× ${esc(l.qty)} ${esc(l.unit)}</small></td><td class="c">${esc(l.hsn)}</td><td class="r">${l.mrp?f(l.mrp):""}</td><td class="r">${f(l.rate)}</td><td class="r">${f(l.tx)}</td><td class="r">${f(l.da)}</td>${taxable?`<td class="c">${l.gst}</td>${I?`<td class="r">${f(l.g)}</td>`:`<td class="r">${f(l.g/2)}</td><td class="r">${f(l.g/2)}</td>`}`:""}<td class="r">${f(l.tx+l.g)}</td></tr>`}
+ let rows="";for(let i=0;i<N;i++){const l=c.lines[i];rows+=`<tr><td data-label="No." class="c">${i+1}</td><td data-label="Product / Service">${esc(l.desc)} <small style="color:#666">× ${esc(l.qty)} ${esc(l.unit)}</small></td><td data-label="HSN" class="c">${esc(l.hsn)}</td><td data-label="MRP" class="r">${l.mrp?f(l.mrp):""}</td><td data-label="Rate" class="r">${f(l.rate)}</td><td data-label="Taxable" class="r">${f(l.tx)}</td><td data-label="Discount" class="r">${f(l.da)}</td>${taxable?`<td data-label="GST %" class="c">${l.gst}</td>${I?`<td data-label="IGST" class="r">${f(l.g)}</td>`:`<td data-label="CGST" class="r">${f(l.g/2)}</td><td data-label="SGST" class="r">${f(l.g/2)}</td>`}`:""}<td data-label="Total" class="r">${f(l.tx+l.g)}</td></tr>`}
  const H=["SN","Product / Service","HSN","MRP","Rate","Taxable","Discount"].concat(taxable?["GST %"]:[],taxable?(I?["IGST"]:["CGST","SGST"]):[],["Total"]);
  const ft=`<tfoot><tr><td colspan="5" class="r">Column Totals</td><td class="r">${f(c.taxable)}</td><td class="r">${f(c.disc)}</td><td class="c">-</td>${I?`<td class="r">${f(c.igst)}</td>`:`<td class="r">${f(c.cgst)}</td><td class="r">${f(c.sgst)}</td>`}<td class="r">${f(c.taxable+c.gst)}</td></tr></tfoot>`;
  const gs={};c.lines.forEach(l=>gs[l.gst]=(gs[l.gst]||0)+l.g);
@@ -1287,7 +1301,7 @@ function preview(id,ext){curView=ext?null:id;const v=ext?ext.v:D.inv.find(i=>i.i
  <div class="rt"><b>${c.mode==="regular"?"TAX INVOICE":c.mode==="composition"?"BILL OF SUPPLY":"COMMERCIAL INVOICE"}</b><br>Invoice No: <b>${esc(v.no)}</b><br>Date: <b>${dmy(v.date)}</b><br>${v.due?"Due Date: <b>"+dmy(v.due)+"</b><br>":""}Place of Supply: <b>${esc(v.pos)}</b><br>State Code: <b>${SC[v.pos]||""}</b>${v.rc==="Yes"?"<br>Reverse Charge: <b>Yes</b>":""}</div></div>
  <div class="bx"><div><b>Bill To</b><br>${esc(v.buyer.name)}<br>${nl(v.buyer.addr)}${v.buyer.phone?"<br>Phone: "+esc(v.buyer.phone):""}${v.buyer.gstin?"<br>GSTIN: "+esc(v.buyer.gstin):""}</div><div><b>Ship To</b><br>${v.ship?nl(v.ship):"Same as Bill To"}</div></div>
  <div class="bx tp" style="display:flex;padding:10px 12px"><span>Transport: <b>${esc(t.name)}</b></span><span>LR No: <b>${esc(t.lr)}</b></span><span>Vehicle No: <b>${esc(t.veh)}</b></span><span>E-Way Bill No: <b>${esc(t.ewb)}</b></span></div>
- <table class="it"><thead><tr>${H.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody>${ft}</table>
+ <table class="it invoice-items"><thead><tr>${H.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody>${ft}</table>
  <div class="b3"><div><b>Bank Details</b><br>${nl(s.bank)||"-"}${s.qr?`<div style="text-align:center;margin-top:6px"><img src="${s.qr}" alt="Payment QR" style="max-width:140px;max-height:140px"></div>`:""}${s.upi?`<div style="text-align:center;margin-top:4px">UPI ID: ${esc(s.upi)}</div>`:""}</div>
  ${taxable?`<div><b>GST Summary</b><table class="it" style="margin-top:6px"><thead><tr>${(I?["Rate","IGST","Total"]:["Rate","CGST","SGST","Total"]).map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${gsr}</tbody></table></div>`:""}<div><div class="kv" style="margin-top:8px"><span>Amount in Words</span><span style="text-align:right;max-width:60%">${words(c.total)} Only</span></div></div>
  <div><div class="kv"><span>Taxable</span><span>${f(c.taxable)}</span></div><div class="kv"><span>Discounts</span><span>${f(c.disc)}</span></div>${taxable?`<div class="kv"><span>GST</span><span>${f(c.gst)}</span></div>`:""}<div class="kv g"><span>Grand Total</span><span>${f(c.taxable+c.gst)}</span></div><div class="kv"><span>Round Off</span><span>${f(c.round)}</span></div><div class="kv g"><span>Rounded Total</span><span>${f(c.total)}</span></div></div></div>
