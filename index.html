@@ -1472,6 +1472,30 @@ $("l-login").addEventListener("click",async()=>{
  $("l-reset").addEventListener("click",async()=>{const email=loginEmail();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){lmsg("Enter your email address first.");return}try{await mmAuth.sendPasswordResetEmail(email);lmsg("Password reset email sent. Check your inbox.");}catch(e){lmsg(e.message||"Could not send the reset email.");}});
  $("logout").addEventListener("click",async()=>{try{localStorage.removeItem("mm_auth_started_at");await mmAuth.signOut();}catch(e){lmsg(e.message||"Could not log out.");}});
  $("t-co").addEventListener("click",()=>{renderDash();show("dash")});
+ // Restore navigation for every customer workspace section.
+ const customerTabs={
+  "t-dues":()=>show("dues"),
+  "t-svc":()=>show("svc"),
+  "t-my":()=>show("my"),
+  "t-ms":()=>show("ms")
+ };
+ Object.entries(customerTabs).forEach(([id,fn])=>$(id).addEventListener("click",fn));
+ // Dashboard shortcuts must open the same destination as the main tabs.
+ $("q-new").addEventListener("click",()=>newInv());
+ $("q-due").addEventListener("click",()=>show("dues"));
+ $("q-svc").addEventListener("click",()=>show("svc"));
+ // Admin workspace tabs are only available to the verified owner account.
+ const adminTabs={
+  "t-pd":"pd","t-pc":"pc","t-pg":"pg","t-pi":"pi","t-pf":"pf",
+  "t-am":"am","t-ab":"dash","t-as":"set","t-adm":"adm"
+ };
+ Object.entries(adminTabs).forEach(([id,view])=>$(id).addEventListener("click",()=>{
+  if(!D||!D.admin)return;
+  if(view==="dash")renderDash();
+  if(view==="set")fillSet();
+  show(view);
+ }));
+
  $("t-users").addEventListener("click",()=>{if(D&&D.admin){show("users");if(typeof renderUsers==="function")renderUsers()}});
  let expiryTimer=null;
  mmAuth.onAuthStateChanged(async user=>{
