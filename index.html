@@ -494,12 +494,13 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 <div class="mmmain">
 
 <div id="v-login" class="hide"><div class="glass card" style="max-width:420px;margin:30px auto"><h2>Log in or create account</h2>
- <label>Mobile number<input id="l-mob" inputmode="numeric" maxlength="10" placeholder="10-digit number"></label>
- <div id="recaptcha-container"></div>
- <button class="pri" id="l-send" type="button" style="margin-top:12px">Send OTP</button>
- <label id="l-otp-wrap" class="hide" style="margin-top:12px">SMS verification code<input id="l-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit OTP"></label>
- <button class="pri hide" id="l-verify" type="button" style="margin-top:12px">Verify and continue</button>
- <p id="l-msg" class="unpaid"></p><p style="color:var(--mute);font-size:13px">We’ll send a one-time password to your mobile number. Your verified number is your account login.</p></div></div>
+ <label>Email address<input id="l-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+ <label style="margin-top:12px">Password<input id="l-pass" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters"></label>
+ <button class="pri" id="l-login" type="button" style="margin-top:14px;width:100%">Log in</button>
+ <button id="l-register" type="button" style="margin-top:9px;width:100%">Create new account</button>
+ <button id="l-reset" type="button" style="margin-top:9px;width:100%">Forgot password?</button>
+ <p id="l-msg" class="unpaid" aria-live="polite"></p>
+ <p style="color:var(--mute);font-size:13px">Use your email address and password to access your Money Mantra account. New users can create an account here.</p></div></div>
 
 <div id="v-adm" class="hide"><p id="a-msg" class="unpaid"></p><div class="stats" id="a-stats"></div>
  <div class="glass card"><h2>Revenue, last 6 months</h2><div id="a-chart"></div></div>
@@ -1119,7 +1120,7 @@ const STATES="Andaman & Nicobar Islands,Andhra Pradesh,Arunachal Pradesh,Assam,B
 const $=id=>document.getElementById(id);
 let D=null,KEY=null;
 const fresh=()=>({seller:{state:"West Bengal",prefix:"INV"},inv:[],targets:{}});
-function loadUser(m){KEY="gstdesk_"+m;D=fresh();try{let r=localStorage.getItem(KEY);if(!r){r=localStorage.getItem("gstdesk");if(r)localStorage.removeItem("gstdesk")}if(r)D=Object.assign(D,JSON.parse(r));localStorage.setItem("gstdesk_session",m)}catch(e){}D.mobile=m}
+function loadUser(identity,email){KEY="gstdesk_"+identity;D=fresh();try{let r=localStorage.getItem(KEY);if(!r){r=localStorage.getItem("gstdesk");if(r)localStorage.removeItem("gstdesk")}if(r)D=Object.assign(D,JSON.parse(r));localStorage.setItem("gstdesk_session",identity)}catch(e){}D.email=email||D.email||"";D.mobile=D.mobile||""}
 const save=()=>{if(!KEY)return;try{D._updatedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(D,(k,v)=>k==="admin"?undefined:v))}catch(e){alert("Storage is full. Use a smaller logo or QR image.")}push()}
 let UID=null,_pt=null;const ADMIN="9093658832";
 function cloudSnapshot(){const x=JSON.parse(JSON.stringify(D,(k,v)=>k==="admin"?undefined:v));if(x.seller){delete x.seller.logo;delete x.seller.qr}return x}
@@ -1145,7 +1146,7 @@ function show(v){["dash","new","set","view","gst","plan","login","adm","co","due
  ["dash","new","set","gst","plan","adm","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("t-"+k).classList.toggle("on",k===v||(v==="view"&&k==="dash")));$("t-ab").classList.toggle("on",["dash","new","view"].includes(v));$("t-as").classList.toggle("on",v==="set");$("sendbill").classList.toggle("hide",!(D&&D.admin));window.scrollTo(0,0)}
 function renderAccount(){
  const seller=D&&D.seller?D.seller:{}, mobile=D&&D.mobile?D.mobile:"";
- const fields=[["Account mobile",mobile],["Business name",seller.name||"Not added"],["GSTIN",seller.gstin||"Not added"],["PAN",seller.pan||"Not added"],["Contact",seller.contact||"Not added"],["State",seller.state||"Not added"]];
+ const fields=[["Account email",D&&D.email?D.email:"Not available"],["Mobile / contact",mobile||"Not added"],["Business name",seller.name||"Not added"],["GSTIN",seller.gstin||"Not added"],["PAN",seller.pan||"Not added"],["Contact",seller.contact||"Not added"],["State",seller.state||"Not added"]];
  $("account-profile").innerHTML=fields.map(([k,v])=>'<div class="stat"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>').join("");
  const key="mm_saved_calcs_"+mobile;let items=[];try{items=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
  $("account-empty").hidden=items.length>0;
@@ -1318,42 +1319,44 @@ $("activate").onclick=async()=>{const ref=$("ref").value.trim().toUpperCase(),vi
  $("ref").value="";$("payBox").classList.add("hide");pick=null;renderPlan();
  if(ok)alert("UTR shared. Your plan starts once admin approves it.");else{alert("Could not reach the server from this view. WhatsApp will open so you can send the UTR to admin.");window.open("https://wa.me/91"+ADMIN+"?text="+encodeURIComponent(`UTR ${ref} (${via}) for ${r.plan} plan ₹${r.amt}. My mobile: ${D.mobile}`),"_blank")}};
 
-/* ---------- Firebase Phone Authentication ---------- */
+/* ---------- Firebase Email + Password Authentication ---------- */
 const lmsg=t=>$("l-msg").textContent;
-let mmConfirmation=null,mmVerifier=null;
-async function sendLoginOtp(){
- const m=$("l-mob").value.trim();
- if(!/^[6-9]\d{9}$/.test(m)){lmsg("Enter a valid 10-digit Indian mobile number.");return}
- try{
-  $("l-send").disabled=true;lmsg("Preparing secure verification…");
-  if(!mmVerifier)mmVerifier=new firebase.auth.RecaptchaVerifier("recaptcha-container",{size:"invisible"});
-  await mmVerifier.render();
-  mmConfirmation=await mmAuth.signInWithPhoneNumber("+91"+m,mmVerifier);
-  $("l-otp-wrap").classList.remove("hide");$("l-verify").classList.remove("hide");
-  $("l-otp").focus();lmsg("OTP sent. Check your SMS and enter the 6-digit code.");
- }catch(e){lmsg(e.message||"Could not send OTP. Check Firebase Phone sign-in and authorised domains.");if(mmVerifier){try{mmVerifier.clear()}catch(x){}mmVerifier=null}}
- finally{$("l-send").disabled=false}
-}
-async function verifyLoginOtp(){
- const code=$("l-otp").value.trim();
- if(!mmConfirmation){lmsg("Send an OTP first.");return}
- if(!/^\d{6}$/.test(code)){lmsg("Enter the 6-digit OTP.");return}
- try{$("l-verify").disabled=true;lmsg("Verifying…");await mmConfirmation.confirm(code);lmsg("Mobile verified. Opening your account…")}
- catch(e){lmsg(e.message||"OTP verification failed. Check the code and try again.")}
- finally{$("l-verify").disabled=false}
-}
-$("l-send").onclick=sendLoginOtp;$("l-verify").onclick=verifyLoginOtp;
+const loginEmail=()=>$("l-email").value.trim().toLowerCase();
+const loginPassword=()=>$("l-pass").value;
+$("l-login").addEventListener("click",async()=>{
+ const email=loginEmail(),password=loginPassword();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){lmsg("Enter a valid email address.");return}
+ if(!password){lmsg("Enter your password.");return}
+ $("l-login").disabled=true;lmsg("Signing in…");
+ try{await mmAuth.signInWithEmailAndPassword(email,password)}
+ catch(e){lmsg(e.code==="auth/user-not-found"?"No account found. Choose Create new account.":e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"Incorrect email or password.":e.message||"Could not sign in.")}
+ finally{$("l-login").disabled=false}
+});
+$("l-register").addEventListener("click",async()=>{
+ const email=loginEmail(),password=loginPassword();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){lmsg("Enter a valid email address.");return}
+ if(password.length<6){lmsg("Password must be at least 6 characters.");return}
+ $("l-register").disabled=true;lmsg("Creating your account…");
+ try{await mmAuth.createUserWithEmailAndPassword(email,password);lmsg("Account created successfully.")}
+ catch(e){lmsg(e.code==="auth/email-already-in-use"?"This email already has an account. Please log in.":e.code==="auth/weak-password"?"Choose a stronger password (at least 6 characters).":e.message||"Could not create account.")}
+ finally{$("l-register").disabled=false}
+});
+$("l-reset").addEventListener("click",async()=>{
+ const email=loginEmail();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){lmsg("Enter your email address first.");return}
+ try{await mmAuth.sendPasswordResetEmail(email);lmsg("Password reset email sent. Check your inbox and spam folder.")}
+ catch(e){lmsg(e.message||"Could not send password reset email.")}
+});
 mmAuth.onAuthStateChanged(async user=>{
  if(!user){show("login");return}
- const phone=user.phoneNumber||"",m=phone.replace(/^\+91/,"");
- if(!m){lmsg("Your Firebase account does not have a verified phone number.");return}
+ if(!user.email){await mmAuth.signOut();show("login");lmsg("Please sign in using email and password.");return}
  UID=user.uid;
- if(m===ADMIN)enterAdmin();else await enter(m);
+ await enter(user.email);
 });
 async function syncGatewayPlan(){try{if(!CONFIG.PAYMENT_API_URL||!mmAuth.currentUser)return;const token=await mmAuth.currentUser.getIdToken(),r=await fetch(CONFIG.PAYMENT_API_URL+"/status",{headers:{Authorization:"Bearer "+token}});if(!r.ok)return;const d=await r.json();if(d.subscription&&d.subscription.status==="active"){D.sub={plan:d.subscription.plan||"Paid plan",until:(d.subscription.ends_at||"").slice(0,10)};save()}D.gatewayPayments=d.payments||[]}catch(e){}}
 window.mmRefreshGatewayPlan=syncGatewayPlan;
 async function syncPlan(){try{const db=await window.claude.use("db");if(db&&UID){const c=await db.doc("config/pay").get();D.cfg=c.exists?c.data():{};const s=await db.doc("plans/"+UID).get();if(s.exists){const d=s.data();D.done=d.done||[];D.rej=d.rej||[];if(d.status==="active")D.sub={plan:d.plan||"Plan",until:d.until};else if(d.status==="inactive")D.sub={plan:d.plan||"Plan",until:d.until||"",off:true};save()}}}catch(e){}await syncGatewayPlan()}
-async function enter(m){if(m===ADMIN){show("login");return}loadUser(m);$("who").textContent=m;["who","logout"].forEach(i=>$(i).classList.remove("hide"));$("mmnav").classList.remove("hide");
+async function enter(email){loadUser("uid_"+UID,email);$("who").textContent=email;["who","logout"].forEach(i=>$(i).classList.remove("hide"));$("mmnav").classList.remove("hide");
  try{const u=await window.claude.use("user");UID=u&&await u.id()}catch(e){}await pullNow();await syncPlan();document.querySelectorAll("#mmnav button").forEach(b=>b.classList.toggle("hide",b.classList.contains("adm")));push();
  if(!D.seller.gstin){fillSet();show("set");$("setmsg").textContent="Start by adding your business details."}else{renderCo();show("co")}}
 $("logout").onclick=async()=>{try{localStorage.removeItem("gstdesk_session")}catch(e){}D=null;KEY=null;UID=null;try{await mmAuth.signOut()}catch(e){}["who","logout","mmnav"].forEach(i=>$(i).classList.add("hide"));show("login")};
@@ -1628,43 +1631,11 @@ $("sendbill").onclick=async()=>{const v=D.inv.find(i=>i.id===curView);if(!v)retu
  const s=D.seller,c=calc(v),id="b"+Date.now();
  try{await MM_DB.wr("bills/"+m+"/"+id,{v,s:{name:s.name,gstin:s.gstin,pan:s.pan,addr:s.addr,contact:s.contact,state:s.state,logo:s.logo,qr:s.qr,upi:s.upi,bank:s.bank}});await cSend(m,"a","Bill "+v.no+" for "+inr(c.total),{bill:{id,no:v.no,total:c.total}});alert("Bill sent to "+m+" in chat.")}catch(e){alert("The bill could not be sent. Check your connection.")}};
 $("logout").addEventListener("click",()=>{clearInterval(chatT);chatSel=null;billCtx=null;["ms-box","am-box","am-list"].forEach(i=>{$(i).innerHTML="";$(i).dataset.n=""});$("am-chat").classList.add("hide")});
-let sm=null;try{sm=localStorage.getItem("gstdesk_session")}catch(e){}
-if(sm)enter(sm);else show("login");
+try{localStorage.removeItem("gstdesk_session")}catch(e){}
+show("login");
 })();
 </script>
-<script>
-/* Independent OTP button binding: keeps login usable if the billing-app script's
-   original click-property binding is interrupted by another runtime error. */
-(function(){
- const send=document.getElementById("l-send"),verify=document.getElementById("l-verify");
- if(!send||!verify||!window.firebase||!firebase.auth)return;
- const msg=document.getElementById("l-msg"),mobile=document.getElementById("l-mob"),otp=document.getElementById("l-otp");
- const otpWrap=document.getElementById("l-otp-wrap");let confirmation=null,verifier=null;
- send.onclick=null;verify.onclick=null;
- send.addEventListener("click",async function(){
-  const m=mobile.value.trim();
-  if(!/^[6-9]\d{9}$/.test(m)){msg.textContent="Enter a valid 10-digit Indian mobile number.";return}
-  send.disabled=true;msg.textContent="Preparing secure verification…";
-  try{
-   if(!verifier)verifier=new firebase.auth.RecaptchaVerifier("recaptcha-container",{size:"invisible"});
-   await verifier.render();
-   confirmation=await firebase.auth().signInWithPhoneNumber("+91"+m,verifier);
-   otpWrap.classList.remove("hide");verify.classList.remove("hide");otp.focus();
-   msg.textContent="OTP sent. Check your SMS and enter the 6-digit code.";
-  }catch(e){msg.textContent=e&&e.message?e.message:"Could not send OTP. Please check Firebase Phone sign-in and authorised domains.";
-   if(verifier){try{verifier.clear()}catch(_){}verifier=null;}}
-  finally{send.disabled=false;}
- });
- verify.addEventListener("click",async function(){
-  const code=otp.value.trim();if(!confirmation){msg.textContent="Send an OTP first.";return}
-  if(!/^\\d{6}$/.test(code)){msg.textContent="Enter the 6-digit OTP.";return}
-  verify.disabled=true;msg.textContent="Verifying…";
-  try{await confirmation.confirm(code);msg.textContent="Mobile verified. Reloading your account…";location.reload();}
-  catch(e){msg.textContent=e&&e.message?e.message:"OTP verification failed. Check the code and try again.";}
-  finally{verify.disabled=false;}
- });
-})();
-</script>
+
 <script>
 (function(){
 var app=document.getElementById("mmapp"),site=document.getElementById("top"),link=document.getElementById("navapp"),
