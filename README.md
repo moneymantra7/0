@@ -17,20 +17,23 @@ This folder holds three ways to run the same app (website, billing app, admin pr
 
 ## 2. Firebase setup (required for accounts and cloud features)
 
-The website is configured for Firebase project `money-mantra-e4214`. The browser Firebase config is public by design; never add a service-account JSON file, Admin SDK private key, or other server secret to this repository.
+The website is configured for Firebase project `money-mantra-e4214`. The browser Firebase config is public by design; never add a service-account JSON file, Admin SDK private key, or other server secret to this repository. The admin UI and database rules recognize the verified owner email `konbhai82@gmail.com` (and retain the existing verified phone admin claim).
 
-1. In Firebase Console, open **Authentication > Sign-in method** and enable **Phone**.
-2. In **Authentication > Settings > Authorized domains**, add `moneymantra7.github.io`. Add `localhost` only for local testing.
-3. In **Realtime Database > Rules**, publish the contents of `database.rules.json`.
-4. In **Storage > Rules**, publish the contents of `storage.rules` if Storage is enabled.
-5. In **Project settings > Your apps**, confirm the web app matches the configuration in `index.html`.
-6. In Google Cloud Console, restrict the browser API key to the required website referrers and Firebase APIs.
+1. In Firebase Console, open **Authentication > Sign-in method** and enable **Email/Password** for account registration. The legacy Phone provider may remain enabled for existing accounts. Verify the owner email `konbhai82@gmail.com`; the admin dashboard requires a verified owner token.
+2. In **Authentication > Settings > Authorized domains**, add the preview host `money-mantra-preview.pages.dev` (and any custom preview domain you use).
+3. Keep `moneymantra7.github.io` if that host is still used; add `localhost` only for local testing.
+4. In **Realtime Database > Rules**, publish the contents of `database.rules.json`.
+5. In **Storage > Rules**, publish the contents of `storage.rules` if Storage is enabled.
+6. In **Project settings > Your apps**, confirm the web app matches the configuration in `index.html`.
+7. In Google Cloud Console, restrict the browser API key to the required website referrers and Firebase APIs.
 
 ### Authentication and data access
 
-- Sign-in uses Firebase Phone Authentication with SMS OTP; the old four-digit PIN login is removed.
-- The administrator account is the verified phone number ending in **8832**. Admin access is granted by the database rules only after Firebase Phone Authentication verifies that number.
+- Sign-in and registration use Firebase Email/Password Authentication.
+- The admin dashboard is restricted to the verified owner email `konbhai82@gmail.com`; Realtime Database rules also retain the existing verified phone admin claim ending in **8832**.
 - Realtime Database requests include the signed-in user's Firebase ID token. The rules deny unauthenticated access and isolate client records, chat, and bills by account.
+- New registrations and later sign-ins upsert `/users/{Firebase Auth UID}` with email, name, registration time, status, and last-seen time. The admin Users tab loads this directory and merges known legacy `/clients/{UID}` records on every open.
+- The browser cannot enumerate Firebase Authentication accounts or read their disabled/enabled flag. Existing users are added when they next sign in; older synced client records appear as legacy rows. A complete one-time backfill of Auth-only accounts and authoritative status needs a trusted Firebase Admin SDK function or owner-run migration. Legacy records with no creation timestamp show that the date was not recorded.
 - Existing local invoices remain in the browser on the device where they were created. Old PIN records and legacy plan records are not automatically migrated to Firebase Authentication UIDs.
 - Saved calculator results are still stored locally in this release. Firebase Storage rules are prepared for per-user files, but document upload/download UI is a separate implementation step.
 - Do not switch the database to public read/write rules. Never store GST/ITR portal passwords or other credentials in Realtime Database.

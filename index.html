@@ -522,12 +522,13 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
 </div></header>
 
 <div id="mmapp" hidden><div class="wrap">
-<div id="mmnav" class="glass hide"><button id="t-co" class="on">Dashboard</button><button id="t-dash">Invoices</button><button id="t-new">New bill</button><button id="t-dues">Receivable &amp; payable</button><button id="t-svc">Our services</button><button id="t-my">My services</button><button id="t-ms">Messages</button><button id="t-gst">GSTR-1</button><button id="t-plan">Plans</button><button id="t-set">Business</button><button id="t-account">My account</button><button id="t-pd" class="adm hide">Practice</button><button id="t-pc" class="adm hide">Clients</button><button id="t-pg" class="adm hide">GST filing</button><button id="t-pi" class="adm hide">ITR filing</button><button id="t-pf" class="adm hide">Fees</button><button id="t-am" class="adm hide">Messages</button><button id="t-ab" class="adm hide">My bills</button><button id="t-as" class="adm hide">My business</button><button id="t-adm" class="adm hide">App users</button></div>
+<div id="mmnav" class="glass hide"><button id="t-co" class="on">Dashboard</button><button id="t-dash">Invoices</button><button id="t-new">New bill</button><button id="t-dues">Receivable &amp; payable</button><button id="t-svc">Our services</button><button id="t-my">My services</button><button id="t-ms">Messages</button><button id="t-gst">GSTR-1</button><button id="t-plan">Plans</button><button id="t-set">Business</button><button id="t-account">My account</button><button id="t-pd" class="adm hide">Practice</button><button id="t-pc" class="adm hide">Clients</button><button id="t-pg" class="adm hide">GST filing</button><button id="t-pi" class="adm hide">ITR filing</button><button id="t-pf" class="adm hide">Fees</button><button id="t-am" class="adm hide">Messages</button><button id="t-ab" class="adm hide">My bills</button><button id="t-as" class="adm hide">My business</button><button id="t-adm" class="adm hide">Plans &amp; revenue</button><button id="t-users" class="adm hide">Users</button></div>
 <div class="mm-platform glass card"><div><b>Money Mantra on every device</b><p>Use the responsive web app now. Native app downloads will be added here when ready.</p></div><div class="mm-platform-links"><a href="#app">Open Web App</a><span>Android · Coming Soon</span><span>iOS · Coming Soon</span></div></div>
 <div class="mmmain">
 
 <div id="v-login" class="hide"><div class="glass card" style="max-width:420px;margin:30px auto"><h2>Log in or create account</h2>
- <label>Email address<input id="l-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+ <label style="margin-top:12px">Name (for new accounts)<input id="l-name" type="text" autocomplete="name" maxlength="120" placeholder="Your name"></label>
+  <label style="margin-top:12px">Email address<input id="l-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
  <label style="margin-top:12px">Password<input id="l-pass" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters"></label>
  <button class="pri" id="l-login" type="button" style="margin-top:14px;width:100%">Log in</button>
  <button id="l-register" type="button" style="margin-top:9px;width:100%">Create new account</button>
@@ -543,6 +544,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
  <div class="row" style="margin-top:12px"><button class="pri" id="a-on">Activate plan</button><button id="a-off">Deactivate plan</button></div></div>
  <div class="glass card"><h2>Payment details shown to customers</h2><div class="grid"><label>UPI ID<input id="ad-upi" placeholder="name@bank"></label><label>Bank transfer details<textarea id="a-bank" rows="3" placeholder="Account name, A/c no., IFSC, bank"></textarea></label></div><button class="pri" id="a-saveset" style="margin-top:10px">Save payment details</button></div></div>
 
+ <div id="v-users" class="hide"><div class="glass card"><div class="row" style="justify-content:space-between"><div><h2 style="margin-bottom:4px">Registered users</h2><p id="users-note" style="margin:0;color:var(--mute);font-size:13px">Users are refreshed whenever this tab opens.</p></div><button id="users-refresh" type="button">Refresh</button></div><div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Registered</th><th>Account status</th></tr></thead><tbody id="users-list"><tr><td colspan="4">Open this tab to load users.</td></tr></tbody></table></div></div></div>
 <div id="v-ms" class="hide"><div class="glass card"><h2>Chat with Money Mantra</h2><p id="ms-note" class="unpaid hide" style="font-size:13px"></p><div id="ms-box"></div><div class="row"><input id="ms-in" placeholder="Type your message" style="flex:1;min-width:180px"><button class="pri" id="ms-send">Send</button></div><p style="margin:12px 0 0;font-size:13px;color:var(--muted)">Please do not send passwords or OTPs in chat. For urgent matters use <a id="ms-wa" href="#" target="_blank" rel="noopener" style="color:var(--green)">WhatsApp</a>.</p></div></div>
 
 <div id="v-am" class="hide"><p id="am-note" class="unpaid hide" style="font-size:13px"></p>
@@ -1176,8 +1178,8 @@ function calc(v,st){const mode=v.docType||taxMode(),taxable=mode==="regular",int
  const sum=t.taxable+t.cgst+t.sgst+t.igst,total=Math.round(sum);
  return{inter,lines,...t,mode,gst:t.cgst+t.sgst+t.igst,round:total-sum,total}}
 
-function show(v){["dash","new","set","view","gst","plan","login","adm","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("v-"+k).classList.toggle("hide",k!==v));
- ["dash","new","set","gst","plan","adm","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("t-"+k).classList.toggle("on",k===v||(v==="view"&&k==="dash")));$("t-ab").classList.toggle("on",["dash","new","view"].includes(v));$("t-as").classList.toggle("on",v==="set");$("sendbill").classList.toggle("hide",!(D&&D.admin));window.scrollTo(0,0)}
+function show(v){["dash","new","set","view","gst","plan","login","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("v-"+k).classList.toggle("hide",k!==v));
+ ["dash","new","set","gst","plan","adm","users","co","dues","svc","my","pd","pc","pg","pi","pf","ms","am","account"].forEach(k=>$("t-"+k).classList.toggle("on",k===v||(v==="view"&&k==="dash")));$("t-ab").classList.toggle("on",["dash","new","view"].includes(v));$("t-as").classList.toggle("on",v==="set");$("sendbill").classList.toggle("hide",!(D&&D.admin));window.scrollTo(0,0)}
 function renderAccount(){
  const seller=D&&D.seller?D.seller:{}, mobile=D&&D.mobile?D.mobile:"";
  const fields=[["Account email",D&&D.email?D.email:"Not available"],["Mobile / contact",mobile||"Not added"],["Business name",seller.name||"Not added"],["GSTIN",seller.gstin||"Not added"],["PAN",seller.pan||"Not added"],["Contact",seller.contact||"Not added"],["State",seller.state||"Not added"]];
@@ -1369,11 +1371,11 @@ $("l-login").addEventListener("click",async()=>{
  finally{$("l-login").disabled=false}
 });
 $("l-register").addEventListener("click",async()=>{
- const email=loginEmail(),password=loginPassword();
+ const email=loginEmail(),password=loginPassword(),name=$("l-name").value.trim().slice(0,120);
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){lmsg("Enter a valid email address.");return}
  if(password.length<6){lmsg("Password must be at least 6 characters.");return}
  $("l-register").disabled=true;lmsg("Creating your account…");
- try{await mmAuth.createUserWithEmailAndPassword(email,password);lmsg("Account created successfully.")}
+ try{const cred=await mmAuth.createUserWithEmailAndPassword(email,password);if(name)await cred.user.updateProfile({displayName:name});await syncUserProfile(cred.user,name);$("l-name").value="";lmsg("Account created successfully.")}
  catch(e){lmsg(e.code==="auth/email-already-in-use"?"This email already has an account. Please log in.":e.code==="auth/weak-password"?"Choose a stronger password (at least 6 characters).":e.message||"Could not create account.")}
  finally{$("l-register").disabled=false}
 });
@@ -1393,13 +1395,18 @@ async function syncGatewayPlan(){try{if(!CONFIG.PAYMENT_API_URL||!mmAuth.current
 window.mmRefreshGatewayPlan=syncGatewayPlan;
 async function syncPlan(){try{const db=await window.claude.use("db");if(db&&UID){const c=await db.doc("config/pay").get();D.cfg=c.exists?c.data():{};const s=await db.doc("plans/"+UID).get();if(s.exists){const d=s.data();D.done=d.done||[];D.rej=d.rej||[];if(d.status==="active")D.sub={plan:d.plan||"Plan",until:d.until};else if(d.status==="inactive")D.sub={plan:d.plan||"Plan",until:d.until||"",off:true};save()}}}catch(e){}await syncGatewayPlan()}
 const ADMIN_EMAIL="konbhai82@gmail.com";
-async function enter(email){loadUser("uid_"+UID,email);const isOwner=String(email||"").trim().toLowerCase()===ADMIN_EMAIL;D.admin=isOwner?1:0;if(isOwner)D.mobile=ADMIN;$("who").textContent=isOwner?"Owner · "+ADMIN_EMAIL:email;["who","logout"].forEach(i=>$(i).classList.remove("hide"));$("mmnav").classList.remove("hide");
+ const isAdminUser=user=>!!user&&String(user.email||"").trim().toLowerCase()===ADMIN_EMAIL&&user.emailVerified===true;
+ async function syncUserProfile(user,preferredName){if(!user||!user.uid||!user.email)throw new Error("A signed-in email account is required.");const db=await window.claude.use("db"),path="users/"+user.uid,oldSnap=await db.doc(path).get(),old=oldSnap.exists?oldSnap.data():{},created=Date.parse(user.metadata&&user.metadata.creationTime||"");const rec={uid:user.uid,email:user.email,name:String(preferredName||user.displayName||old.name||user.email.split("@")[0]).trim().slice(0,120),registeredAt:Number(old.registeredAt)|| (Number.isFinite(created)?created:Date.now()),status:"registered",lastSeenAt:Date.now()};await db.doc(path).set(rec);return rec;}
+async function enter(email){loadUser("uid_"+UID,email);const isOwner=isAdminUser(mmAuth.currentUser)&&String(email||"").trim().toLowerCase()===ADMIN_EMAIL;D.admin=isOwner?1:0;if(isOwner)D.mobile=ADMIN;$("who").textContent=isOwner?"Owner · "+ADMIN_EMAIL:email;["who","logout"].forEach(i=>$(i).classList.remove("hide"));$("mmnav").classList.remove("hide");
  try{const u=await window.claude.use("user");UID=u&&await u.id()}catch(e){}
  if(isOwner){document.querySelectorAll("#mmnav button").forEach(b=>b.classList.toggle("hide",!b.classList.contains("adm")));renderPD();show("pd");return}
  await pullNow();await syncPlan();document.querySelectorAll("#mmnav button").forEach(b=>b.classList.toggle("hide",b.classList.contains("adm")));push();
  if(!D.seller.gstin){fillSet();show("set");$("setmsg").textContent="Start by adding your business details."}else{renderCo();show("co")}}
 $("logout").onclick=async()=>{try{localStorage.removeItem("gstdesk_session")}catch(e){}D=null;KEY=null;UID=null;try{await mmAuth.signOut()}catch(e){}["who","logout","mmnav"].forEach(i=>$(i).classList.add("hide"));show("login")};
 $("t-adm").onclick=()=>{renderAdm();show("adm")};
+ $("t-users").onclick=()=>{renderUsers();show("users")};
+ $("users-refresh").onclick=renderUsers;
+ async function renderUsers(){if(!adm()||!isAdminUser(mmAuth.currentUser))return;const body=$("users-list"),note=$("users-note");body.innerHTML="<tr><td colspan='4'>Loading registered users…</td></tr>";note.textContent="Refreshing the user directory…";try{const [u,c]=await Promise.all([MM_DB.rd("users"),MM_DB.rd("clients")]),rows=new Map();Object.entries(u||{}).forEach(([id,v])=>rows.set(id,{id,...v,legacy:false}));Object.entries(c||{}).forEach(([id,v])=>{if(!rows.has(id))rows.set(id,{id,uid:id,email:v.email||"",name:v.name||"",registeredAt:v.registeredAt||v.createdAt||v.created||0,status:"legacy",legacy:true})});const L=[...rows.values()].sort((a,b)=>(Number(b.registeredAt)||0)-(Number(a.registeredAt)||0)||String(a.email||a.id).localeCompare(String(b.email||b.id)));body.innerHTML=L.map(v=>{const raw=v.registeredAt||v.createdAt,date=typeof raw==="number"?raw:Date.parse(raw||""),dt=Number.isFinite(date)&&date?new Date(date).toLocaleDateString():"Not recorded (existing account)";const state=v.legacy?"Existing account · details incomplete":v.status==="registered"?"Registered":"Unknown";return`<tr><td>${esc(v.name||"Name not available")}</td><td>${esc(v.email||"Email not recorded")}</td><td>${esc(dt)}</td><td>${esc(state)}</td></tr>`}).join("")||"<tr><td colspan='4'>No registered users have synchronized yet.</td></tr>";note.textContent=L.length+" user record(s). Existing Firebase Auth users appear after their next sign-in; account enablement status requires a trusted Firebase Admin SDK sync."}catch(e){body.innerHTML="<tr><td colspan='4'>Could not load users. Check the Firebase Realtime Database rules.</td></tr>";note.textContent="Users could not be refreshed.";console.error("Could not load registered users",e)}}
 function enterAdmin(){KEY="gstdesk_"+ADMIN;D=fresh();try{const r=localStorage.getItem(KEY);if(r)D=Object.assign(D,JSON.parse(r))}catch(e){}D.admin=1;D.mobile=ADMIN;$("who").textContent="Admin";["who","logout"].forEach(i=>$(i).classList.remove("hide"));$("mmnav").classList.remove("hide");document.querySelectorAll("#mmnav button").forEach(b=>b.classList.toggle("hide",!b.classList.contains("adm")));renderPD();show("pd")}
 let CL=[],PL={};
 async function renderAdm(){$("a-msg").textContent="";let db=null;try{db=await window.claude.use("db")}catch(e){}

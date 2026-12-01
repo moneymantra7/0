@@ -3,23 +3,23 @@
     ".read": false,
     ".write": false,
     "clients": {
-      ".read": "auth != null && auth.token.phone_number == '+919093658832'",
+      ".read": "auth != null && (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true))",
       "$uid": {
-        ".read": "auth != null && (auth.uid == $uid || auth.token.phone_number == '+919093658832')",
-        ".write": "auth != null && (auth.uid == $uid || auth.token.phone_number == '+919093658832')"
+        ".read": "auth != null && (auth.uid == $uid || (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true)))",
+        ".write": "auth != null && (auth.uid == $uid || (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true)))"
       }
     },
     "plans": {
-      ".read": "auth != null && auth.token.phone_number == '+919093658832'",
+      ".read": "auth != null && (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true))",
       "$uid": {
-        ".read": "auth != null && (auth.uid == $uid || auth.token.phone_number == '+919093658832')",
-        ".write": "auth != null && auth.token.phone_number == '+919093658832'"
+        ".read": "auth != null && (auth.uid == $uid || (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true)))",
+        ".write": "auth != null && (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true))"
       }
     },
     "config": {
       "pay": {
         ".read": "auth != null",
-        ".write": "auth != null && auth.token.phone_number == '+919093658832'"
+        ".write": "auth != null && (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true))"
       }
     },
     "pins": {
@@ -28,28 +28,36 @@
     },
     "chat": {
       "$mobile": {
-        ".read": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')",
-        ".write": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')"
+        ".read": "auth != null && (auth.token.phone_number == '+91' + $mobile || (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true)))",
+        ".write": "auth != null && (auth.token.phone_number == '+91' + $mobile || (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true)))"
       }
     },
     "chatm": {
-      ".read": "auth != null && auth.token.phone_number == '+919093658832'",
+      ".read": "auth != null && (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true))",
       "$mobile": {
-        ".read": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')",
-        ".write": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')"
+        ".read": "auth != null && (auth.token.phone_number == '+91' + $mobile || (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true)))",
+        ".write": "auth != null && (auth.token.phone_number == '+91' + $mobile || (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true)))"
       }
     },
     "chatseen": {
-      ".read": "auth != null && auth.token.phone_number == '+919093658832'",
+      ".read": "auth != null && (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true))",
       "$mobile": {
-        ".read": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')",
-        ".write": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')"
+        ".read": "auth != null && (auth.token.phone_number == '+91' + $mobile || (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true)))",
+        ".write": "auth != null && (auth.token.phone_number == '+91' + $mobile || (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true)))"
       }
     },
     "bills": {
       "$mobile": {
-        ".read": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')",
-        ".write": "auth != null && (auth.token.phone_number == '+91' + $mobile || auth.token.phone_number == '+919093658832')"
+        ".read": "auth != null && (auth.token.phone_number == '+91' + $mobile || (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true)))",
+        ".write": "auth != null && (auth.token.phone_number == '+91' + $mobile || (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true)))"
+      }
+    },
+    "users": {
+      ".read": "auth != null && (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true))",
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true)))",
+        ".write": "auth != null && (auth.uid == $uid || (auth.token.phone_number == '+919093658832' || (auth.token.email == 'konbhai82@gmail.com' && auth.token.email_verified == true)))",
+        ".validate": "newData.hasChildren(['uid','email','name','registeredAt','status','lastSeenAt']) && newData.numChildren() == 6 && newData.child('uid').val() == $uid && newData.child('email').val() == auth.token.email && newData.child('name').isString() && newData.child('name').val().length <= 120 && newData.child('registeredAt').isNumber() && newData.child('registeredAt').val() <= now && (!data.exists() || newData.child('registeredAt').val() == data.child('registeredAt').val()) && newData.child('status').val() == 'registered' && newData.child('lastSeenAt').isNumber() && newData.child('lastSeenAt').val() <= now && (!data.exists() || newData.child('lastSeenAt').val() >= data.child('lastSeenAt').val())"
       }
     }
   }
