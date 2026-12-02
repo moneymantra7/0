@@ -1252,14 +1252,14 @@ const STATES="Andaman & Nicobar Islands,Andhra Pradesh,Arunachal Pradesh,Assam,B
 const $=id=>document.getElementById(id);
 let D=null,KEY=null;
 const fresh=()=>({seller:{state:"West Bengal",prefix:"INV"},inv:[],targets:{}});
-function loadUser(identity,email){KEY="gstdesk_"+identity;D=fresh();try{let r=localStorage.getItem(KEY);if(!r){r=localStorage.getItem("gstdesk");if(r)localStorage.removeItem("gstdesk")}if(r)D=Object.assign(D,JSON.parse(r));localStorage.setItem("gstdesk_session",identity)}catch(e){}if(!D||typeof D!=="object")D=fresh();if(!D.seller||typeof D.seller!=="object")D.seller={state:"West Bengal",prefix:"INV"};if(!Array.isArray(D.inv))D.inv=[];if(!D.seller.state)D.seller.state="West Bengal";if(!D.seller.prefix)D.seller.prefix="INV";D.email=email||D.email||"";D.mobile=D.mobile||""}
-const save=()=>{if(!KEY)return;try{D._updatedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(D,(k,v)=>k==="admin"?undefined:v))}catch(e){alert("Storage is full. Use a smaller logo or QR image.")}push()}
+function loadUser(identity,email,isOwner){KEY="gstdesk_"+identity;D=fresh();try{if(isOwner){let r=localStorage.getItem(KEY);if(!r){r=localStorage.getItem("gstdesk");if(r)localStorage.removeItem("gstdesk")}if(r)D=Object.assign(D,JSON.parse(r));localStorage.setItem("gstdesk_session",identity)}else{localStorage.removeItem(KEY);localStorage.removeItem("gstdesk_session")}}catch(e){}if(!D||typeof D!=="object")D=fresh();if(!D.seller||typeof D.seller!=="object")D.seller={state:"West Bengal",prefix:"INV"};if(!Array.isArray(D.inv))D.inv=[];if(!D.seller.state)D.seller.state="West Bengal";if(!D.seller.prefix)D.seller.prefix="INV";D.email=email||D.email||"";D.mobile=D.mobile||""}
+const save=()=>{if(!KEY||!D)return;try{D._updatedAt=Date.now();if(D.admin)localStorage.setItem(KEY,JSON.stringify(D,(k,v)=>k==="admin"?undefined:v))}catch(e){alert("Storage is full. Use a smaller logo or QR image.")}push()}
 let UID=null,_pt=null;const ADMIN="9093658832";
 function cloudSnapshot(){const x=JSON.parse(JSON.stringify(D,(k,v)=>k==="admin"?undefined:v));if(x.seller){delete x.seller.logo;delete x.seller.qr}return x}
 async function pushNow(){try{if(!UID||!D||D.admin)return false;const db=await window.claude.use("db");if(!db)return false;const ref=db.doc("clients/"+UID),prior=await ref.get(),old=prior.exists?(prior.data()||{}):{},remoteReqs=Array.isArray(old.serviceRequests)?old.serviceRequests:(old.appData&&Array.isArray(old.appData.serviceRequests)?old.appData.serviceRequests:[]),localReqs=Array.isArray(D.serviceRequests)?D.serviceRequests:[];D.serviceRequests=localReqs.map(q=>{const remote=remoteReqs.find(x=>x&&x.id===q.id);return remote?{...q,status:remote.status||q.status,adminNote:remote.adminNote||q.adminNote||"",nextDue:remote.nextDue||q.nextDue||"",adminUpdatedAt:remote.adminUpdatedAt||q.adminUpdatedAt}:q});const c=D.inv.map(v=>calc(v).total),s=D.seller,o=Math.max(0,D.inv.length-200),appData=cloudSnapshot();
  await ref.set({...old,mobile:D.mobile,name:s.name||"",gstin:s.gstin||"",state:s.state||"",contact:s.contact||"",used:(D.sub&&D.sub.used)||0,n:D.inv.length,billed:c.reduce((a,b)=>a+b,0),inv:D.inv.slice(o).map((v,i)=>[v.no,v.date,v.buyer.name,c[o+i],v.status]),reqs:D.reqs||[],serviceRequests:D.serviceRequests,appData,updatedAt:D._updatedAt||Date.now(),seen:today()});return true}catch(e){return false}}
 function mergeServiceRequestLists(...lists){const map=new Map();lists.flat().filter(q=>q&&q.id).forEach(q=>{const prior=map.get(q.id)||{};map.set(q.id,{...prior,...q});});return [...map.values()].sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));}
-async function pullNow(){try{if(!UID||!D||D.admin)throw new Error("Customer account is not ready.");const db=await window.claude.use("db");if(!db)throw new Error("Database connection is unavailable.");const snap=await db.doc("clients/"+UID).get();if(!snap.exists)throw new Error("No customer record was found for this signed-in account.");const cloud=snap.data()||{},data=cloud.appData||{},remoteReqs=mergeServiceRequestLists(cloud.serviceRequests,data.serviceRequests),localReqs=Array.isArray(D.serviceRequests)?D.serviceRequests:[];D.serviceRequests=mergeServiceRequestLists(localReqs,remoteReqs);const localAt=Number(D._updatedAt)||0,cloudAt=Number(cloud.updatedAt)||0;if(data&&Array.isArray(data.inv)&&cloudAt>localAt){const requests=D.serviceRequests;D=Object.assign(fresh(),data);D.mobile=cloud.mobile||D.mobile;D.serviceRequests=mergeServiceRequestLists(requests,remoteReqs);D._updatedAt=cloudAt;}try{localStorage.setItem(KEY,JSON.stringify(D,(k,v)=>k==="admin"?undefined:v))}catch(e){}return true}catch(e){console.error("Money Mantra customer service sync:",e);throw e;}}
+async function pullNow(){try{if(!UID||!D||D.admin)throw new Error("Customer account is not ready.");if(!navigator.onLine)throw new Error("Internet connection required. Customer data is unavailable offline.");const db=await window.claude.use("db");if(!db)throw new Error("Database connection is unavailable.");const snap=await db.doc("clients/"+UID).get();if(!snap.exists)throw new Error("No customer record was found for this signed-in account.");const cloud=snap.data()||{},data=cloud.appData||{},remoteReqs=mergeServiceRequestLists(cloud.serviceRequests,data.serviceRequests);D=Object.assign(fresh(),data&&typeof data==="object"?data:{});D.mobile=cloud.mobile||D.mobile||"";D.email=mmAuth.currentUser&&mmAuth.currentUser.email||D.email||"";D.serviceRequests=remoteReqs;D._updatedAt=Number(cloud.updatedAt)||Date.now();return true}catch(e){console.error("Money Mantra customer service sync:",e);throw e;}}
 function push(){clearTimeout(_pt);_pt=setTimeout(pushNow,800)};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const inr=n=>"₹"+Number(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -1586,6 +1586,17 @@ $("l-login").addEventListener("click",async()=>{
  $("users-refresh").addEventListener("click",()=>{if(D&&D.admin)renderUsers()});
  const adminHomeLinks={"ah-users":"users","ah-requests":"requests","ah-clients":"pc","ah-practice":"pc","ah-fees":"pf","ah-plans":"adm","ah-messages":"am","ah-business":"set"};Object.entries(adminHomeLinks).forEach(([id,v])=>$(id).addEventListener("click",()=>{if(!D||!D.admin)return;if(v==="set")fillSet();show(v);if(v==="users"&&typeof renderUsers==="function")renderUsers();if(v==="requests")renderServiceRequests();if(v==="am"){chatUid=null;$("am-chat").classList.add("hide");adminChatList();chatPolling()}}));
  let expiryTimer=null;
+ function blockCustomerOffline(){
+   if(D&&!D.admin){
+     const mobile=D.mobile||"";if(mobile)try{localStorage.removeItem("mm_saved_calcs_"+mobile)}catch(e){}
+     D=null;UID=null;KEY=null;appRoot.hidden=true;appNav.classList.add("hide");document.body.classList.remove("mm-authenticated");
+     $("who").classList.add("hide");$("logout").classList.add("hide");$("hdLogin").classList.remove("hide");
+     $("ms-box").textContent="";$("ms-in").value="";
+     if($("ms-note")){$("ms-note").textContent="Internet connection required. Customer information is hidden while offline.";$("ms-note").classList.remove("hide")}
+   }
+ }
+ window.addEventListener("offline",blockCustomerOffline);
+ window.addEventListener("online",()=>{if(mmAuth.currentUser)location.reload()});
  mmAuth.onAuthStateChanged(async user=>{
    clearTimeout(expiryTimer);
    if(!user){document.body.classList.remove("mm-authenticated");UID=null;D=null;KEY=null;$("who").classList.add("hide");$("logout").classList.add("hide");$("hdLogin").classList.remove("hide");appNav.classList.add("hide");if(!appRoot.hidden)show("login");return;}
@@ -1596,10 +1607,10 @@ $("l-login").addEventListener("click",async()=>{
    expiryTimer=setTimeout(()=>{localStorage.removeItem("mm_auth_started_at");mmAuth.signOut().then(()=>lmsg("Your 15-day sign-in period has ended. Please log in again."));},Math.max(0,limit-(now-started)));
    const isOwner=(live.email||"").toLowerCase()==="konbhai82@gmail.com"&&live.emailVerified===true;
    if((live.email||"").toLowerCase()==="konbhai82@gmail.com"&&!live.emailVerified){try{await live.sendEmailVerification()}catch(e){}await mmAuth.signOut();openLogin("login");lmsg("Please verify the owner email before accessing the admin account.");return;}
-   document.body.classList.add("mm-authenticated");UID=live.uid;loadUser(UID,live.email);D.admin=isOwner;
+   document.body.classList.add("mm-authenticated");UID=live.uid;loadUser(UID,live.email,isOwner);D.admin=isOwner;
    $("who").textContent=live.displayName||live.email||"Account";$("who").classList.remove("hide");$("logout").classList.remove("hide");$("hdLogin").classList.add("hide");
    appRoot.hidden=false;appNav.classList.remove("hide");
-   if(!D.admin)await pullNow();
+   if(!D.admin){if(!navigator.onLine)throw new Error("Internet connection required. Please reconnect to access your customer account.");try{await pullNow()}catch(syncErr){D=null;UID=null;KEY=null;appRoot.hidden=true;appNav.classList.add("hide");document.body.classList.remove("mm-authenticated");$("who").classList.add("hide");$("logout").classList.add("hide");openLogin("login");lmsg("Could not connect to Firebase. Customer data is hidden until your internet connection is restored.");return;}}
    if(!D.admin)renderDash();if(!D.admin){renderServiceCatalog();renderMyServices();}show(D.admin?"adminhome":"dash");setTimeout(()=>{const isAdmin=!!(D&&D.admin);document.querySelectorAll(".adm").forEach(el=>el.classList.toggle("hide",!isAdmin));document.querySelectorAll(".customer-nav").forEach(el=>el.classList.toggle("hide",isAdmin));},0);
  });
 
