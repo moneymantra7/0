@@ -446,6 +446,127 @@ html[data-theme="light"] #mmapp{--warn:#b45309}
 
 
 #mm-offline-gate{position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 20%,rgba(44,255,122,.13),transparent 45%),#0d0520;color:#fff;text-align:center}#mm-offline-gate[hidden]{display:none!important}#mm-offline-gate .offline-card{width:min(100%,440px);padding:32px 24px;border:1px solid rgba(44,255,122,.55);border-radius:24px;background:linear-gradient(145deg,#101d19,#170b2b);box-shadow:0 18px 60px rgba(0,0,0,.45)}#mm-offline-gate h1{font-size:26px;margin:0 0 12px}#mm-offline-gate p{color:rgba(255,255,255,.82);margin:0 0 22px}#mm-offline-gate button{border:1px solid #2cff7a;border-radius:999px;padding:12px 24px;background:#2cff7a;color:#03140a;font:700 15px inherit;cursor:pointer}
+
+/* Desktop authenticated workspace layout — preserves the existing theme tokens. */
+@media (min-width: 901px){
+  body.mm-authenticated #mmapp{padding:24px 0 56px}
+  body.mm-authenticated #mmapp>.wrap{
+    width:min(1600px,calc(100% - 56px));
+    max-width:1600px;
+    display:grid;
+    grid-template-columns:236px minmax(0,1fr);
+    align-items:start;
+    column-gap:24px;
+    row-gap:0;
+  }
+  body.mm-authenticated #mmnav{
+    grid-column:1;
+    grid-row:1 / span 2;
+    position:sticky;
+    top:22px;
+    display:flex;
+    flex-direction:column;
+    flex-wrap:nowrap;
+    align-items:stretch;
+    gap:7px;
+    padding:14px;
+    margin:0;
+    border-radius:20px;
+    min-width:0;
+    max-height:calc(100vh - 44px);
+    overflow-y:auto;
+  }
+  body.mm-authenticated #mmnav>button,
+  body.mm-authenticated #mmnav .nav-more>summary{
+    display:flex;
+    width:100%;
+    align-items:center;
+    justify-content:flex-start;
+    min-height:43px;
+    padding:11px 13px;
+    border-radius:12px;
+    text-align:left;
+    white-space:normal;
+  }
+  body.mm-authenticated #mmnav .nav-more{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    width:100%;
+  }
+  body.mm-authenticated #mmnav .nav-more>summary{position:relative}
+  body.mm-authenticated #mmnav .nav-more>summary:after{
+    content:"⌄";
+    margin-left:auto;
+    opacity:.7;
+  }
+  body.mm-authenticated #mmnav .nav-more-menu{
+    position:static;
+    display:none;
+    width:100%;
+    min-width:0;
+    margin-top:6px;
+    padding:6px;
+    border:0;
+    border-radius:12px;
+    background:var(--fill);
+    box-shadow:none;
+  }
+  body.mm-authenticated #mmnav .nav-more[open] .nav-more-menu{display:grid}
+  body.mm-authenticated #mmnav .nav-more-menu button{
+    min-height:39px;
+    border-radius:9px;
+    padding:9px 11px;
+  }
+  body.mm-authenticated .mm-platform{display:none!important}
+  body.mm-authenticated .mmmain{
+    grid-column:2;
+    min-width:0;
+    width:100%;
+  }
+  body.mm-authenticated .mmmain>div:not(.hide){min-width:0}
+  body.mm-authenticated #mmapp .card{
+    padding:24px;
+    border-radius:18px;
+  }
+  body.mm-authenticated #mmapp h2{font-size:20px;letter-spacing:-.02em}
+  body.mm-authenticated #mmapp .stats{gap:14px}
+  body.mm-authenticated #mmapp .stat{padding:16px 18px;border-radius:15px}
+  body.mm-authenticated #mmapp .stat b{font-size:23px;margin-top:4px}
+  body.mm-authenticated #mmapp .scroll{
+    max-width:100%;
+    border-radius:12px;
+  }
+  body.mm-authenticated #mmapp .card table{font-size:13px}
+  body.mm-authenticated #mmapp .card th{font-size:12px;letter-spacing:.01em}
+  body.mm-authenticated #mmapp .card th,
+  body.mm-authenticated #mmapp .card td{padding:12px 13px}
+  body.mm-authenticated #mmapp input,
+  body.mm-authenticated #mmapp select,
+  body.mm-authenticated #mmapp textarea{
+    max-width:100%;
+    min-height:42px;
+    border-radius:10px;
+  }
+  body.mm-authenticated #mmapp textarea{min-height:82px}
+  body.mm-authenticated #mmapp button{border-radius:11px}
+  body.mm-authenticated #mmapp .row{row-gap:10px}
+  body.mm-authenticated #v-adminhome .grid{gap:14px!important}
+  body.mm-authenticated #v-adminhome .grid button{
+    min-height:76px;
+    text-align:left;
+    padding:16px 18px;
+    border-radius:14px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1120px){
+  body.mm-authenticated #mmapp>.wrap{
+    width:calc(100% - 36px);
+    grid-template-columns:208px minmax(0,1fr);
+    column-gap:16px;
+  }
+}
+
 </style>
 <noscript><style>.xp{grid-template-rows:1fr}.xi{visibility:visible}</style></noscript>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
