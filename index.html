@@ -2133,5 +2133,43 @@ $("l-login").addEventListener("click",async()=>{
   });
 })();
 </script>
+
+<script>
+/* Money Mantra calculator engine */
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const n=id=>{const el=$(id),v=el?Number(el.value):0;return Number.isFinite(v)?Math.max(0,v):0};
+ const put=(id,value)=>{const el=$(id);if(el)el.textContent=value};
+ const money=v=>"₹"+(Number.isFinite(v)?v:0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const pct=v=>(Number.isFinite(v)?v:0).toFixed(2)+"%";
+ const taxBySlabs=(income,slabs)=>{let tax=0,remaining=Math.max(0,income),last=0;for(const [limit,rate] of slabs){const width=Math.max(0,Math.min(remaining,limit-last));tax+=width*rate;remaining-=width;last=limit;if(remaining<=0)break}if(remaining>0)tax+=remaining*slabs[slabs.length-1][1];return tax};
+ function update(){
+  const amount=n("mm-gst-amount"),rate=n("mm-gst-rate")/100,inclusive=$("mm-gst-mode")&&$("mm-gst-mode").value==="inclusive";
+  const taxable=inclusive?amount/(1+rate):amount,tax=inclusive?amount-taxable:amount*rate,total=inclusive?amount:amount+tax;
+  put("mm-gst-taxable",money(taxable));put("mm-gst-tax",money(tax));put("mm-gst-total",money(total));
+  const income=n("mm-it-income"),regime=$("mm-it-regime")?$("mm-it-regime").value:"new";
+  const slabs=regime==="old"?[[250000,0],[500000,.05],[1000000,.20],[Infinity,.30]]:[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]];
+  const base=taxBySlabs(income,slabs),cess=base*.04;put("mm-it-base",money(base));put("mm-it-cess",money(cess));put("mm-it-total",money(base+cess));
+  const principal=n("mm-emi-principal"),annual=n("mm-emi-rate")/100,months=n("mm-emi-years")*12,r=annual/12;
+  const emi=months>0?(r===0?principal/months:principal*r*Math.pow(1+r,months)/(Math.pow(1+r,months)-1)):0;
+  put("mm-emi-monthly",money(emi));put("mm-emi-interest",money(Math.max(0,emi*months-principal)));put("mm-emi-total",money(emi*months));
+  const cp=n("mm-ci-principal"),cr=n("mm-ci-rate")/100,cy=n("mm-ci-years"),freq=Math.max(1,n("mm-ci-frequency"));
+  const ctotal=cp*Math.pow(1+cr/freq,freq*cy);put("mm-ci-interest",money(ctotal-cp));put("mm-ci-total",money(ctotal));put("mm-ci-start",money(cp));
+  const sp=n("mm-si-principal"),si=sp*n("mm-si-rate")/100*n("mm-si-years");put("mm-si-interest",money(si));put("mm-si-total",money(sp+si));put("mm-si-start",money(sp));
+  const cost=n("mm-pf-cost"),selling=n("mm-pf-selling"),profit=selling-cost;put("mm-pf-profit",money(profit));put("mm-pf-margin",pct(selling?profit/selling*100:0));put("mm-pf-markup",pct(cost?profit/cost*100:0));
+  const salary=n("mm-hra-salary"),hra=n("mm-hra-received"),rent=n("mm-hra-rent"),city=$("mm-hra-city")?Number($("mm-hra-city").value):.4;
+  const rentLimit=Math.max(0,rent-salary*.1),exempt=Math.max(0,Math.min(hra,rentLimit,salary*(Number.isFinite(city)?city:.4)));
+  put("mm-hra-exempt",money(exempt));put("mm-hra-taxable",money(Math.max(0,hra-exempt)));put("mm-hra-rentlimit",money(rentLimit));
+  const gp=n("mm-gi-principal"),gr=n("mm-gi-rate")/100,days=n("mm-gi-days"),daily=gp*gr/365,interest=daily*days;
+  put("mm-gi-interest",money(interest));put("mm-gi-total",money(gp+interest));put("mm-gi-daily",money(daily));
+ }
+ document.addEventListener("DOMContentLoaded",function(){
+  const ids=["mm-gst-amount","mm-gst-rate","mm-gst-mode","mm-it-income","mm-it-regime","mm-emi-principal","mm-emi-rate","mm-emi-years","mm-ci-principal","mm-ci-rate","mm-ci-years","mm-ci-frequency","mm-si-principal","mm-si-rate","mm-si-years","mm-pf-cost","mm-pf-selling","mm-hra-salary","mm-hra-received","mm-hra-rent","mm-hra-city","mm-gi-principal","mm-gi-rate","mm-gi-days"];
+  ids.forEach(id=>{const el=$(id);if(el){el.addEventListener("input",update);el.addEventListener("change",update)}});
+  update();
+ });
+})();
+</script>
 </body>
 </html>
