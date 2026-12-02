@@ -1,0 +1,29 @@
+{
+  "id": "./",
+  "name": "Money Mantra by Anshu Burnwal",
+  "short_name": "Money Mantra",
+  "description": "Money Mantra — GST, ITR, registrations, audit and ROC filing services.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#f4f0ff",
+  "categories": [
+    "business",
+    "finance",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icons/money-mantra.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
