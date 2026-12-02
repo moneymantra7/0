@@ -567,6 +567,126 @@ html[data-theme="light"] #mmapp{--warn:#b45309}
   }
 }
 
+
+/* Public landing page desktop polish — retain existing colour variables and mobile styling. */
+@media (min-width: 901px){
+  header:not(.mm-authenticated header){
+    max-width:1360px;
+    padding:0 24px;
+    margin:18px auto 0;
+  }
+  header .nav{
+    display:grid;
+    grid-template-columns:minmax(220px,1fr) auto;
+    grid-template-areas:"brand controls" "links links";
+    gap:10px 22px;
+    padding:15px 22px 12px;
+    border-radius:22px;
+    align-items:center;
+  }
+  header .logo{grid-area:brand;min-width:0}
+  header .ctl{grid-area:controls;justify-self:end;display:flex;align-items:center;gap:10px}
+  header #nav{
+    grid-area:links;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:flex-start;
+    align-items:center;
+    gap:6px 10px;
+    width:100%;
+    padding-top:10px;
+    border-top:1px solid var(--edge);
+  }
+  header #nav a{
+    display:inline-flex;
+    align-items:center;
+    min-height:36px;
+    padding:7px 11px;
+    border-radius:10px;
+    font-size:13px;
+    text-decoration:none;
+    white-space:nowrap;
+    transition:background .18s ease,color .18s ease;
+  }
+  header #nav a:hover,
+  header #nav a.cur{
+    background:var(--fill);
+    color:var(--green);
+  }
+  .hero{padding:58px 0 76px}
+  .hero>.wrap,
+  .hero .wrap.g{
+    max-width:1280px;
+    padding-left:32px;
+    padding-right:32px;
+  }
+  .hero .g{
+    grid-template-columns:minmax(0,1.12fr) minmax(390px,.88fr);
+    gap:clamp(42px,6vw,84px);
+    align-items:center;
+  }
+  .hero h1{
+    max-width:13ch;
+    font-size:clamp(46px,4.4vw,62px);
+    line-height:1.08;
+    letter-spacing:-.045em;
+    margin:0;
+  }
+  .hero .lead{
+    max-width:54ch;
+    font-size:18px;
+    line-height:1.75;
+    margin:22px 0 26px;
+  }
+  .hero .cta{gap:12px}
+  .hero .promise{margin-top:22px;line-height:1.5}
+  .trust{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    margin-top:30px;
+  }
+  .trust div{
+    min-width:0;
+    padding:16px 15px;
+    border-radius:16px;
+  }
+  .trust b{font-size:23px}
+  .trust span{display:block;line-height:1.45;margin-top:5px}
+  .panel{
+    width:100%;
+    max-width:500px;
+    justify-self:end;
+    padding:30px;
+    border-radius:22px;
+  }
+  .panel h2{font-size:24px;line-height:1.25}
+  .panel>p{line-height:1.6;margin:8px 0 22px}
+  #enq{display:grid;gap:13px}
+  #enq label{display:block;line-height:1.45}
+  #enq input,#enq select,#enq textarea{
+    display:block;
+    width:100%;
+    box-sizing:border-box;
+    margin-top:7px;
+    min-height:44px;
+    border-radius:11px;
+  }
+  #enq textarea{min-height:92px;resize:vertical}
+  #enq button{width:100%;justify-content:center;margin-top:3px}
+  #enq .note{font-size:12px;line-height:1.5;margin:0}
+}
+@media (min-width: 901px) and (max-width: 1100px){
+  header .nav{grid-template-columns:1fr auto;gap:8px 12px;padding:12px 14px}
+  header #nav{gap:4px}
+  header #nav a{font-size:12px;padding:6px 8px}
+  .hero .g{grid-template-columns:minmax(0,1fr) minmax(350px,.9fr);gap:34px}
+  .hero h1{font-size:44px}
+  .trust{gap:8px}
+  .trust div{padding:13px 10px}
+  .trust b{font-size:20px}
+}
+
 </style>
 <noscript><style>.xp{grid-template-rows:1fr}.xi{visibility:visible}</style></noscript>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
