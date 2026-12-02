@@ -1637,7 +1637,7 @@ $("regular-admin-list").addEventListener("click",async e=>{
  const b=e.target.closest("[data-regular-save]");if(!b)return;const uid=b.dataset.regularSave,card=b.closest("[data-regular-card]");if(!card)return;
  const field=k=>card.querySelector('[data-regular-field="'+k+'"]');b.disabled=true;b.textContent="Saving…";
  try{
-  const isRegular=field("isRegular").value==="yes",services=field("services").value.split(/\\r?\\n|[,;]/).map(x=>x.trim()).filter(Boolean).slice(0,30),since=field("since").value,note=field("note").value.trim().slice(0,1000);
+  const isRegular=field("isRegular").value==="yes",services=field("services").value.split(/\r?\n|[,;]/).map(x=>x.trim()).filter(Boolean).slice(0,30),since=field("since").value,note=field("note").value.trim().slice(0,1000);
   const db=await window.claude.use("db"),ref=db.doc("clients/"+uid),snap=await ref.get();if(!snap.exists)throw new Error("Customer record no longer exists.");
   const c=snap.data()||{};await ref.set({...c,regularClient:{isRegular,services,since,note,updatedAt:Date.now()},updatedAt:Date.now()});
   b.textContent="Saved";await renderRegularClients();
