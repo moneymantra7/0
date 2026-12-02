@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f0ff">
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Money Mantra">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Money Mantra by Anshu Burnwal | GST, ITR, registrations, audit &amp; ROC filing</title>
 <meta name="color-scheme" content="light">
 <script>
@@ -439,6 +444,249 @@ html[data-theme="light"] #mmapp{--warn:#b45309}
 @keyframes mmLogoPulse{50%{transform:scale(.94);filter:brightness(1.08)}}
 @media(prefers-reduced-motion:reduce){#mm-loading-screen .mm-loader-mark,#mm-loading-screen .mm-loader-mark:after{animation:none}}
 
+
+#mm-offline-gate{position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 20%,rgba(44,255,122,.13),transparent 45%),#0d0520;color:#fff;text-align:center}#mm-offline-gate[hidden]{display:none!important}#mm-offline-gate .offline-card{width:min(100%,440px);padding:32px 24px;border:1px solid rgba(44,255,122,.55);border-radius:24px;background:linear-gradient(145deg,#101d19,#170b2b);box-shadow:0 18px 60px rgba(0,0,0,.45)}#mm-offline-gate h1{font-size:26px;margin:0 0 12px}#mm-offline-gate p{color:rgba(255,255,255,.82);margin:0 0 22px}#mm-offline-gate button{border:1px solid #2cff7a;border-radius:999px;padding:12px 24px;background:#2cff7a;color:#03140a;font:700 15px inherit;cursor:pointer}
+
+/* Desktop authenticated workspace layout — preserves the existing theme tokens. */
+@media (min-width: 901px){
+  body.mm-authenticated #mmapp{padding:24px 0 56px}
+  body.mm-authenticated #mmapp>.wrap{
+    width:min(1600px,calc(100% - 56px));
+    max-width:1600px;
+    display:grid;
+    grid-template-columns:236px minmax(0,1fr);
+    align-items:start;
+    column-gap:24px;
+    row-gap:0;
+  }
+  body.mm-authenticated #mmnav{
+    grid-column:1;
+    grid-row:1 / span 2;
+    position:sticky;
+    top:22px;
+    display:flex;
+    flex-direction:column;
+    flex-wrap:nowrap;
+    align-items:stretch;
+    gap:7px;
+    padding:14px;
+    margin:0;
+    border-radius:20px;
+    min-width:0;
+    max-height:calc(100vh - 44px);
+    overflow-y:auto;
+  }
+  body.mm-authenticated #mmnav>button,
+  body.mm-authenticated #mmnav .nav-more>summary{
+    display:flex;
+    width:100%;
+    align-items:center;
+    justify-content:flex-start;
+    min-height:43px;
+    padding:11px 13px;
+    border-radius:12px;
+    text-align:left;
+    white-space:normal;
+  }
+  body.mm-authenticated #mmnav .nav-more{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    width:100%;
+  }
+  body.mm-authenticated #mmnav .nav-more>summary{position:relative}
+  body.mm-authenticated #mmnav .nav-more>summary:after{
+    content:"⌄";
+    margin-left:auto;
+    opacity:.7;
+  }
+  body.mm-authenticated #mmnav .nav-more-menu{
+    position:static;
+    display:none;
+    width:100%;
+    min-width:0;
+    margin-top:6px;
+    padding:6px;
+    border:0;
+    border-radius:12px;
+    background:var(--fill);
+    box-shadow:none;
+  }
+  body.mm-authenticated #mmnav .nav-more[open] .nav-more-menu{display:grid}
+  body.mm-authenticated #mmnav .nav-more-menu button{
+    min-height:39px;
+    border-radius:9px;
+    padding:9px 11px;
+  }
+  body.mm-authenticated .mm-platform{display:none!important}
+  body.mm-authenticated .mmmain{
+    grid-column:2;
+    min-width:0;
+    width:100%;
+  }
+  body.mm-authenticated .mmmain>div:not(.hide){min-width:0}
+  body.mm-authenticated #mmapp .card{
+    padding:24px;
+    border-radius:18px;
+  }
+  body.mm-authenticated #mmapp h2{font-size:20px;letter-spacing:-.02em}
+  body.mm-authenticated #mmapp .stats{gap:14px}
+  body.mm-authenticated #mmapp .stat{padding:16px 18px;border-radius:15px}
+  body.mm-authenticated #mmapp .stat b{font-size:23px;margin-top:4px}
+  body.mm-authenticated #mmapp .scroll{
+    max-width:100%;
+    border-radius:12px;
+  }
+  body.mm-authenticated #mmapp .card table{font-size:13px}
+  body.mm-authenticated #mmapp .card th{font-size:12px;letter-spacing:.01em}
+  body.mm-authenticated #mmapp .card th,
+  body.mm-authenticated #mmapp .card td{padding:12px 13px}
+  body.mm-authenticated #mmapp input,
+  body.mm-authenticated #mmapp select,
+  body.mm-authenticated #mmapp textarea{
+    max-width:100%;
+    min-height:42px;
+    border-radius:10px;
+  }
+  body.mm-authenticated #mmapp textarea{min-height:82px}
+  body.mm-authenticated #mmapp button{border-radius:11px}
+  body.mm-authenticated #mmapp .row{row-gap:10px}
+  body.mm-authenticated #v-adminhome .grid{gap:14px!important}
+  body.mm-authenticated #v-adminhome .grid button{
+    min-height:76px;
+    text-align:left;
+    padding:16px 18px;
+    border-radius:14px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1120px){
+  body.mm-authenticated #mmapp>.wrap{
+    width:calc(100% - 36px);
+    grid-template-columns:208px minmax(0,1fr);
+    column-gap:16px;
+  }
+}
+
+
+/* Public landing page desktop polish — retain existing colour variables and mobile styling. */
+@media (min-width: 901px){
+  header:not(.mm-authenticated header){
+    max-width:1360px;
+    padding:0 24px;
+    margin:18px auto 0;
+  }
+  header .nav{
+    display:grid;
+    grid-template-columns:minmax(220px,1fr) auto;
+    grid-template-areas:"brand controls" "links links";
+    gap:10px 22px;
+    padding:15px 22px 12px;
+    border-radius:22px;
+    align-items:center;
+  }
+  header .logo{grid-area:brand;min-width:0}
+  header .ctl{grid-area:controls;justify-self:end;display:flex;align-items:center;gap:10px}
+  header #nav{
+    grid-area:links;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:flex-start;
+    align-items:center;
+    gap:6px 10px;
+    width:100%;
+    padding-top:10px;
+    border-top:1px solid var(--edge);
+  }
+  header #nav a{
+    display:inline-flex;
+    align-items:center;
+    min-height:36px;
+    padding:7px 11px;
+    border-radius:10px;
+    font-size:13px;
+    text-decoration:none;
+    white-space:nowrap;
+    transition:background .18s ease,color .18s ease;
+  }
+  header #nav a:hover,
+  header #nav a.cur{
+    background:var(--fill);
+    color:var(--green);
+  }
+  .hero{padding:58px 0 76px}
+  .hero>.wrap,
+  .hero .wrap.g{
+    max-width:1280px;
+    padding-left:32px;
+    padding-right:32px;
+  }
+  .hero .g{
+    grid-template-columns:minmax(0,1.12fr) minmax(390px,.88fr);
+    gap:clamp(42px,6vw,84px);
+    align-items:center;
+  }
+  .hero h1{
+    max-width:13ch;
+    font-size:clamp(46px,4.4vw,62px);
+    line-height:1.08;
+    letter-spacing:-.045em;
+    margin:0;
+  }
+  .hero .lead{
+    max-width:54ch;
+    font-size:18px;
+    line-height:1.75;
+    margin:22px 0 26px;
+  }
+  .hero .cta{gap:12px}
+  .hero .promise{margin-top:22px;line-height:1.5}
+  .trust{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    margin-top:30px;
+  }
+  .trust div{
+    min-width:0;
+    padding:16px 15px;
+    border-radius:16px;
+  }
+  .trust b{font-size:23px}
+  .trust span{display:block;line-height:1.45;margin-top:5px}
+  .panel{
+    width:100%;
+    max-width:500px;
+    justify-self:end;
+    padding:30px;
+    border-radius:22px;
+  }
+  .panel h2{font-size:24px;line-height:1.25}
+  .panel>p{line-height:1.6;margin:8px 0 22px}
+  #enq{display:grid;gap:13px}
+  #enq label{display:block;line-height:1.45}
+  #enq input,#enq select,#enq textarea{
+    display:block;
+    width:100%;
+    box-sizing:border-box;
+    margin-top:7px;
+    min-height:44px;
+    border-radius:11px;
+  }
+  #enq textarea{min-height:92px;resize:vertical}
+  #enq button{width:100%;justify-content:center;margin-top:3px}
+  #enq .note{font-size:12px;line-height:1.5;margin:0}
+}
+@media (min-width: 901px) and (max-width: 1100px){
+  header .nav{grid-template-columns:1fr auto;gap:8px 12px;padding:12px 14px}
+  header #nav{gap:4px}
+  header #nav a{font-size:12px;padding:6px 8px}
+  .hero .g{grid-template-columns:minmax(0,1fr) minmax(350px,.9fr);gap:34px}
+  .hero h1{font-size:44px}
+  .trust{gap:8px}
+  .trust div{padding:13px 10px}
+  .trust b{font-size:20px}
+}
+
 </style>
 <noscript><style>.xp{grid-template-rows:1fr}.xi{visibility:visible}</style></noscript>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -555,7 +803,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
   if(active)return;
   clearTimeout(showTimer);showTimer=0;
   if(overlay.classList.contains("is-active")){
-   var wait=Math.max(0,360-(Date.now()-shownAt));
+   var wait=Math.max(0,700-(Date.now()-shownAt));
    hideTimer=setTimeout(function(){if(!active)overlay.classList.remove("is-active")},wait);
   }
  };
@@ -604,7 +852,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
  <p style="color:var(--mute);font-size:13px">Use your email and password to access your account. Email verification is required after registration.</p></div></div>
 
  <div id="v-adminhome" class="hide"><div class="glass card"><h2>Admin control centre</h2><p style="color:var(--muted)">Manage Money Mantra customers, billing, tax practice, filing work and account settings.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><button class="pri" id="ah-invoice" type="button">+ Create invoice</button><button id="ah-users" type="button">Registered users</button><button id="ah-requests" type="button">Service requests</button><button id="ah-clients" type="button">Billing app clients</button><button id="ah-practice" type="button">Tax practice clients</button><button id="ah-fees" type="button">Fees &amp; receivables</button><button id="ah-plans" type="button">Plans &amp; revenue</button><button id="ah-messages" type="button">Messages</button><button id="ah-business" type="button">My business</button></div></div></div></div>
- <div id="v-admin-dashboard" class="hide"><div class="glass card"><h2>GST &amp; ITR filing dashboard</h2><p style="color:var(--muted)">Track filing progress, pending returns, due dates and completed filings across your active practice clients. Set each return's due date manually; reminders are planned for 3 days before the due date.</p><div class="stats" id="admin-tax-stats"><div class="stat"><span>Loading filing summary</span><b>—</b></div></div></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:12px"><div><h3>GST filing status</h3><div id="admin-gst-summary">Loading GST records…</div></div><div><h3>ITR filing status</h3><div id="admin-itr-summary">Loading ITR records…</div></div></div><p id="admin-tax-period" style="color:var(--muted);font-size:12px;margin-top:10px">Filing periods are based on the selected month and assessment year.</p></div></div>
+ <div id="v-admin-dashboard" class="hide"><div class="glass card tax-dashboard-head"><h2>GST &amp; ITR filing control centre</h2><p style="color:var(--muted)">Client-wise filing progress, statutory details, due dates and acknowledgements in one place.</p><div class="tax-filters"><label>GST return month<input type="month" id="admin-tax-month"></label><label>Income-tax assessment year<select id="admin-tax-ay"></select></label><label class="tax-search">Search client<input id="admin-tax-search" placeholder="Name, mobile, GSTIN or PAN"></label></div><div class="stats" id="admin-tax-stats"><div class="stat"><span>Loading filing summary</span><b>—</b></div></div></div><div class="tax-board"><section class="tax-section"><div class="tax-section-title"><div><h3>GST filing status</h3><p>Return-wise status for every active GST client</p></div><span class="tax-section-icon">GST</span></div><div id="admin-gst-summary">Loading GST records…</div></section><section class="tax-section"><div class="tax-section-title"><div><h3>ITR filing status</h3><p>Assessment-year-wise progress for every active ITR client</p></div><span class="tax-section-icon">ITR</span></div><div id="admin-itr-summary">Loading ITR records…</div></section></div><p id="admin-tax-period" class="tax-period-note">Filing periods are based on the selected month and assessment year.</p></div></div>
 
 <div id="v-adm" class="hide"><p id="a-msg" class="unpaid"></p><div class="stats" id="a-stats"></div>
  <div class="glass card"><h2>Revenue, last 6 months</h2><div id="a-chart"></div></div>
@@ -633,6 +881,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
  </div>
  <div class="glass card"><h2>Income tax returns, AY <span id="pd-ay"></span></h2><div id="pd-itr"></div></div>
  <p id="pd-sync-status" role="status" aria-live="polite" style="color:var(--muted);font-size:13px">Checking secure cloud storage… Your local JSON backup remains available.</p>
+ <div class="glass card"><h2>Practice data diagnostic</h2><p style="color:var(--muted);margin:0 0 10px">Check which account and storage locations this browser is using. This check only reads information; it does not restore or change records.</p><button type="button" id="pd-diagnose">Check data location</button><div id="pd-diagnostic-result" role="status" aria-live="polite" style="margin-top:12px;color:var(--muted)">Not checked yet.</div></div>
 </div>
 
 <div id="v-pc" class="hide">
@@ -1247,15 +1496,16 @@ const STATES="Andaman & Nicobar Islands,Andhra Pradesh,Arunachal Pradesh,Assam,B
 const $=id=>document.getElementById(id);
 let D=null,KEY=null;
 const fresh=()=>({seller:{state:"West Bengal",prefix:"INV"},inv:[],targets:{}});
-function loadUser(identity,email){KEY="gstdesk_"+identity;D=fresh();try{let r=localStorage.getItem(KEY);if(!r){r=localStorage.getItem("gstdesk");if(r)localStorage.removeItem("gstdesk")}if(r)D=Object.assign(D,JSON.parse(r));localStorage.setItem("gstdesk_session",identity)}catch(e){}if(!D||typeof D!=="object")D=fresh();if(!D.seller||typeof D.seller!=="object")D.seller={state:"West Bengal",prefix:"INV"};if(!Array.isArray(D.inv))D.inv=[];if(!D.seller.state)D.seller.state="West Bengal";if(!D.seller.prefix)D.seller.prefix="INV";D.email=email||D.email||"";D.mobile=D.mobile||""}
-const save=()=>{if(!KEY)return;try{D._updatedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(D,(k,v)=>k==="admin"?undefined:v))}catch(e){alert("Storage is full. Use a smaller logo or QR image.")}push()}
+function loadUser(identity,email,isOwner){KEY="gstdesk_"+identity;D=fresh();try{if(isOwner){let r=localStorage.getItem(KEY);if(!r){r=localStorage.getItem("gstdesk");if(r)localStorage.removeItem("gstdesk")}if(r)D=Object.assign(D,JSON.parse(r));localStorage.setItem("gstdesk_session",identity)}else{localStorage.removeItem(KEY);localStorage.removeItem("gstdesk_session")}}catch(e){}if(!D||typeof D!=="object")D=fresh();if(!D.seller||typeof D.seller!=="object")D.seller={state:"West Bengal",prefix:"INV"};if(!Array.isArray(D.inv))D.inv=[];if(!D.seller.state)D.seller.state="West Bengal";if(!D.seller.prefix)D.seller.prefix="INV";D.email=email||D.email||"";D.mobile=D.mobile||""}
+const save=()=>{if(!KEY||!D)return;try{D._updatedAt=Date.now();if(D.admin)localStorage.setItem(KEY,JSON.stringify(D,(k,v)=>k==="admin"?undefined:v))}catch(e){alert("Storage is full. Use a smaller logo or QR image.")}push()}
 let UID=null,_pt=null;const ADMIN="9093658832";
 function cloudSnapshot(){const x=JSON.parse(JSON.stringify(D,(k,v)=>k==="admin"?undefined:v));if(x.seller){delete x.seller.logo;delete x.seller.qr}return x}
 async function pushNow(){try{if(!UID||!D||D.admin)return false;const db=await window.claude.use("db");if(!db)return false;const ref=db.doc("clients/"+UID),prior=await ref.get(),old=prior.exists?(prior.data()||{}):{},remoteReqs=Array.isArray(old.serviceRequests)?old.serviceRequests:(old.appData&&Array.isArray(old.appData.serviceRequests)?old.appData.serviceRequests:[]),localReqs=Array.isArray(D.serviceRequests)?D.serviceRequests:[];D.serviceRequests=localReqs.map(q=>{const remote=remoteReqs.find(x=>x&&x.id===q.id);return remote?{...q,status:remote.status||q.status,adminNote:remote.adminNote||q.adminNote||"",nextDue:remote.nextDue||q.nextDue||"",adminUpdatedAt:remote.adminUpdatedAt||q.adminUpdatedAt}:q});const c=D.inv.map(v=>calc(v).total),s=D.seller,o=Math.max(0,D.inv.length-200),appData=cloudSnapshot();
  await ref.set({...old,mobile:D.mobile,name:s.name||"",gstin:s.gstin||"",state:s.state||"",contact:s.contact||"",used:(D.sub&&D.sub.used)||0,n:D.inv.length,billed:c.reduce((a,b)=>a+b,0),inv:D.inv.slice(o).map((v,i)=>[v.no,v.date,v.buyer.name,c[o+i],v.status]),reqs:D.reqs||[],serviceRequests:D.serviceRequests,appData,updatedAt:D._updatedAt||Date.now(),seen:today()});return true}catch(e){return false}}
 function mergeServiceRequestLists(...lists){const map=new Map();lists.flat().filter(q=>q&&q.id).forEach(q=>{const prior=map.get(q.id)||{};map.set(q.id,{...prior,...q});});return [...map.values()].sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));}
-async function pullNow(){try{if(!UID||!D||D.admin)throw new Error("Customer account is not ready.");const db=await window.claude.use("db");if(!db)throw new Error("Database connection is unavailable.");const snap=await db.doc("clients/"+UID).get();if(!snap.exists)throw new Error("No customer record was found for this signed-in account.");const cloud=snap.data()||{},data=cloud.appData||{},remoteReqs=mergeServiceRequestLists(cloud.serviceRequests,data.serviceRequests),localReqs=Array.isArray(D.serviceRequests)?D.serviceRequests:[];D.serviceRequests=mergeServiceRequestLists(localReqs,remoteReqs);const localAt=Number(D._updatedAt)||0,cloudAt=Number(cloud.updatedAt)||0;if(data&&Array.isArray(data.inv)&&cloudAt>localAt){const requests=D.serviceRequests;D=Object.assign(fresh(),data);D.mobile=cloud.mobile||D.mobile;D.serviceRequests=mergeServiceRequestLists(requests,remoteReqs);D._updatedAt=cloudAt;}try{localStorage.setItem(KEY,JSON.stringify(D,(k,v)=>k==="admin"?undefined:v))}catch(e){}return true}catch(e){console.error("Money Mantra customer service sync:",e);throw e;}}
+async function pullNow(){try{if(!UID||!D||D.admin)throw new Error("Customer account is not ready.");if(!navigator.onLine)throw new Error("Internet connection required. Customer data is unavailable offline.");const db=await window.claude.use("db");if(!db)throw new Error("Database connection is unavailable.");const snap=await db.doc("clients/"+UID).get();if(!snap.exists)throw new Error("No customer record was found for this signed-in account.");const cloud=snap.data()||{},data=cloud.appData||{},remoteReqs=mergeServiceRequestLists(cloud.serviceRequests,data.serviceRequests);D=Object.assign(fresh(),data&&typeof data==="object"?data:{});D.mobile=cloud.mobile||D.mobile||"";D.email=mmAuth.currentUser&&mmAuth.currentUser.email||D.email||"";D.serviceRequests=remoteReqs;D._updatedAt=Number(cloud.updatedAt)||Date.now();return true}catch(e){console.error("Money Mantra customer service sync:",e);throw e;}}
 function push(){clearTimeout(_pt);_pt=setTimeout(pushNow,800)};
+ async function syncPlan(){if(!UID||!D||D.admin)throw new Error("Please sign in with a customer account to view subscription details.");if(!navigator.onLine)throw new Error("Internet connection required to refresh your subscription.");await pullNow();return true;}
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const inr=n=>"₹"+Number(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
 const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -1456,15 +1706,17 @@ function renderGst(){const m=$("gm").value||today().slice(0,7);$("gm").value=m;c
  $("gstats").innerHTML=[["All monthly invoices",all.length,1],["Regular GST invoices",o.R.length,1],["Excluded non-GST / composition",o.excluded.length,1],["B2B (GSTIN)",o.nB,1],["B2C (no GSTIN)",o.nC,1],["Taxable value",o.tx],["Total GST",o.tax]].map(([a,b,r])=>`<div class="stat"><span>${a}</span><b>${r?b:inr(b)}</b></div>`).join("");
  $("gwarn").textContent=[o.warn.length?"Invoice numbers over 16 characters may be rejected: "+o.warn.join(", ")+". Shorten the prefix in Business.":"",o.excluded.length?o.excluded.length+" unregistered/composition invoice(s) are excluded from GSTR-1 JSON but remain in the Excel workbook.":"",D.seller.gstin&&taxMode()==="regular"?"Review the JSON and reconcile it with your books before filing.":"Switch Business Settings to Regular GST mode and verify your GSTIN before preparing GSTR-1."].filter(Boolean).join(" ")}
 $("gm").onchange=renderGst;
-$("t-gst").onclick=()=>{renderGst();show("gst")};$("t-plan").onclick=()=>{syncPlan().then(()=>{renderPlan();show("plan")})};
+$("t-gst").onclick=()=>{renderGst();show("gst")};$("t-plan").onclick=async()=>{show("plan");$("substat").textContent="Refreshing subscription details…";try{await syncPlan();renderPlan()}catch(e){$("substat").textContent="Could not refresh subscription: "+(e.message||"Please try again.");}};
 const addD=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
 function sub(){if(!D.sub){D.sub={plan:"Free trial",used:0};save()}return D.sub}
 const subOK=()=>{if(D&&D.admin)return true;const s=sub();return s.plan==="Free trial"?(s.used||0)<2:(!s.off&&s.until>=today())},PLANS={m:{n:"Monthly",amt:250,days:30},y:{n:"Yearly",amt:2500,days:365}};let pick=null;
 function renderPlan(){const s=sub();$("substat").innerHTML=`<b>${esc(s.plan)}</b>: `+(s.plan==="Free trial"?(subOK()?(2-(s.used||0))+" of 2 free invoices left.":`<span class="unpaid">both free invoices are used. Choose a plan to create more. Saved invoices stay available.</span>`):s.off?`<span class="unpaid">deactivated. Contact support to restart.</span>`:subOK()?"active until "+s.until+" ("+dleft(s.until)+" days left).":`<span class="unpaid">expired on ${s.until}. Choose a plan to create new invoices. Saved invoices stay available.</span>`);
+  window.mmRefreshGatewayPlan=async function(){await syncPlan();renderPlan();planBar();return true};
  const manual=(D.reqs||[]).slice().reverse().map(p=>`<tr><td>${p.date}</td><td>${esc(p.plan)} · ${esc(p.via)}</td><td class="n">${p.amt}</td><td>${esc(p.ref)} <small>${(D.done||[]).includes(p.ref)?"Approved":(D.rej||[]).includes(p.ref)?"Rejected":"Pending"}</small></td></tr>`).join("");const gateway=(D.gatewayPayments||[]).map(p=>`<tr><td>${p.paid_at?new Date(p.paid_at).toLocaleDateString("en-IN"):new Date(p.created_at).toLocaleDateString("en-IN")}</td><td>${esc(p.purpose==="subscription"?(p.plan==="m"?"Monthly subscription":"Yearly subscription"):"Service payment")} · Razorpay</td><td class="n">${(Number(p.amount||0)/100).toFixed(2)}</td><td>${esc(p.razorpay_payment_id||p.status)}</td></tr>`).join("");$("paylist").innerHTML=manual+gateway||`<tr><td colspan="4" style="color:var(--mute)">No payments recorded yet.</td></tr>`}
-document.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{pick=PLANS[b.dataset.plan];const c=D.cfg||{};$("payBox").classList.remove("hide");$("utrBox").classList.add("hide");$("payh").textContent=pick.n+" plan: ₹"+pick.amt;
+document.querySelectorAll("[data-plan]").forEach(b=>{b.type="button"});
+$("v-plan").addEventListener("click",e=>{const b=e.target.closest("button[data-plan]");if(!b)return;e.preventDefault();e.stopPropagation();const chosen=PLANS[b.dataset.plan];if(!chosen){$("substat").textContent="This plan is unavailable. Please reload and try again.";return}if(!D||D.admin){$("substat").textContent="Please sign in with your customer account to choose a plan.";return}pick=chosen;const c=D.cfg||{};$("payBox").classList.remove("hide");$("utrBox").classList.add("hide");$("payh").textContent=pick.n+" plan: ₹"+pick.amt;
  $("upiinfo").textContent=c.upi?"UPI ID: "+c.upi:"UPI details not added yet.";$("bankinfo").textContent=c.bank||"Bank details not added yet.";
- const a=$("upilink");a.classList.toggle("hide",!c.upi);if(c.upi)a.href="upi://pay?pa="+encodeURIComponent(c.upi)+"&am="+pick.amt+"&cu=INR&tn="+encodeURIComponent("Money Mantra "+pick.n)});
+ const a=$("upilink");a.classList.toggle("hide",!c.upi);if(c.upi)a.href="upi://pay?pa="+encodeURIComponent(c.upi)+"&am="+pick.amt+"&cu=INR&tn="+encodeURIComponent("Money Mantra "+pick.n);$("payBox").scrollIntoView({behavior:"smooth",block:"nearest"});});
 $("paid").onclick=()=>{if(!pick){alert("Choose a plan first.");return}$("utrBox").classList.remove("hide")};
 $("activate").onclick=async()=>{const ref=$("ref").value.trim().toUpperCase(),via=$("pm").value;if(!pick){alert("Choose a plan first.");return}
  if(!/^[A-Z0-9]{8,22}$/.test(ref)){alert("Enter the UTR / transaction ID from your payment app (8 to 22 letters or digits).");return}
@@ -1581,6 +1833,24 @@ $("l-login").addEventListener("click",async()=>{
  $("users-refresh").addEventListener("click",()=>{if(D&&D.admin)renderUsers()});
  const adminHomeLinks={"ah-users":"users","ah-requests":"requests","ah-clients":"pc","ah-practice":"pc","ah-fees":"pf","ah-plans":"adm","ah-messages":"am","ah-business":"set"};Object.entries(adminHomeLinks).forEach(([id,v])=>$(id).addEventListener("click",()=>{if(!D||!D.admin)return;if(v==="set")fillSet();show(v);if(v==="users"&&typeof renderUsers==="function")renderUsers();if(v==="requests")renderServiceRequests();if(v==="am"){chatUid=null;$("am-chat").classList.add("hide");adminChatList();chatPolling()}}));
  let expiryTimer=null;
+ function blockCustomerOffline(){
+   if(D&&!D.admin){
+     const mobile=D.mobile||"";if(mobile)try{localStorage.removeItem("mm_saved_calcs_"+mobile)}catch(e){}
+     D=null;UID=null;KEY=null;appRoot.hidden=true;appNav.classList.add("hide");document.body.classList.remove("mm-authenticated");
+     $("who").classList.add("hide");$("logout").classList.add("hide");$("hdLogin").classList.add("hide");
+     $("ms-box").textContent="";$("ms-in").value="";
+   }
+   const gate=$("mm-offline-gate");
+   if(gate)gate.hidden=false;
+ }
+ function restoreOnlineAccess(){
+   const gate=$("mm-offline-gate");if(gate)gate.hidden=true;
+   if(mmAuth.currentUser)location.reload();
+ }
+ window.addEventListener("offline",blockCustomerOffline);
+ window.addEventListener("online",restoreOnlineAccess);
+ window.addEventListener("pageshow",()=>{if(!navigator.onLine)blockCustomerOffline()});
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!navigator.onLine)blockCustomerOffline()});
  mmAuth.onAuthStateChanged(async user=>{
    clearTimeout(expiryTimer);
    if(!user){document.body.classList.remove("mm-authenticated");UID=null;D=null;KEY=null;$("who").classList.add("hide");$("logout").classList.add("hide");$("hdLogin").classList.remove("hide");appNav.classList.add("hide");if(!appRoot.hidden)show("login");return;}
@@ -1591,10 +1861,10 @@ $("l-login").addEventListener("click",async()=>{
    expiryTimer=setTimeout(()=>{localStorage.removeItem("mm_auth_started_at");mmAuth.signOut().then(()=>lmsg("Your 15-day sign-in period has ended. Please log in again."));},Math.max(0,limit-(now-started)));
    const isOwner=(live.email||"").toLowerCase()==="konbhai82@gmail.com"&&live.emailVerified===true;
    if((live.email||"").toLowerCase()==="konbhai82@gmail.com"&&!live.emailVerified){try{await live.sendEmailVerification()}catch(e){}await mmAuth.signOut();openLogin("login");lmsg("Please verify the owner email before accessing the admin account.");return;}
-   document.body.classList.add("mm-authenticated");UID=live.uid;loadUser(UID,live.email);D.admin=isOwner;
+   document.body.classList.add("mm-authenticated");UID=live.uid;loadUser(UID,live.email,isOwner);D.admin=isOwner;
    $("who").textContent=live.displayName||live.email||"Account";$("who").classList.remove("hide");$("logout").classList.remove("hide");$("hdLogin").classList.add("hide");
    appRoot.hidden=false;appNav.classList.remove("hide");
-   if(!D.admin)await pullNow();
+   if(!D.admin){try{if(!navigator.onLine)throw new Error("Internet connection required. Please reconnect to access your customer account.");await pullNow()}catch(syncErr){D=null;UID=null;KEY=null;appRoot.hidden=true;appNav.classList.add("hide");document.body.classList.remove("mm-authenticated");$("who").classList.add("hide");$("logout").classList.add("hide");openLogin("login");lmsg("Could not connect to Firebase. Customer data is hidden until your internet connection is restored.");return;}}
    if(!D.admin)renderDash();if(!D.admin){renderServiceCatalog();renderMyServices();}show(D.admin?"adminhome":"dash");setTimeout(()=>{const isAdmin=!!(D&&D.admin);document.querySelectorAll(".adm").forEach(el=>el.classList.toggle("hide",!isAdmin));document.querySelectorAll(".customer-nav").forEach(el=>el.classList.toggle("hide",isAdmin));},0);
  });
 
@@ -1607,7 +1877,7 @@ $("l-login").addEventListener("click",async()=>{
  async function updateCustomerUnreadBadge(){if(!UID||D&&D.admin)return;try{const a=await chatRead(UID),n=a.filter(m=>m.sender==="admin"&&!m.readByCustomer).length,tab=$("t-ms");if(tab)tab.innerHTML="Messages"+(n?' <span class="mm-unread-badge">'+n+'</span>':"")}catch(e){}}
  async function customerChatLoad(){if(!UID||D&&D.admin)return;const viewing=!$("v-ms").classList.contains("hide");if(!viewing){await updateCustomerUnreadBadge();return}try{const a=await chatRead(UID);$("ms-box").innerHTML=a.length?a.map(m=>chatMsg(m,false)).join(""):'<p style="text-align:center;color:var(--muted);padding:24px">No messages yet. Send a message to start.</p>';$("ms-box").scrollTop=$("ms-box").scrollHeight;await Promise.all(a.filter(m=>m.sender==="admin"&&!m.readByCustomer).map(m=>chatMark(UID,m.id,"readByCustomer").catch(()=>{})));await updateCustomerUnreadBadge();$("ms-note").classList.add("hide")}catch(e){$("ms-note").textContent=e.message;$("ms-note").classList.remove("hide")}}
  async function customerChatSend(){const t=chatClean($("ms-in").value);if(!t||chatBusy||!UID||D&&D.admin)return;chatBusy=true;$("ms-send").disabled=true;try{await chatSendRecord(UID,{text:t,sender:"customer",senderName:D&&D.seller&&D.seller.name||mmAuth.currentUser.displayName||"Customer",createdAt:Date.now(),readByAdmin:false,readByCustomer:true});$("ms-in").value="";await customerChatLoad()}catch(e){$("ms-note").textContent=e.message;$("ms-note").classList.remove("hide")}finally{chatBusy=false;$("ms-send").disabled=false}}
- async function adminChatList(){if(!D||!D.admin)return;const el=$("am-list");el.textContent="Loading conversations…";try{const [all,clients]=await Promise.all([MM_DB.rd("chats"),MM_DB.rd("clients")]);chatClients=clients||{};const rows=Object.entries(all||{}).filter(([,v])=>v&&v.messages&&Object.keys(v.messages).length).sort((a,b)=>Math.max(0,...Object.values(b[1].messages).map(m=>+m.createdAt||0))-Math.max(0,...Object.values(a[1].messages).map(m=>+m.createdAt||0)));const unreadTotal=rows.reduce((sum,[,v])=>sum+Object.values(v.messages||{}).filter(m=>m&&m.sender==="customer"&&!m.readByAdmin).length,0);const q=String($("am-search")&&$("am-search").value||"").trim().toLowerCase();const visibleRows=rows.filter(([uid,v])=>{const p=chatClients[uid]||{},latest=Object.values(v.messages||{}).sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0))[0]||{};return [p.name,p.mobile,latest.text].some(x=>String(x||"").toLowerCase().includes(q))});const msgTile=$("ah-messages");if(msgTile)msgTile.innerHTML="Messages"+(unreadTotal?' <span class="mm-unread-badge">'+unreadTotal+'</span>':"");if(!rows.length){el.innerHTML='<p style="color:var(--muted)">No conversations yet. Customers can start a chat from their account.</p>';return}if(!visibleRows.length){el.innerHTML='<p style="color:var(--muted)">No matching conversations found.</p>';return}el.innerHTML=visibleRows.map(([uid,v])=>{const p=chatClients[uid]||{},m=Object.values(v.messages).sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0))[0]||{},n=Object.values(v.messages).filter(x=>x.sender==="customer"&&!x.readByAdmin).length;return '<button type="button" data-chat-uid="'+esc(uid)+'" style="display:block;width:100%;text-align:left;margin:7px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--fill);color:var(--text)"><b>'+esc(p.name||"Customer")+'</b> · '+esc(p.mobile||"No mobile")+(n?' <b style="color:var(--green)">('+n+' new)</b>':'')+'<small style="display:block;color:var(--muted);margin-top:4px">'+esc(m.text||"")+'</small></button>'}).join("");el.querySelectorAll("[data-chat-uid]").forEach(b=>b.onclick=()=>adminChatOpen(b.dataset.chatUid))}catch(e){el.innerHTML='<p class="unpaid">'+esc(e.message)+'</p>'}}
+ async function adminChatList(){if(!D||!D.admin)return;const el=$("am-list");el.textContent="Loading conversations…";try{const [all,clients]=await Promise.all([MM_DB.rd("chats"),MM_DB.rd("clients")]);chatClients=clients||{};const rows=Object.entries(all||{}).filter(([,v])=>v&&v.messages&&Object.keys(v.messages).length).sort((a,b)=>Math.max(0,...Object.values(b[1].messages).map(m=>+m.createdAt||0))-Math.max(0,...Object.values(a[1].messages).map(m=>+m.createdAt||0)));const unreadTotal=rows.reduce((sum,[,v])=>sum+Object.values(v.messages||{}).filter(m=>m&&m.sender==="customer"&&!m.readByAdmin).length,0);const q=String($("am-search")&&$("am-search").value||"").trim().toLowerCase();const visibleRows=rows.filter(([uid,v])=>{const p=chatClients[uid]||{},latest=Object.values(v.messages||{}).sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0))[0]||{};return [p.name,p.mobile,latest.text].some(x=>String(x||"").toLowerCase().includes(q))});const msgTile=$("ah-messages");if(msgTile)msgTile.innerHTML="Messages"+(unreadTotal?' <span class="mm-unread-badge">'+unreadTotal+'</span>':"");if(!rows.length){el.innerHTML='<p style="color:var(--muted)">No conversations yet. Customers can start a chat from their account.</p>';return}if(!visibleRows.length){el.innerHTML='<p style="color:var(--muted)">No matching conversations found.</p>';return}el.innerHTML=visibleRows.map(([uid,v])=>{const p=chatClients[uid]||{},m=Object.values(v.messages).sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0))[0]||{},n=Object.values(v.messages).filter(x=>x.sender==="customer"&&!x.readByAdmin).length;return '<button type="button" data-chat-uid="'+esc(uid)+'" style="display:block;width:100%;text-align:left;margin:7px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--fill);color:var(--ink)"><b>'+esc(p.name||"Customer")+'</b> · '+esc(p.mobile||"No mobile")+(n?' <b style="color:var(--green)">('+n+' new)</b>':'')+'<small style="display:block;color:var(--muted);margin-top:4px">'+esc(m.text||"")+'</small></button>'}).join("");el.querySelectorAll("[data-chat-uid]").forEach(b=>b.onclick=()=>adminChatOpen(b.dataset.chatUid))}catch(e){el.innerHTML='<p class="unpaid">'+esc(e.message)+'</p>'}}
  async function adminChatOpen(uid){chatUid=uid;$("am-chat").classList.remove("hide");const p=chatClients[uid]||{};$("am-t").textContent=(p.name||"Customer")+(p.mobile?" · "+p.mobile:"");await adminChatLoad();chatPolling()}
  async function adminChatLoad(){if(!chatUid||!D||!D.admin)return;try{const a=await chatRead(chatUid);$("am-box").innerHTML=a.length?a.map(m=>chatMsg(m,true)).join(""):"<p>No messages yet.</p>";$("am-box").scrollTop=$("am-box").scrollHeight;await Promise.all(a.filter(m=>m.sender==="customer"&&!m.readByAdmin).map(m=>chatMark(chatUid,m.id,"readByAdmin").catch(()=>{})))}catch(e){$("am-note").textContent=e.message;$("am-note").classList.remove("hide")}}
  async function adminChatSend(){const t=chatClean($("am-in").value);if(!t||chatBusy||!chatUid||!D||!D.admin)return;chatBusy=true;$("am-send").disabled=true;try{await chatSendRecord(chatUid,{text:t,sender:"admin",senderName:"Money Mantra",createdAt:Date.now(),readByAdmin:true,readByCustomer:false});$("am-in").value="";await adminChatLoad();await adminChatList()}catch(e){$("am-note").textContent=e.message;$("am-note").classList.remove("hide")}finally{chatBusy=false;$("am-send").disabled=false}}
@@ -1703,8 +1973,27 @@ $("l-login").addEventListener("click",async()=>{
  function syncLabel(t){const el=$("pd-sync-status");if(el)el.textContent=t}
  async function cloudFetch(path,method,data,extraHeaders){const u=auth();if(!u||!owner())throw Error("Owner sign-in required");const token=await u.getIdToken();const url=dbRoot+path+".json?auth="+encodeURIComponent(token);const headers=Object.assign({"Content-Type":"application/json"},extraHeaders||{});const r=await fetch(url,{method,headers,...(data===undefined?{}:{body:JSON.stringify(data)})});if(!r.ok){if(r.status===412)throw Error("CLOUD_CONFLICT");throw Error("Firebase sync failed ("+r.status+"). Check the practice database rules.");}return{data:r.status===204?null:await r.json(),etag:r.headers.get("ETag")}}
  async function cloudRead(){return cloudFetch("practice/"+encodeURIComponent(auth().uid),"GET",undefined,{"X-Firebase-ETag":"true"})}
+ async function runDataDiagnostic(){
+  const out=$("pd-diagnostic-result");if(!out)return;
+  if(!owner()){out.textContent="Sign in with the verified admin account to run this check.";return}
+  const u=auth(),uid=u.uid,currentKey=storeKey(),localRows=[];
+  try{
+   for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(key&&key.startsWith("mm_practice_v2_")){
+     let counts={clients:0,fees:0};try{const raw=JSON.parse(localStorage.getItem(key)||"{}");counts={clients:Array.isArray(raw.clients)?raw.clients.length:0,fees:Array.isArray(raw.fees)?raw.fees.length:0}}catch(e){}
+     localRows.push({key,counts});
+    }
+   }
+  }catch(e){}
+  let cloudText="Not checked",backupText="Not checked";
+  try{const c=await cloudRead();const d=c.data;cloudText=d&&typeof d==="object"?"Found · "+(Array.isArray(d.clients)?d.clients.length:0)+" clients, "+(Array.isArray(d.fees)?d.fees.length:0)+" fee records":"No cloud record at this account's path"}catch(e){cloudText="Read failed · "+e.message}
+  try{const b=(await cloudFetch("practiceBackups/"+encodeURIComponent(uid),"GET")).data||{};const entries=Object.values(b).filter(x=>x&&x.data);backupText=entries.length+" backup file(s) for this account"}catch(e){backupText="Read failed · "+e.message}
+  const escHtml=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  out.innerHTML="<div><b>Signed-in email:</b> "+escHtml(u.email||"not available")+"</div><div><b>Current Firebase UID:</b> <code>"+escHtml(uid)+"</code></div><div><b>Cloud path:</b> <code>/practice/"+escHtml(uid)+"</code></div><div><b>Current browser key:</b> <code>"+escHtml(currentKey)+"</code></div><div><b>Cloud records:</b> "+escHtml(cloudText)+"</div><div><b>Cloud backups:</b> "+escHtml(backupText)+"</div><div style='margin-top:8px'><b>Practice keys found in this browser:</b> "+(localRows.length?localRows.map(x=>"<div><code>"+escHtml(x.key)+"</code> — "+x.counts.clients+" clients, "+x.counts.fees+" fees</div>").join(""):"None")+"</div><p style='margin:10px 0 0'>This check cannot search other Firebase UIDs. If an older UID appears above with records, share the UID and counts shown (not client details) so we can plan a safe recovery.</p>";
+ }
  async function writeDailyBackup(snapshot){const u=auth(),day=new Date().toISOString().slice(0,10),key="mm_practice_backup_day_"+u.uid;if(localStorage.getItem(key)===day)return;const stamp=Date.now()+"_"+Math.random().toString(36).slice(2,7);await cloudFetch("practiceBackups/"+encodeURIComponent(u.uid)+"/"+stamp,"PUT",{createdAt:Date.now(),date:day,data:JSON.parse(snapshot)});localStorage.setItem(key,day);const all=(await cloudFetch("practiceBackups/"+encodeURIComponent(u.uid),"GET")).data||{},keys=Object.keys(all).sort((a,b)=>(all[b].createdAt||0)-(all[a].createdAt||0));for(const old of keys.slice(30))await cloudFetch("practiceBackups/"+encodeURIComponent(u.uid)+"/"+old,"DELETE")}
- async function load(){db=localLoad();syncReady=false;cloudConflict=false;syncLabel("Connecting to secure cloud storage…");try{let result=await cloudRead();cloudEtag=result.etag;if(result.data&&typeof result.data==="object"){db=cleanData(result.data);localStorage.setItem(storeKey(),JSON.stringify(db));syncLabel("Cloud sync connected · latest records loaded")}else{await cloudFetch("practice/"+encodeURIComponent(auth().uid),"PUT",db,cloudEtag?{"if-match":cloudEtag}:{});result=await cloudRead();cloudEtag=result.etag;syncLabel("Cloud sync connected · existing browser data copied to Firebase")}syncReady=true}catch(e){syncError=e.message;syncLabel("Cloud sync not connected · "+e.message+" Local backup is still active.");}return db}
+ async function load(){db=localLoad();syncReady=false;cloudConflict=false;syncLabel("Connecting to secure cloud storage…");try{let result=await cloudRead();cloudEtag=result.etag;if(result.data&&typeof result.data==="object"){db=cleanData(result.data);localStorage.setItem(storeKey(),JSON.stringify(db));syncLabel("Cloud sync connected · latest records loaded");syncReady=true}else{syncLabel("No cloud record exists for this admin UID. No data was written. Run Practice data diagnostic before attempting recovery.");syncReady=false}}catch(e){syncError=e.message;syncLabel("Cloud sync not connected · "+e.message+" Local backup is still active.");}return db}
  async function restoreLatestCloudBackup(){try{const result=await cloudFetch("practiceBackups/"+encodeURIComponent(auth().uid),"GET");const all=result.data||{},items=Object.values(all).filter(x=>x&&x.data&&Array.isArray(x.data.clients)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));if(!items.length){alert("No cloud backup is available yet. A backup is created automatically once per day when you save changes.");return}const b=items[0];if(!confirm("Restore the latest cloud backup from "+(b.date||"an earlier date")+"? Current practice data will be replaced in the cloud."))return;db=cleanData(b.data);localStorage.setItem(storeKey(),JSON.stringify(db));const latest=await cloudRead();cloudEtag=latest.etag;await cloudFetch("practice/"+encodeURIComponent(auth().uid),"PUT",db,cloudEtag?{"if-match":cloudEtag}:{});const check=await cloudRead();cloudEtag=check.etag;cloudConflict=false;syncReady=true;renderAll();alert("Latest cloud backup restored successfully.")}catch(e){alert("Could not restore cloud backup: "+e.message)}}
  async function reloadCloudVersion(){if(!confirm("Load the latest cloud copy and discard any unsynced changes on this device?"))return;try{const r=await cloudRead();db=cleanData(r.data);cloudEtag=r.etag;localStorage.setItem(storeKey(),JSON.stringify(db));cloudConflict=false;syncReady=true;renderAll();syncLabel("Latest cloud version loaded. Sync is connected.")}catch(e){syncLabel("Could not load cloud data: "+e.message)}}
  function save(){const snapshot=JSON.stringify(db);localStorage.setItem(storeKey(),snapshot);if(!syncReady||cloudConflict)return;syncQueue=syncQueue.then(async()=>{if(cloudConflict)return;let backupWarning="";try{try{await writeDailyBackup(snapshot)}catch(backupError){backupWarning="Daily cloud backup failed: "+(backupError.message||"check Firebase rules");}await cloudFetch("practice/"+encodeURIComponent(auth().uid),"PUT",JSON.parse(snapshot),cloudEtag?{"if-match":cloudEtag}:{});const verify=await cloudRead();cloudEtag=verify.etag;if(JSON.stringify(cleanData(verify.data))!==JSON.stringify(cleanData(JSON.parse(snapshot))))throw Error("CLOUD_CONFLICT");syncError="";syncLabel(backupWarning?"Records saved · "+backupWarning:"All changes saved · automatic daily cloud backup enabled")}catch(e){if(e.message==="CLOUD_CONFLICT"){cloudConflict=true;syncReady=false;syncLabel("Sync paused: another device changed the records. Use Load latest cloud data before editing further.");}else{syncError=e.message;syncLabel("Cloud save failed · "+e.message+" Your changes remain on this device.")}}});}
@@ -1753,12 +2042,19 @@ $("l-login").addEventListener("click",async()=>{
   }catch(e){note.textContent="Could not send reminders: "+e.message}
   finally{btn.disabled=false}
  }
- function renderFees(){fillClientSelect("fe-c",false);fillClientSelect("fe-fc",true);if(!$("fe-d").value)set("fe-d",today());if(!$("fe-m").value)set("fe-m",monthNow());const ay=String(new Date().getFullYear()+1)+"-"+String(new Date().getFullYear()+2).slice(-2);["fe-ay","pi-ay"].forEach(id=>{const el=$(id);if(el&&!el.options.length){const y=new Date().getFullYear();for(let i=0;i<7;i++){const yy=y-i;el.add(new Option("AY "+yy+"-"+String(yy+1).slice(-2),yy+"-"+String(yy+1).slice(-2)))} }});const filter=val("fe-fc"),mode=val("fe-ff")||"due";const fees=db.fees.filter(f=>(!filter||f.cid===filter)&&(mode==="all"||(+f.amount||0)>(+f.received||0))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ function renderFees(){fillClientSelect("fe-c",false);fillClientSelect("fe-fc",true);if(!$("fe-d").value)set("fe-d",today());if(!$("fe-m").value)set("fe-m",monthNow());const ay=String(new Date().getFullYear()+1)+"-"+String(new Date().getFullYear()+2).slice(-2);["fe-ay","pi-ay","admin-tax-ay"].forEach(id=>{const el=$(id);if(el&&!el.options.length){const y=new Date().getFullYear();for(let i=0;i<7;i++){const yy=y-i;el.add(new Option("AY "+yy+"-"+String(yy+1).slice(-2),yy+"-"+String(yy+1).slice(-2)))} }});const filter=val("fe-fc"),mode=val("fe-ff")||"due";const fees=db.fees.filter(f=>(!filter||f.cid===filter)&&(mode==="all"||(+f.amount||0)>(+f.received||0))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
  const total=db.fees.reduce((a,f)=>a+(+f.amount||0),0),received=db.fees.reduce((a,f)=>a+(+f.received||0),0);
  $("fe-sum").innerHTML=stat("Total billed",money(total))+stat("Amount received",money(received))+stat("Amount receivable",money(balance()));
  $("fe-list").innerHTML=fees.map(f=>'<tr><td>'+esc(f.date)+'</td><td>'+esc((db.clients.find(c=>c.id===f.cid)||{}).name||"Deleted client")+'</td><td>'+esc(f.title)+'</td><td class="n">'+money(f.amount)+'</td><td class="n">'+money(f.received)+'</td><td class="n"><b>'+money(Math.max(0,f.amount-f.received))+'</b></td><td><button data-pay="'+esc(f.id)+'">Receive</button> <button data-history="'+esc(f.id)+'">History / receipt</button></td></tr>').join("");
  $("fe-e").classList.toggle("hide",fees.length>0);
- $("fe-list").querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{const f=db.fees.find(x=>x.id===b.dataset.pay);if(!f)return;const due=Math.max(0,f.amount-f.received),n=prompt("Enter amount received (balance "+money(due)+")",""+due);if(n===null)return;const amt=Number(n);if(!Number.isFinite(amt)||amt<=0||amt>due){alert("Enter a valid amount not exceeding the balance.");return}const paidOn=prompt("Payment date (YYYY-MM-DD)",today());if(paidOn===null)return;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(paidOn)){alert("Enter the date as YYYY-MM-DD.");return}const method=prompt("Payment method (Cash / UPI / Bank / Other)","UPI");if(method===null)return;f.received=(+f.received||0)+amt;if(!Array.isArray(f.payments))f.payments=[];f.payments.push({id:"p"+Date.now(),amount:amt,date:paidOn,method:method.trim()||"Not specified"});save();renderFees();renderDashboard();renderClients()});$("fe-list").querySelectorAll("[data-history]").forEach(b=>b.onclick=()=>{const f=db.fees.find(x=>x.id===b.dataset.history);if(!f)return;const c=db.clients.find(x=>x.id===f.cid)||{},rows=Array.isArray(f.payments)?f.payments:[];const detail=rows.length?rows.map((p,i)=>(i+1)+". "+p.date+" · "+(p.method||"Not specified")+" · "+money(p.amount)).join("\\n"):"No itemised payment history is recorded for earlier payments.";const choice=confirm("PAYMENT HISTORY\\n"+(c.name||"Client")+"\\n"+f.title+"\\nFee: "+money(f.amount)+"\\nReceived: "+money(f.received)+"\\nBalance: "+money(Math.max(0,f.amount-f.received))+"\\n\\n"+detail+"\\n\\nPress OK to print a receipt for the latest payment, or Cancel to close.");if(choice){const p=rows[rows.length-1];if(!p){alert("No itemised payment is available to print for this older record.");return}const w=window.open("","_blank","width=700,height=650");if(!w){alert("Allow pop-ups to print the receipt.");return}w.document.write("<!doctype html><html><head><title>Payment Receipt</title><style>body{font:16px Arial;padding:36px;color:#222}h1{margin-bottom:4px}hr{margin:24px 0}.row{display:flex;justify-content:space-between;margin:12px 0}.total{font-size:22px;font-weight:bold}</style></head><body><h1>ANSHU CONSULTING &amp; ADVISORY</h1><div>Accounting • Bookkeeping • Taxation</div><hr><h2>Payment Receipt</h2><div class=row><span>Receipt date</span><b>"+esc(p.date)+"</b></div><div class=row><span>Received from</span><b>"+esc(c.name||"Client")+"</b></div><div class=row><span>For</span><b>"+esc(f.title)+"</b></div><div class=row><span>Payment method</span><b>"+esc(p.method||"Not specified")+"</b></div><div class=row><span>Amount received</span><b class=total>"+money(p.amount)+"</b></div><hr><div>Thank you for your payment.</div><script>window.onload=()=>window.print()<\\/script></body></html>");w.document.close()}});
+ $("fe-list").querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>{const f=db.fees.find(x=>x.id===b.dataset.pay);if(!f)return;const due=Math.max(0,f.amount-f.received),n=prompt("Enter amount received (balance "+money(due)+")",""+due);if(n===null)return;const amt=Number(n);if(!Number.isFinite(amt)||amt<=0||amt>due){alert("Enter a valid amount not exceeding the balance.");return}const paidOn=prompt("Payment date (YYYY-MM-DD)",today());if(paidOn===null)return;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(paidOn)){alert("Enter the date as YYYY-MM-DD.");return}const method=prompt("Payment method (Cash / UPI / Bank / Other)","UPI");if(method===null)return;f.received=(+f.received||0)+amt;if(!Array.isArray(f.payments))f.payments=[];f.payments.push({id:"p"+Date.now(),amount:amt,date:paidOn,method:method.trim()||"Not specified"});save();renderFees();renderDashboard();renderClients()});$("fe-list").querySelectorAll("[data-history]").forEach(b=>b.onclick=()=>{const f=db.fees.find(x=>x.id===b.dataset.history);if(!f)return;const c=db.clients.find(x=>x.id===f.cid)||{},rows=Array.isArray(f.payments)?f.payments:[];const detail=rows.length?rows.map((p,i)=>(i+1)+". "+p.date+" · "+(p.method||"Not specified")+" · "+money(p.amount)).join("\\n"):"No itemised payment history is recorded for earlier payments.";const choice=confirm("PAYMENT HISTORY\\n"+(c.name||"Client")+"\\n"+f.title+"\\nFee: "+money(f.amount)+"\\nReceived: "+money(f.received)+"\\nBalance: "+money(Math.max(0,f.amount-f.received))+"\\n\\n"+detail+"\\n\\nPress OK to print a receipt for the latest payment, or Cancel to close.");if(choice){const p=rows[rows.length-1];if(!p){alert("No itemised payment is available to print for this older record.");return}const w=window.open("","_blank","width=700,height=650");if(!w){alert("Allow pop-ups to print the receipt.");return}w.document.write("<!doctype html><html><head><title>Payment Receipt</title><style>body{font:16px Arial;padding:36px;color:#222}h1{margin-bottom:4px}hr{margin:24px 0}.row{display:flex;justify-content:space-between;margin:12px 0}.total{font-size:22px;font-weight:bold}
+/* Client-wise GST and ITR filing control centre */
+.tax-dashboard-head>p{max-width:760px}.tax-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.tax-filters label,.tax-field{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}.tax-filters input,.tax-filters select,.tax-field input,.tax-field select{width:100%;min-width:0}.tax-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px;align-items:start}.tax-section{min-width:0}.tax-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}.tax-section-title h3{margin:0}.tax-section-title p{margin:4px 0 0;color:var(--muted);font-size:12px}.tax-section-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--fill);font-size:12px;font-weight:800;color:var(--green)}.tax-client{background:var(--fill);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 12px;min-width:0;box-shadow:0 5px 18px rgba(25,15,50,.035)}.tax-client-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.tax-client-top h4{font-size:15px;margin:0 0 5px}.tax-client-top p{font-size:11px;color:var(--muted);margin:0;overflow-wrap:anywhere}.tax-client-top p span{padding:0 3px}.tax-pill{display:inline-flex;align-items:center;white-space:nowrap;border-radius:99px;padding:5px 9px;font-size:10px;font-weight:800;background:var(--soft);color:var(--muted)}.tax-pill.good{color:#16834b;background:rgba(22,163,74,.11)}.tax-pill.pending{color:#a56a00;background:rgba(217,145,20,.13)}.tax-pill.work{color:#4268bf;background:rgba(66,104,191,.12)}.tax-pill.neutral{color:var(--muted)}.tax-client-meta{display:flex;flex-wrap:wrap;gap:7px 14px;padding:11px 0;margin:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}.tax-client-meta b{color:var(--text);font-weight:700}.tax-returns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tax-return{min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px}.tax-return-head{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.tax-return-head>b{font-size:12px}.tax-status{max-width:100%;width:100%;font-size:12px;padding:8px}.tax-field{min-width:0;margin-top:10px}.tax-field input,.tax-field select{font-size:12px;padding:9px}.tax-note{margin-top:12px}.tax-itr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.tax-muted,.tax-empty{font-size:12px;color:var(--muted)}.tax-empty{padding:14px;border:1px dashed var(--line);border-radius:12px}.tax-period-note{font-size:11px;color:var(--muted);margin:12px 2px}.tax-search{grid-column:auto}
+@media(max-width:900px){.tax-board{grid-template-columns:1fr}.tax-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.tax-search{grid-column:1/-1}}
+@media(max-width:520px){.tax-filters{grid-template-columns:1fr}.tax-search{grid-column:auto}.tax-returns{grid-template-columns:1fr}.tax-client{padding:12px}.tax-client-meta{gap:6px 10px}.tax-client-top{flex-direction:column}.tax-itr-grid{grid-template-columns:1fr}}
+</style></head><body><h1>ANSHU CONSULTING &amp; ADVISORY</h1><div>Accounting • Bookkeeping • Taxation</div><hr><h2>Payment Receipt</h2><div class=row><span>Receipt date</span><b>"+esc(p.date)+"</b></div><div class=row><span>Received from</span><b>"+esc(c.name||"Client")+"</b></div><div class=row><span>For</span><b>"+esc(f.title)+"</b></div><div class=row><span>Payment method</span><b>"+esc(p.method||"Not specified")+"</b></div><div class=row><span>Amount received</span><b class=total>"+money(p.amount)+"</b></div><hr><div>Thank you for your payment.</div><script>window.onload=()=>window.print()<\\/script>
+<div id="mm-offline-gate" hidden role="alert" aria-live="assertive"><div class="offline-card"><h1>You're offline</h1><p>Money Mantra needs an internet connection to access customer accounts. Your customer information is hidden until you reconnect.</p><button type="button" onclick="if(navigator.onLine){location.reload()}else{this.textContent='Still offline — reconnect and try again'}">Reconnect and try again</button></div></div>
+</body></html>");w.document.close()}});
  }
  function renderITR(){const ay=val("pi-ay")||$("pi-ay").value;set("pi-ay",ay);const rows=db.clients.filter(c=>active(c)&&c.itr==="Yes");let filed=0;const html=rows.map(c=>{const key=ay+"_"+c.id,r=db.itr[key]||{};if(r.status==="Filed")filed++;return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.pan||"—")+'</td><td>'+esc(c.itype||"—")+'</td><td><select data-itr="'+esc(key)+'"><option '+((r.status||"Pending")==="Pending"?"selected":"")+'>Pending</option><option '+(r.status==="In progress"?"selected":"")+'>In progress</option><option '+(r.status==="Filed"?"selected":"")+'>Filed</option></select></td><td><input data-ack="'+esc(key)+'" value="'+esc(r.ack||"")+'" placeholder="Acknowledgement no."></td><td><input type="date" data-filed="'+esc(key)+'" value="'+esc(r.date||"")+'"></td><td><input data-inote="'+esc(key)+'" value="'+esc(r.note||"")+'" placeholder="Note"></td></tr>'}).join("");
  $("pi-list").innerHTML=html;$("pi-e").classList.toggle("hide",rows.length>0);$("pi-stats").innerHTML=stat("ITR clients",rows.length)+stat("Filed",filed)+stat("Pending",rows.length-filed);
@@ -1766,21 +2062,30 @@ $("l-login").addEventListener("click",async()=>{
  }
  function dashStatus(type,key,value){const current=value||"Pending",options=type==="itr"?["Pending","In progress","Filed"]:["Pending","Filed"];return '<select data-admin-'+type+'="'+esc(key)+'">'+options.map(v=>'<option value="'+v+'" '+(current===v?"selected":"")+'>'+(v==="Filed"?"Done":v)+'</option>').join("")+'</select>'}
  async function notifyFilingCompletion(client,text){const uid=String(client&&client.accountUid||"").trim();if(!uid)throw Error("This practice client is not linked to a registered Money Mantra account. Link the verified account in Edit Client; the filing status was saved, but no chat message was sent.");await chatSendRecord(uid,{text,sender:"admin",senderName:"Money Mantra",createdAt:Date.now(),readByAdmin:true,readByCustomer:false});}
- function renderDashboard(){const m=monthNow(),[y,mo]=m.split("-").map(Number),quarterEnd=[3,6,9,12].includes(mo),rows=gstClients(),dueRows=rows.filter(c=>c.gtype!=="Quarterly (QRMP)"||quarterEnd),standard=dueRows.filter(c=>c.gtype!=="Composition"),pending1=standard.filter(c=>(db.gst[m+"_"+c.id]||{}).r1!=="Filed").length,pending3=standard.filter(c=>(db.gst[m+"_"+c.id]||{}).r3!=="Filed").length;
- $("pd-per").textContent=monthName(m);$("pd-ay").textContent=""+(new Date().getFullYear()+1)+"-"+String(new Date().getFullYear()+2).slice(-2);
- $("pd-stats").innerHTML=stat("Active practice clients",db.clients.filter(active).length)+stat("GST clients",gstClients().length)+stat("GSTR-1 pending",pending1,monthName(m))+stat("GSTR-3B pending",pending3,monthName(m))+stat("Amount receivable",money(balance()),"All unpaid fee balances");
- $("pd-pend").innerHTML=rows.length?'<div class="scroll"><table class="stack"><thead><tr><th>Client</th><th>Type</th><th>GSTR-1</th><th>GSTR-3B</th></tr></thead><tbody>'+rows.map(c=>{const r=db.gst[m+"_"+c.id]||{},comp=c.gtype==="Composition";return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.gtype)+'</td><td>'+ (comp?"N/A":esc(r.r1||"Pending"))+'</td><td>'+(comp?"N/A":esc(r.r3||"Pending"))+'</td></tr>'}).join("")+'</tbody></table></div>':'<p>No GST clients are due for this month.</p>';
- const due=db.fees.filter(f=>f.amount>f.received);$("pd-due").innerHTML=due.length?due.slice(0,8).map(f=>'<p style="display:flex;justify-content:space-between;gap:10px"><span>'+esc((db.clients.find(c=>c.id===f.cid)||{}).name||"Client")+'<small>'+esc(f.title)+'</small></span><b>'+money(f.amount-f.received)+'</b></p>').join(""):'<p>No outstanding receivables.</p>';
- const itr=db.clients.filter(c=>active(c)&&c.itr==="Yes");$("pd-itr").innerHTML=itr.length?itr.map(c=>{const ay=$("pi-ay")&&$("pi-ay").value||"";return '<p>'+esc(c.name)+' · '+esc(c.itype||"ITR")+'</p>'}).join(""):'<p>No ITR clients added.</p>';
- const ay=$("pi-ay")&&$("pi-ay").value||String(new Date().getFullYear())+"-"+String(new Date().getFullYear()+1).slice(-2),itrFiled=itr.filter(c=>(db.itr[ay+"_"+c.id]||{}).status==="Filed"),itrProgress=itr.filter(c=>(db.itr[ay+"_"+c.id]||{}).status==="In progress"),itrPending=itr.length-itrFiled.length-itrProgress.length;
- const taxStats=$("admin-tax-stats");if(taxStats)taxStats.innerHTML=stat("Active practice clients",db.clients.filter(active).length)+stat("GST clients due",dueRows.length,monthName(m))+stat("GSTR-1 pending",pending1)+stat("GSTR-3B pending",pending3)+stat("ITR pending",itrPending,"AY "+ay)+stat("ITR filed",itrFiled.length,"AY "+ay);
- const gstSummary=$("admin-gst-summary");if(gstSummary)gstSummary.innerHTML=rows.length?'<div class="scroll"><table class="stack"><thead><tr><th>Client</th><th>GSTR-1 (R1) status</th><th>GSTR-1 (R1) due date</th><th>GSTR-3B status</th><th>GSTR-3B due date</th></tr></thead><tbody>'+rows.map(c=>{const key=m+"_"+c.id,r=db.gst[key]||{},comp=c.gtype==="Composition";const notDue=c.gtype==="Quarterly (QRMP)"&&!quarterEnd;return '<tr><td>'+esc(c.name)+'<small>'+esc(c.gtype||"")+'</small></td><td>'+(comp?"N/A":notDue?"Not due":'<small style="display:block;font-weight:700;margin-bottom:4px">GSTR-1 / R1</small>'+dashStatus("gst",key+"|r1",r.r1))+'</td><td>'+(comp||notDue?"—":'<input type="date" data-gst-due="'+esc(key+"|r1Due")+'" value="'+esc(r.r1Due||"")+'">')+'</td><td>'+(comp?"N/A":notDue?"Not due":'<small style="display:block;font-weight:700;margin-bottom:4px">GSTR-3B</small>'+dashStatus("gst",key+"|r3",r.r3))+'</td><td>'+(comp||notDue?"—":'<input type="date" data-gst-due="'+esc(key+"|r3Due")+'" value="'+esc(r.r3Due||"")+'">')+'</td></tr>'}).join("")+'</tbody></table></div>':'<p>No GST clients due for this period.</p>';
- const itrSummary=$("admin-itr-summary");if(itrSummary)itrSummary.innerHTML=itr.length?'<div class="scroll"><table class="stack"><thead><tr><th>Client</th><th>Return</th><th>Status</th><th>Due date</th></tr></thead><tbody>'+itr.map(c=>{const key=ay+"_"+c.id,r=db.itr[key]||{};return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.itype||"ITR")+'</td><td>'+dashStatus("itr",key,r.status)+'</td><td><input type="date" data-itr-due="'+esc(key)+'" value="'+esc(r.dueDate||"")+'"></td></tr>'}).join("")+'</tbody></table></div>':'<p>No ITR clients added.</p>';
- const period=$("admin-tax-period");if(period)period.textContent="GST period: "+monthName(m)+(quarterEnd?" · quarter-end":"")+" | Income-tax assessment year: "+ay;
- if(gstSummary)gstSummary.querySelectorAll("[data-admin-gst]").forEach(el=>el.onchange=async()=>{const [key,k]=el.dataset.adminGst.split("|"),previous=(db.gst[key]||{})[k]||"Pending";db.gst[key]=db.gst[key]||{};db.gst[key][k]=el.value;save();renderDashboard();if(el.value!==previous){const clientId=key.slice(8),client=db.clients.find(c=>String(c.id)===clientId),period=monthName(key.slice(0,7)),label=k==="r1"?"GSTR-1 (R1)":"GSTR-3B";let message="";if(el.value==="Filed")message="Good news! Your "+label+" return for "+period+" has been marked as completed by Anshu Consulting & Advisory. You can view your filing status in your Money Mantra account.";else if(el.value==="Pending")message="Update: Your "+label+" return for "+period+" is currently marked as Pending by Anshu Consulting & Advisory. We will update you when its status changes.";if(message)try{await notifyFilingCompletion(client,message);const p=$("admin-tax-period");if(p)p.textContent="Status update sent to "+(client.name||"customer")+" for "+label+".";}catch(e){const p=$("admin-tax-period");if(p)p.textContent=e.message;}}});
- if(gstSummary)gstSummary.querySelectorAll("[data-gst-due]").forEach(el=>el.onchange=()=>{const [key,k]=el.dataset.gstDue.split("|");db.gst[key]=db.gst[key]||{};db.gst[key][k]=el.value;save()});
-  if(itrSummary)itrSummary.querySelectorAll("[data-itr-due]").forEach(el=>el.onchange=()=>{const key=el.dataset.itrDue;db.itr[key]=db.itr[key]||{};db.itr[key].dueDate=el.value;save()});
-  if(itrSummary)itrSummary.querySelectorAll("[data-admin-itr]").forEach(el=>el.onchange=async()=>{const key=el.dataset.adminItr,previous=(db.itr[key]||{}).status||"Pending";db.itr[key]=db.itr[key]||{};db.itr[key].status=el.value;save();renderDashboard();if(el.value!==previous){const clientId=key.slice(8),client=db.clients.find(c=>String(c.id)===clientId),ay=key.slice(0,7),label=client&&client.itype||"Income Tax Return";let message="";if(el.value==="Filed")message="Good news! Your "+label+" for assessment year "+ay+" has been marked as filed by Anshu Consulting & Advisory. You can view your filing status in your Money Mantra account.";else if(el.value==="Pending")message="Update: Your "+label+" for assessment year "+ay+" is currently marked as Pending by Anshu Consulting & Advisory.";else if(el.value==="In progress")message="Update: Work on your "+label+" for assessment year "+ay+" is now In Progress at Anshu Consulting & Advisory. We will notify you when it is filed.";if(message)try{await notifyFilingCompletion(client,message);const p=$("admin-tax-period");if(p)p.textContent="Status update sent to "+(client.name||"customer")+" for ITR.";}catch(e){const p=$("admin-tax-period");if(p)p.textContent=e.message;}}});
+ function renderDashboard(){
+ const monthControl=$("admin-tax-month"),searchControl=$("admin-tax-search"),ayControl=$("admin-tax-ay");if(monthControl)monthControl.onchange=renderDashboard;if(searchControl)searchControl.oninput=renderDashboard;if(ayControl)ayControl.onchange=renderDashboard;
+ const m=val("admin-tax-month")||monthNow();set("admin-tax-month",m);
+ const [y,mo]=m.split("-").map(Number),quarterEnd=[3,6,9,12].includes(mo),allGST=gstClients(),gstDueRows=allGST.filter(c=>c.gtype!=="Quarterly (QRMP)"||quarterEnd),standard=gstDueRows.filter(c=>c.gtype!=="Composition"),ay=val("admin-tax-ay")||String(new Date().getFullYear())+"-"+String(new Date().getFullYear()+1).slice(-2);
+ const itr=db.clients.filter(c=>active(c)&&c.itr==="Yes"),itrFiled=itr.filter(c=>(db.itr[ay+"_"+c.id]||{}).status==="Filed"),itrProgress=itr.filter(c=>(db.itr[ay+"_"+c.id]||{}).status==="In progress"),itrPending=itr.length-itrFiled.length-itrProgress.length;
+ const q=val("admin-tax-search").toLowerCase(),matches=c=>!q||[c.name,c.mob,c.gstin,c.pan].join(" ").toLowerCase().includes(q);
+ const taxStats=$("admin-tax-stats");if(taxStats)taxStats.innerHTML=stat("Active practice clients",db.clients.filter(active).length)+stat("GST clients",allGST.length,monthName(m))+stat("GST returns pending",standard.filter(c=>{const r=db.gst[m+"_"+c.id]||{};return r.r1!=="Filed"}).length+standard.filter(c=>{const r=db.gst[m+"_"+c.id]||{};return r.r3!=="Filed"}).length,"GSTR-1 + GSTR-3B")+stat("Composition clients",allGST.filter(c=>c.gtype==="Composition").length,"CMP-08 / GSTR-4")+stat("ITR pending",itrPending,"AY "+ay)+stat("ITR filed",itrFiled.length,"AY "+ay);
+ const gstSummary=$("admin-gst-summary"),gstRows=allGST.filter(matches);
+ const gstStatus=(key,k,v)=>'<select class="tax-status" data-admin-gst="'+esc(key+"|"+k)+'"><option value="Pending" '+((v||"Pending")==="Pending"?"selected":"")+'>Pending</option><option value="Filed" '+(v==="Filed"?"selected":"")+'>Filed</option></select>';
+ const gstDue=(key,k,v)=>'<label class="tax-field">Due date<input type="date" data-gst-due="'+esc(key+"|"+k)+'" value="'+esc(v||"")+'"></label>';
+ const gstReturn=(key,k,label,status,due,notDue)=>'<div class="tax-return"><div class="tax-return-head"><b>'+label+'</b>'+(notDue?'<span class="tax-pill neutral">Not due this month</span>':gstStatus(key,k,status))+'</div>'+(notDue?'<small class="tax-muted">Quarterly filing is tracked in the quarter-end month.</small>':gstDue(key,k+"Due",due))+'</div>';
+ if(gstSummary)gstSummary.innerHTML=gstRows.length?gstRows.map(c=>{const key=m+"_"+c.id,r=db.gst[key]||{},composition=c.gtype==="Composition",notDue=(c.gtype==="Quarterly (QRMP)"||composition)&&!quarterEnd,returns=composition?gstReturn(key,"cmp","CMP-08",r.cmp,r.cmpDue,notDue)+gstReturn(key,"g4","GSTR-4",r.g4,r.g4Due,notDue):gstReturn(key,"r1","GSTR-1 (R1)",r.r1,r.r1Due,notDue)+gstReturn(key,"r3","GSTR-3B",r.r3,r.r3Due,notDue);return '<article class="tax-client"><div class="tax-client-top"><div><h4>'+esc(c.name)+'</h4><p>'+esc(c.gstin||"GSTIN not added")+' <span>·</span> '+esc(c.gtype||"GST client")+'</p></div><span class="tax-pill '+(c.accountUid?"good":"neutral")+'">'+(c.accountUid?"Account linked":"Not linked")+'</span></div><div class="tax-client-meta"><span>Mobile: <b>'+esc(c.mob||"—")+'</b></span><span>GST fee: <b>'+money(Number(c.gfee)||0)+'</b></span><span>Filing: <b>'+esc(c.gtype||"—")+'</b></span></div><div class="tax-returns">'+returns+'</div><label class="tax-field tax-note">Work note<input data-gst-note="'+esc(key)+'" value="'+esc(r.note||"")+'" placeholder="Add filing remark or follow-up"></label></article>'}).join(""):'<p class="tax-empty">'+(allGST.length?"No GST clients match your search.":"No active GST clients have been added.")+'</p>';
+ const itrSummary=$("admin-itr-summary"),itrRows=itr.filter(matches);
+ if(itrSummary)itrSummary.innerHTML=itrRows.length?itrRows.map(c=>{const key=ay+"_"+c.id,r=db.itr[key]||{},status=r.status||"Pending";return '<article class="tax-client"><div class="tax-client-top"><div><h4>'+esc(c.name)+'</h4><p>PAN: '+esc(c.pan||"Not added")+' <span>·</span> '+esc(c.itype||"ITR")+'</p></div><span class="tax-pill '+(status==="Filed"?"good":status==="In progress"?"work":"pending")+'">'+esc(status)+'</span></div><div class="tax-client-meta"><span>Mobile: <b>'+esc(c.mob||"—")+'</b></span><span>Return form: <b>'+esc(c.itype||"ITR")+'</b></span><span>Annual fee: <b>'+money(Number(c.ifee)||0)+'</b></span></div><div class="tax-itr-grid"><label class="tax-field">Filing status<select data-admin-itr="'+esc(key)+'"><option '+(status==="Pending"?"selected":"")+'>Pending</option><option '+(status==="In progress"?"selected":"")+'>In progress</option><option '+(status==="Filed"?"selected":"")+'>Filed</option></select></label><label class="tax-field">Due date<input type="date" data-itr-due="'+esc(key)+'" value="'+esc(r.dueDate||"")+'"></label><label class="tax-field">Filed on<input type="date" data-itr-filed="'+esc(key)+'" value="'+esc(r.date||"")+'"></label><label class="tax-field">Acknowledgement no.<input data-itr-ack="'+esc(key)+'" value="'+esc(r.ack||"")+'" placeholder="Enter acknowledgement number"></label></div><label class="tax-field tax-note">Work note<input data-itr-note="'+esc(key)+'" value="'+esc(r.note||"")+'" placeholder="Add filing remark or follow-up"></label></article>'}).join(""):'<p class="tax-empty">'+(itr.length?"No ITR clients match your search.":"No active ITR clients have been added.")+'</p>';
+ const period=$("admin-tax-period");if(period)period.textContent="GST period: "+monthName(m)+(quarterEnd?" · quarter-end":" · monthly view")+" | Income-tax assessment year: "+ay+" | "+gstRows.length+" GST clients and "+itrRows.length+" ITR clients shown.";
+ const pdPer=$("pd-per");if(pdPer)pdPer.textContent=monthName(m);const pdAy=$("pd-ay");if(pdAy)pdAy.textContent="AY "+ay;
+ const pdStats=$("pd-stats");if(pdStats)pdStats.innerHTML=stat("Active practice clients",db.clients.filter(active).length)+stat("GST clients",allGST.length)+stat("GSTR-1 pending",standard.filter(c=>(db.gst[m+"_"+c.id]||{}).r1!=="Filed").length,monthName(m))+stat("GSTR-3B pending",standard.filter(c=>(db.gst[m+"_"+c.id]||{}).r3!=="Filed").length,monthName(m))+stat("Amount receivable",money(balance()),"All unpaid fee balances");
+ const pdPend=$("pd-pend");if(pdPend)pdPend.innerHTML=allGST.length?'<div class="scroll"><table class="stack"><thead><tr><th>Client</th><th>Type</th><th>GSTR-1 / CMP-08</th><th>GSTR-3B / GSTR-4</th></tr></thead><tbody>'+allGST.map(c=>{const r=db.gst[m+"_"+c.id]||{},comp=c.gtype==="Composition";return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.gtype||"")+'</td><td>'+esc((comp?r.cmp:r.r1)||"Pending")+'</td><td>'+esc((comp?r.g4:r.r3)||"Pending")+'</td></tr>'}).join("")+'</tbody></table></div>':'<p>No GST clients are added.</p>';
+ const due=db.fees.filter(f=>f.amount>f.received),pdDue=$("pd-due");if(pdDue)pdDue.innerHTML=due.length?due.slice(0,8).map(f=>'<p style="display:flex;justify-content:space-between;gap:10px"><span>'+esc((db.clients.find(c=>c.id===f.cid)||{}).name||"Client")+'<small>'+esc(f.title)+'</small></span><b>'+money(f.amount-f.received)+'</b></p>').join(""):'<p>No outstanding receivables.</p>';
+ const pdItr=$("pd-itr");if(pdItr)pdItr.innerHTML=itr.length?itr.map(c=>{const r=db.itr[ay+"_"+c.id]||{};return '<p>'+esc(c.name)+' · '+esc(c.itype||"ITR")+' · '+esc(r.status||"Pending")+'</p>'}).join(""):'<p>No ITR clients added.</p>';
+ const notify=async(client,message)=>{if(!message)return;try{await notifyFilingCompletion(client,message);if(period)period.textContent="Status update sent to "+(client.name||"customer")+". "+period.textContent}catch(e){if(period)period.textContent=e.message+" "+period.textContent}};
+ if(gstSummary)gstSummary.querySelectorAll("[data-admin-gst]").forEach(el=>el.onchange=async()=>{const [key,k]=el.dataset.adminGst.split("|"),previous=(db.gst[key]||{})[k]||"Pending";db.gst[key]=db.gst[key]||{};db.gst[key][k]=el.value;save();renderDashboard();if(el.value!==previous){const clientId=key.slice(8),client=db.clients.find(c=>String(c.id)===clientId),periodName=monthName(key.slice(0,7)),labels={r1:"GSTR-1 (R1)",r3:"GSTR-3B",cmp:"CMP-08",g4:"GSTR-4"},label=labels[k]||"GST return",message=el.value==="Filed"?"Good news! Your "+label+" for "+periodName+" has been marked as completed by Anshu Consulting & Advisory.":el.value==="Pending"?"Update: Your "+label+" for "+periodName+" is currently marked as Pending by Anshu Consulting & Advisory.":"";await notify(client,message)}});
+ if(gstSummary)gstSummary.querySelectorAll("[data-gst-due],[data-gst-note]").forEach(el=>el.onchange=()=>{const parts=el.dataset.gstDue?el.dataset.gstDue.split("|"):null,recordKey=parts?parts[0]:el.dataset.gstNote,k=parts?parts[1]:"note";db.gst[recordKey]=db.gst[recordKey]||{};db.gst[recordKey][k]=el.value;save();renderDashboard()});
+ if(itrSummary)itrSummary.querySelectorAll("[data-admin-itr],[data-itr-due],[data-itr-filed],[data-itr-ack],[data-itr-note]").forEach(el=>el.onchange=async()=>{const key=el.dataset.adminItr||el.dataset.itrDue||el.dataset.itrFiled||el.dataset.itrAck||el.dataset.itrNote,k=el.dataset.adminItr?"status":el.dataset.itrDue?"dueDate":el.dataset.itrFiled?"date":el.dataset.itrAck?"ack":"note",previous=(db.itr[key]||{}).status||"Pending";db.itr[key]=db.itr[key]||{};db.itr[key][k]=el.value;save();renderDashboard();if(k==="status"&&el.value!==previous){const clientId=key.slice(8),client=db.clients.find(c=>String(c.id)===clientId),label=client&&client.itype||"Income Tax Return",message=el.value==="Filed"?"Good news! Your "+label+" for assessment year "+ay+" has been marked as filed by Anshu Consulting & Advisory.":el.value==="Pending"?"Update: Your "+label+" for assessment year "+ay+" is currently marked as Pending by Anshu Consulting & Advisory.":"Update: Work on your "+label+" for assessment year "+ay+" is now In Progress at Anshu Consulting & Advisory. We will notify you when it is filed.";await notify(client,message)}});
  }
  function renderAll(){if(!owner())return;renderClients();renderGST();renderFees();renderITR();renderDashboard()}
  window.mmRefreshTaxAdminDashboard=renderDashboard;
@@ -1789,6 +2094,7 @@ $("l-login").addEventListener("click",async()=>{
  function csvExport(){const lines=[["Client","Mobile","GSTIN","PAN","GST type","GST fee","ITR fee","Receivable"],...db.clients.map(c=>[c.name,c.mob,c.gstin,c.pan,c.gtype,c.gfee,c.ifee,feeDue(c)])];const csv=lines.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="money-mantra-practice-clients.csv";a.click();URL.revokeObjectURL(a.href)}
  function wire(){
   if(!$("pc-save")||$("pc-save").dataset.bound)return;$("pc-save").dataset.bound="1";
+  if($("pd-diagnose"))$("pd-diagnose").onclick=runDataDiagnostic;
   $("pc-new").onclick=()=>openClient(null);$("pd-add").onclick=()=>{show("pc");openClient(null)};
   $("pc-cancel").onclick=()=>$("pc-form").classList.add("hide");
   $("pc-save").onclick=()=>{const name=val("c-name");if(!name){alert("Enter client / business name.");return}const map={"c-name":"name","c-person":"person","c-mob":"mob","c-email":"email","c-addr":"addr","c-state":"state","c-pan":"pan","c-gstin":"gstin","c-kind":"kind","c-since":"since","cl-gst":"gst","c-gtype":"gtype","c-regg":"regg","c-gfee":"gfee","c-itr":"itr","c-itype":"itype","c-regi":"regi","c-ifee":"ifee","c-other":"other","c-act":"act","c-notes":"notes"};let c=db.clients.find(x=>x.id===editing);if(!c){c={id:"c"+Date.now()};db.clients.push(c)}Object.entries(map).forEach(([id,k])=>c[k]=val(id));c.gfee=Number(c.gfee)||0;c.ifee=Number(c.ifee)||0;save();$("pc-form").classList.add("hide");renderAll()};
@@ -1802,13 +2108,24 @@ $("l-login").addEventListener("click",async()=>{
   $("fe-gi").onclick=()=>{const ay=val("fe-ay");if(!ay){alert("Select an assessment year.");return}const due=db.clients.filter(c=>active(c)&&c.itr==="Yes"&&Number(c.ifee)>0);if(!due.length){alert("No ITR clients with an ITR fee.");return}due.forEach(c=>{const title="ITR filing AY "+ay;if(!db.fees.some(f=>f.cid===c.id&&f.title===title))addFee(c,title,c.ifee,today())});save();renderAll()};
   $("pd-bk").onclick=exportBackup;$("pd-xl").onclick=csvExport;$("pd-cloud-bk").onclick=restoreLatestCloudBackup;$("pd-cloud-reload").onclick=reloadCloudVersion;
   $("pd-imp").onclick=()=>$("pd-file").click();$("pd-file").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.clients)||!Array.isArray(x.fees))throw Error("Invalid backup");if(!confirm("Restore backup and replace the current practice records on this browser?"))return;db={clients:x.clients,fees:x.fees,gst:x.gst||{},itr:x.itr||{}};save();renderAll();alert("Practice backup restored.")}catch(err){alert("Could not restore: "+err.message)}e.target.value=""};
-  $("pi-ay").onchange=renderITR;
+  $("pi-ay").onchange=()=>{renderITR();renderDashboard()};
   
  }
- function boot(){if(!$("v-pd"))return;wire();const start=async u=>{if(u&&owner()){wire();await load();renderAll()}else{db={clients:[],fees:[],gst:{},itr:{}};syncReady=false;syncLabel("Sign in with the verified admin account to sync practice data.")}};const u=auth();if(u&&owner())start(u);if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(start)}
+ function boot(){if(!$("v-pd"))return;wire();const start=async u=>{if(u&&owner()){await load();renderAll()}else{db={clients:[],fees:[],gst:{},itr:{}};syncReady=false;syncLabel("Sign in with the verified admin account to sync practice data.")}};if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(start);else{const u=auth();if(u&&owner())start(u)}}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
 
+
+<script>
+(function(){
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function(error){
+      console.warn("Money Mantra app setup could not complete:", error);
+    });
+  });
+})();
+</script>
 </body>
 </html>
