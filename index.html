@@ -2093,8 +2093,21 @@ $("l-login").addEventListener("click",async()=>{
  function exportBackup(){const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="money-mantra-practice-backup.json";a.click();URL.revokeObjectURL(a.href)}
  function csvExport(){const lines=[["Client","Mobile","GSTIN","PAN","GST type","GST fee","ITR fee","Receivable"],...db.clients.map(c=>[c.name,c.mob,c.gstin,c.pan,c.gtype,c.gfee,c.ifee,feeDue(c)])];const csv=lines.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="money-mantra-practice-clients.csv";a.click();URL.revokeObjectURL(a.href)}
  function wire(){
+  const diagnosticButton=$("pd-diagnose");
+  if(diagnosticButton&&!diagnosticButton.dataset.bound){
+   diagnosticButton.dataset.bound="1";
+   diagnosticButton.addEventListener("click",async()=>{
+    const originalLabel=diagnosticButton.textContent;
+    diagnosticButton.disabled=true;
+    diagnosticButton.textContent="Checking…";
+    const output=$("pd-diagnostic-result");
+    if(output)output.textContent="Checking account and storage locations…";
+    try{await runDataDiagnostic()}
+    catch(error){if(output)output.textContent="Diagnostic failed: "+(error&&error.message||"Unknown error")}
+    finally{diagnosticButton.disabled=false;diagnosticButton.textContent=originalLabel}
+   });
+  }
   if(!$("pc-save")||$("pc-save").dataset.bound)return;$("pc-save").dataset.bound="1";
-  if($("pd-diagnose"))$("pd-diagnose").onclick=runDataDiagnostic;
   $("pc-new").onclick=()=>openClient(null);$("pd-add").onclick=()=>{show("pc");openClient(null)};
   $("pc-cancel").onclick=()=>$("pc-form").classList.add("hide");
   $("pc-save").onclick=()=>{const name=val("c-name");if(!name){alert("Enter client / business name.");return}const map={"c-name":"name","c-person":"person","c-mob":"mob","c-email":"email","c-addr":"addr","c-state":"state","c-pan":"pan","c-gstin":"gstin","c-kind":"kind","c-since":"since","cl-gst":"gst","c-gtype":"gtype","c-regg":"regg","c-gfee":"gfee","c-itr":"itr","c-itype":"itype","c-regi":"regi","c-ifee":"ifee","c-other":"other","c-act":"act","c-notes":"notes"};let c=db.clients.find(x=>x.id===editing);if(!c){c={id:"c"+Date.now()};db.clients.push(c)}Object.entries(map).forEach(([id,k])=>c[k]=val(id));c.gfee=Number(c.gfee)||0;c.ifee=Number(c.ifee)||0;save();$("pc-form").classList.add("hide");renderAll()};
