@@ -793,18 +793,19 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
  overlay.setAttribute("aria-live","polite");
  overlay.innerHTML='<div class="mm-loader-mark" aria-hidden="true"></div><div class="mm-loader-title">Money Mantra</div><div class="mm-loader-sub">Loading securely…</div>';
  document.body.appendChild(overlay);
- var active=0,showTimer=0,hideTimer=0,shownAt=0;
+ var active=0,showTimer=0,hideTimer=0;
+ // Debounce the global loader so short Firebase/auth requests do not flash repeatedly.
+ // Keep it visible only while requests are active, with a short quiet window between batches.
  window.mmLoadingStart=function(){
   active++;clearTimeout(hideTimer);
-  if(!overlay.classList.contains("is-active")&&!showTimer)showTimer=setTimeout(function(){showTimer=0;if(active){shownAt=Date.now();overlay.classList.add("is-active")}},180);
+  if(!overlay.classList.contains("is-active")&&!showTimer)showTimer=setTimeout(function(){showTimer=0;if(active)overlay.classList.add("is-active")},450);
  };
  window.mmLoadingEnd=function(){
   active=Math.max(0,active-1);
   if(active)return;
   clearTimeout(showTimer);showTimer=0;
   if(overlay.classList.contains("is-active")){
-   var wait=Math.max(0,700-(Date.now()-shownAt));
-   hideTimer=setTimeout(function(){if(!active)overlay.classList.remove("is-active")},wait);
+   hideTimer=setTimeout(function(){if(!active)overlay.classList.remove("is-active")},220);
   }
  };
  if(window.fetch){
