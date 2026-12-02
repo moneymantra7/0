@@ -1610,7 +1610,7 @@ $("l-login").addEventListener("click",async()=>{
    document.body.classList.add("mm-authenticated");UID=live.uid;loadUser(UID,live.email,isOwner);D.admin=isOwner;
    $("who").textContent=live.displayName||live.email||"Account";$("who").classList.remove("hide");$("logout").classList.remove("hide");$("hdLogin").classList.add("hide");
    appRoot.hidden=false;appNav.classList.remove("hide");
-   if(!D.admin){if(!navigator.onLine)throw new Error("Internet connection required. Please reconnect to access your customer account.");try{await pullNow()}catch(syncErr){D=null;UID=null;KEY=null;appRoot.hidden=true;appNav.classList.add("hide");document.body.classList.remove("mm-authenticated");$("who").classList.add("hide");$("logout").classList.add("hide");openLogin("login");lmsg("Could not connect to Firebase. Customer data is hidden until your internet connection is restored.");return;}}
+   if(!D.admin){try{if(!navigator.onLine)throw new Error("Internet connection required. Please reconnect to access your customer account.");await pullNow()}catch(syncErr){D=null;UID=null;KEY=null;appRoot.hidden=true;appNav.classList.add("hide");document.body.classList.remove("mm-authenticated");$("who").classList.add("hide");$("logout").classList.add("hide");openLogin("login");lmsg("Could not connect to Firebase. Customer data is hidden until your internet connection is restored.");return;}}
    if(!D.admin)renderDash();if(!D.admin){renderServiceCatalog();renderMyServices();}show(D.admin?"adminhome":"dash");setTimeout(()=>{const isAdmin=!!(D&&D.admin);document.querySelectorAll(".adm").forEach(el=>el.classList.toggle("hide",!isAdmin));document.querySelectorAll(".customer-nav").forEach(el=>el.classList.toggle("hide",isAdmin));},0);
  });
 
