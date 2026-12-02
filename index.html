@@ -803,7 +803,7 @@ html[data-theme="light"] footer{background:#f0ebf8!important;color:#211735!impor
   if(active)return;
   clearTimeout(showTimer);showTimer=0;
   if(overlay.classList.contains("is-active")){
-   var wait=Math.max(0,360-(Date.now()-shownAt));
+   var wait=Math.max(0,700-(Date.now()-shownAt));
    hideTimer=setTimeout(function(){if(!active)overlay.classList.remove("is-active")},wait);
   }
  };
@@ -2097,7 +2097,7 @@ $("l-login").addEventListener("click",async()=>{
   $("pi-ay").onchange=renderITR;
   
  }
- function boot(){if(!$("v-pd"))return;wire();const start=async u=>{if(u&&owner()){wire();await load();renderAll()}else{db={clients:[],fees:[],gst:{},itr:{}};syncReady=false;syncLabel("Sign in with the verified admin account to sync practice data.")}};const u=auth();if(u&&owner())start(u);if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(start)}
+ function boot(){if(!$("v-pd"))return;wire();const start=async u=>{if(u&&owner()){await load();renderAll()}else{db={clients:[],fees:[],gst:{},itr:{}};syncReady=false;syncLabel("Sign in with the verified admin account to sync practice data.")}};if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(start);else{const u=auth();if(u&&owner())start(u)}}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
 </script>
