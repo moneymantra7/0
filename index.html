@@ -1629,7 +1629,12 @@ async function renderRegularClients(){
  try{
   const db=await window.claude.use("db");if(!db)throw new Error("Database connection is unavailable.");
   const snap=await db.collection("clients").get();
-  const rows=snap.docs.map(doc=>({uid:doc.id,data:doc.data()||{}})).filter(x=>x.data&&typeof x.data==="object"&&x.data.regularClient&&x.data.regularClient.isRegular===true);
+  const billingClients=typeof window.mmGetBillingClients==="function"?window.mmGetBillingClients():[];
+  const billingByUid=new Map(billingClients.filter(c=>c&&c.accountUid).map(c=>[String(c.accountUid),c]));
+  const allRows=snap.docs.map(doc=>({uid:doc.id,data:doc.data()||{}})).filter(x=>x.data&&typeof x.data==="object");
+  const staleRows=allRows.filter(x=>{const billing=billingByUid.get(String(x.uid));return billing&&billing.regularClient&&billing.regularClient.isRegular!==true&&x.data.regularClient&&x.data.regularClient.isRegular===true;});
+  if(staleRows.length){await Promise.all(staleRows.map(async x=>{const prior=x.data.regularClient||{};await db.doc("clients/"+x.uid).set({...x.data,regularClient:{...prior,isRegular:false,services:[],since:"",note:"",updatedAt:Date.now()},updatedAt:Date.now()});}));}
+  const rows=allRows.filter(x=>{const billing=billingByUid.get(String(x.uid));if(billing)return !!(billing.regularClient&&billing.regularClient.isRegular===true);return !!(x.data.regularClient&&x.data.regularClient.isRegular===true);});
   rows.sort((a,b)=>String(a.data.name||a.data.appData?.seller?.name||"").localeCompare(String(b.data.name||b.data.appData?.seller?.name||"")));
   window.mmRegularClientRows=rows;
   if(!rows.length){box.innerHTML='<div class="glass card" style="padding:16px"><b>No regular clients found.</b><p style="color:var(--muted);margin:8px 0 0">Customers marked as Regular in Billing → Clients will appear here.</p></div>';if(note)note.textContent="Only customers currently marked as regular are shown here.";return;}
@@ -2002,6 +2007,7 @@ $("l-login").addEventListener("click",async()=>{
  const owner=()=>{const u=auth();return !!(u&&u.emailVerified&&(u.email||"").toLowerCase()==="konbhai82@gmail.com")};
  const storeKey=()=>{const u=auth();return "mm_practice_v2_"+(u&&u.uid||"owner")};
  let db={clients:[],fees:[],gst:{},itr:{}},editing=null;
+ window.mmGetBillingClients=()=>Array.isArray(db.clients)?db.clients:[];
  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=n=>"₹"+(Number(n)||0).toLocaleString("en-IN",{maximumFractionDigits:2});
  const val=id=>$(id)?$(id).value.trim():"";
