@@ -1806,7 +1806,7 @@ $("l-login").addEventListener("click",async()=>{
  $("l-register").addEventListener("click",async()=>{
    const name=$("l-reg-name").value.trim(),email=$("l-reg-email").value.trim().toLowerCase(),password=$("l-reg-pass").value,btn=$("l-register");
    if(!name){lmsg("Enter your full name.");return}
-   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){lmsg("Enter a valid email address.");return}
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){lmsg("Enter a valid email address.");return}
    if(password.length<6){lmsg("Password must contain at least 6 characters.");return}
    btn.disabled=true;btn.textContent="Creating account…";
    let createdUser=null;
